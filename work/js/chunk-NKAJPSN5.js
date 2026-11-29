@@ -111,7 +111,7 @@ Error generating stack: `+l.message+`
 .rf-wrap:nth-child(6n+6){--p1:#ffe2c6;--p2:#f59aa8}
 .rf-title{display:block;font-size:var(--t-h3);font-weight:600;letter-spacing:var(--ls-h3);line-height:1.25}
 .rf-hint{display:block;margin-top:6px;margin-bottom:12px;font-size:var(--t-small);font-weight:400;line-height:1.5;color:var(--soft)}
-.rf-modal{width:min(1040px,94vw);max-width:none;max-height:88vh;padding:0;border:0;border-radius:24px;background:#fbfaf7;color:var(--ink);box-shadow:0 40px 90px -20px rgba(20,20,60,.6);overflow:hidden}
+.rf-modal{--t-body:17px;--t-small:15px;--t-label:13px;width:min(1440px,96vw);max-width:none;max-height:92vh;padding:0;border:0;border-radius:24px;background:#fbfaf7;color:var(--ink);box-shadow:0 40px 90px -20px rgba(20,20,60,.6);overflow:hidden}
 .rf-modal[open]{display:flex;flex-direction:column;animation:rf-in .28s cubic-bezier(.2,.9,.25,1)}
 .rf-modal::backdrop{background:rgba(25,25,55,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @keyframes rf-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
