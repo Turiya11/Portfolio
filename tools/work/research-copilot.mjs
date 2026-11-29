@@ -154,7 +154,6 @@ const folders = [
                     ],
                 },
             },
-            { note: "The four levels are my proposal: no published source says exactly when each should start." },
             {
                 h: "The limits I designed to",
                 stats: [
@@ -193,7 +192,6 @@ const folders = [
                     ],
                 },
             },
-            { note: "On the boards, every number is marked as sourced, calculated, a design assumption or still unverified. Thumb-key size, travel and force, squeeze force and how well the glow works are still unverified." },
             { h: "The original boards", image: { src: img("screen-map.jpg"), alt: "Screen map board: six parts of the car across four levels, from Monitor to Assist", caption: "Screen map: what shows where, at each level" } },
             { image: { src: img("glance-zones.jpg"), alt: "Glance and reach zones board: six limits and five zones, from eyes forward to voice", caption: "Glance and reach zones" } },
             { image: { src: img("ergonomics-table.jpg"), alt: "Interaction ergonomics table: one row per interface with reach zone, glance budget, modality, levels, numbers and evidence", caption: "Interaction ergonomics table" } },
@@ -217,7 +215,6 @@ const folders = [
                 },
             },
             { h: "Where nobody plays yet", image: { src: img("gap.png"), alt: "Map of competitors by what they sense and how they warn, with this concept alone in sensing state and warning calmly", caption: "Nobody yet senses state and warns calmly" } },
-            { note: "Based on public descriptions only, read by me. No internal data, and the positions are judgements, not measurements." },
         ],
     },
     {
