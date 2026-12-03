@@ -23,7 +23,7 @@ type Props = {
     link?: { href: string; label: string }
     ratio?: number // width ÷ height of the wide videos
     hero: ClipData & { phone?: boolean; ratio?: number; title?: string; link?: string }
-    brief: { context: string; background: string; impact: { n: string; l: string }[]; impactNote?: string }
+    brief: { team: string; duration: string; context: string; background: string; impact: { n: string; l: string }[]; impactNote?: string }
     understanding: { quote: string; method: string; stickiesTitle?: string; stickies: StickyGroup[] }
     methods?: Methods // research methods and sensemaking, shown before the research folders
     research?: { statement: string; folders: Folder[] }
@@ -89,6 +89,7 @@ const CSS = `
 .cs-nda{display:flex;align-items:flex-start;gap:14px;margin:0;padding:clamp(16px,1.8vw,22px) clamp(18px,2.2vw,28px);border-radius:18px;background:var(--ai);color:#fff;font-size:var(--t-body);font-weight:600;line-height:1.5;box-shadow:0 18px 36px -22px rgba(60,40,150,.6)}
 .cs-nda svg{flex:none;width:24px;height:24px;margin-top:1px}
 .cs-brief{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px}
+.cs-team{grid-column:span 2}
 .cs-card{padding:clamp(20px,2vw,28px);border-radius:22px;border:1px solid var(--edge);background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.34));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 18px 36px -24px rgba(60,70,170,.3);display:flex;flex-direction:column;gap:12px}
 .cs-card p{margin:0;font-size:var(--t-body);font-weight:400;line-height:1.5}
 .cs-card .cs-eye{font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);line-height:inherit}
@@ -148,6 +149,7 @@ const CSS = `
   .cs-rail{position:static;width:auto;padding:0;display:block}
   .cs-back{position:fixed;top:24px;left:var(--gut);z-index:5;display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
   .cs-brief{grid-template-columns:1fr}
+  .cs-team{grid-column:auto}
   .cs-proc{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:680px){
@@ -400,6 +402,14 @@ export default function CaseStudy(p: Props) {
                                 ))}
                             </div>
                             {p.brief.impactNote ? <p className="cs-small">{p.brief.impactNote}</p> : null}
+                        </div>
+                        <div className="cs-card cs-team">
+                            <p className="cs-eye">Team</p>
+                            <p>{p.brief.team}</p>
+                        </div>
+                        <div className="cs-card">
+                            <p className="cs-eye">Duration</p>
+                            <p>{p.brief.duration}</p>
                         </div>
                     </div>
                     {p.note && p.nda ? (

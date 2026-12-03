@@ -210,6 +210,8 @@ export const doodleverse = {
     ratio: 16 / 9,
     hero: { ...clip("dv-hero", "Waving the wand: the apple drawing wakes up, the room turns into a meadow, and the ball appears"), title: "A VR experience!" },
     brief: {
+        team: "Individual project",
+        duration: "1 week",
         context: "An academic WebXR project for Meta Quest 3: children aged 12 and up draw with their fingertips, then play with what they drew.",
         background: "On a screen, a child's drawing stays small and flat, and the fear of getting it wrong stops many from trying at all.",
         impact: [

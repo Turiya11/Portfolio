@@ -13,7 +13,7 @@ const WALKTHROUGH = "Prototype walkthroughs of the real screens, with sample dat
 
 export const lumi = {
     title: "Lumi.",
-    meta: "User research · Interaction design · 12 weeks · Academic project",
+    meta: "User research · Interaction design · 4 weeks · Academic project",
     headline: "Rethinking postpartum care as a system of support.",
     accent: "rgb(200, 84, 110)",
     note: "Lumi is a design concept. It does not diagnose, treat or replace professional care, and it has not been clinically validated.",
@@ -23,7 +23,9 @@ export const lumi = {
     },
     hero: { ...clip("lm-role", "Choosing a role in Lumi, then the mother's home screen"), phone: true },
     brief: {
-        context: "A 12-week academic project in postpartum mental health: one app for a new mother, her partner and her family.",
+        team: "Individual project",
+        duration: "4 weeks",
+        context: "A 4-week academic project in postpartum mental health: one app for a new mother, her partner and her family.",
         background: "Postpartum depression is treatable, but stigma and low mental-health literacy delay care. Mothers stay quiet and families miss the signs.",
         impact: [
             { n: "3", l: "roles in one shared experience" },
@@ -71,21 +73,23 @@ export const lumi = {
     ],
     reflection: [
         { label: "What shaped it", text: "A private journal beside opt-in check-ins, and a pattern notice that points to people, not a condition." },
-        { label: "The limits", text: "A 12-week concept with no clinical validation. The guidance copy is illustrative." },
+        { label: "The limits", text: "A 4-week concept with no clinical validation. The guidance copy is illustrative." },
         { label: "What I'd do next", text: "Test check-ins and the pattern notice with mothers, under ethical oversight and clinical input." },
     ],
 }
 
 export const dentigo = {
     title: "Dentigo",
-    meta: "UX research · UI/UX design · 12 weeks · Academic project",
+    meta: "UX research · UI/UX design · 8 weeks · Academic project",
     headline: "One place for every dental case.",
     accent: "rgb(42, 90, 59)",
     note: dentigoSource.ovNote,
     ratio: 1524 / 986,
     hero: { src: "../../assets/video/work/dentigo-explainer.mp4", poster: "../../assets/video/work/dentigo-explainer.jpg", label: "Dentigo explainer", sound: true, ratio: 16 / 9 },
     brief: {
-        context: "A 12-week academic project in B2B healthcare, for dental clinics and the specialised labs they work with in India.",
+        team: "Turiya Joshi, Sriza Majumdar, M Akshith",
+        duration: "8 weeks",
+        context: "An 8-week academic project in B2B healthcare, for dental clinics and the specialised labs they work with in India.",
         background: "Restorations and supplies run on calls, paper slips, WhatsApp and email. Instructions arrive incomplete and nobody can see where a case is.",
         impact: [
             { n: "6", l: "workflow stages mapped" },
@@ -159,6 +163,8 @@ export const kg = {
     ratio: 1.5,
     hero: clip("kg-journey", "One investigation in KG Hub, from a research question to a shared project"),
     brief: {
+        team: "Turiya Joshi, Prajakta Vispute",
+        duration: "3 months",
         context: "My internship at Encora, designing interactive visualisations for clinical researchers. 5 concepts across 4 data types.",
         background: "Patient, genetic and trial data live in separate tools. The value only appears when it is connected, and current tools don't connect it.",
         impact: [
@@ -250,6 +256,8 @@ export const pip = {
     ratio: 16 / 9,
     hero: { ...clip("pip-mr", "Pip Focus Mode on Meta Quest: grabbing an orb, dropping it into the ring and opening the thinking board"), title: "An MR experience" },
     brief: {
+        team: "Individual project",
+        duration: "8 weeks",
         context: "Academic research on prospective memory: remembering to act at the right moment, with design students aged 18 to 25.",
         background: "Students hold several intentions at once, and they slip anyway. More reminders only add to the overload.",
         impact: [

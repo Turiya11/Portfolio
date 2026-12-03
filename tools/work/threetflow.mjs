@@ -25,6 +25,8 @@ export const threetflow = {
     ratio: 1321 / 728,
     hero: { ...still("landing.jpg", "The 3TFlow landing page: “Three touchpoints. Infinite flow.”, with tickets in open, in progress and review states", 1440 / 740), title: "Live at 3tflow.com", link: "https://3tflow.com" },
     brief: {
+        team: "Turiya Joshi, Bhairavi Godbole",
+        duration: "Ongoing",
         context: "My internship at SSK Technologies, designing an IT service management platform end to end for 5 user roles.",
         background: "Support teams closed one ticket across spreadsheets, chat and several other tools. SLAs slipped quietly, and status was chased by hand.",
         impact: [

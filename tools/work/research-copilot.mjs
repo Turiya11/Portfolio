@@ -273,6 +273,8 @@ export const copilot = {
     ratio: CENTRE,
     hero: { ...clip("cp-hero", "The driver display moving from clear to stress, drowsy and critical", CLUSTER), ratio: CLUSTER },
     brief: {
+        team: "Individual project",
+        duration: "2 weeks",
         context: "A concept for the car itself: an infrared cabin camera and grip sensors in the steering wheel feed a calm read-out, placed where the eyes and hands already are.",
         background: "Fatigue and stress look alike from the outside. Today's monitoring scolds, so drivers silence it.",
         impact: [
