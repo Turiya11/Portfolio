@@ -223,11 +223,30 @@ export const threetflowResearch = [
     },
 ]
 
-// level: how low the emotion line sits at each stage, 0 positive to 1 negative. The feelings are from the journey slide; the heights are approximate.
+// level: how low the emotion line sits at each stage, 0 positive to 1 negative. All heights are approximate.
+// Aarav: stages, pains and feelings are from the journey slide (12). Priya and Rohan have no journey slide: their stages come from the
+// "How support works today" swimlane (slide 04), the pains from the personas and pain points by role (11, 13), and the 3TFlow row from the
+// ideas, feedback and final slides (14, 15, 19 to 27). Their feelings are read from the persona quotes and frustrations, not recorded.
 export const threetflowEcosystem = {
-    statement: "One shift for Aarav, the support agent: where the time goes, and where 3TFlow steps in.",
+    statement: "One platform, three people: where each of them gets stuck, and where 3TFlow steps in.",
     hubLabel: "3TFlow",
     personas: [
+        {
+            role: "Priya Sharma",
+            mark: "PS",
+            face: tfFaces.priya,
+            tagline: "The end user, a software engineer who just needs the ticket actioned.",
+            wants: "To give the full context once.",
+            stuck: "Agents re-ask what she already wrote.",
+            phases: [
+                { name: "Finding where to ask", does: "Hunts through the intranet, email and the portal.", feel: "Lost", level: 0.55, pain: "No single entry point", hub: "One client portal" },
+                { name: "Choosing a type", does: "Picks Incident, Service or Change.", feel: "Unsure", level: 0.62, pain: "Incident or request? Can't tell", hub: "“Help me choose” triage" },
+                { name: "Filling the form", does: "Writes up the problem.", feel: "Impatient", level: 0.7, pain: "Form lost on refresh", hub: "Guided form, autosaved drafts" },
+                { name: "Explaining again", does: "Repeats details to the agent.", feel: "Frustrated", level: 0.86, pain: "Asked to start over", hub: "Context stays on the ticket" },
+                { name: "Waiting", does: "Chases by email or through a manager.", feel: "Ignored", level: 0.8, pain: "No owner, SLA or real status", hub: "Activity timeline, live status" },
+                { name: "Closure", does: "Gets a closure email, or reopens.", feel: "Doubtful", level: 0.6, pain: "Closed, but not fixed", hub: "Only the client closes, then rates it" },
+            ],
+        },
         {
             role: "Aarav Mehta",
             mark: "AM",
@@ -242,6 +261,22 @@ export const threetflowEcosystem = {
                 { name: "Working on it", does: "Diagnoses, or reassigns.", feel: "Pressured", level: 0.86, pain: "Duplicates, wrong team", hub: "Duplicate detection, skill routing" },
                 { name: "Resolution", does: "Writes the reply and closes.", feel: "Rushed", level: 0.68, pain: "Generic replies under SLA", hub: "Reply suggestions" },
                 { name: "After", does: "Moves on, or reopens.", feel: "Disconnected", level: 0.55, pain: "No feedback loop", hub: "Performance dashboard" },
+            ],
+        },
+        {
+            role: "Rohan Kulkarni",
+            mark: "RK",
+            face: tfFaces.rohan,
+            tagline: "The support admin, an IT infra lead who manages 12+ organisations.",
+            wants: "To know the impact before a change.",
+            stuck: "Changes go live instantly.",
+            phases: [
+                { name: "Client set-up", does: "Creates the org and onboards its admin.", feel: "Weary", level: 0.5, pain: "Settings changed org by org", hub: "Tenant templates" },
+                { name: "SLA and contract", does: "Sets the SLA tier and the contract.", feel: "Careful", level: 0.42, pain: "SLA set-up too rigid", hub: "SLA matrix, contract preview" },
+                { name: "Roles", does: "Defines roles and permissions.", feel: "Nervous", level: 0.68, pain: "No impact preview", hub: "Preview the impact first" },
+                { name: "Going live", does: "Applies a change.", feel: "Exposed", level: 0.86, pain: "Changes go live instantly", hub: "Pilot on one org first" },
+                { name: "Checking it works", does: "Looks for signs it helped.", feel: "In the dark", level: 0.78, pain: "No org-health signal", hub: "Reports and dashboards" },
+                { name: "Tracing a change", does: "Finds out who changed what.", feel: "On the spot", level: 0.64, pain: "The audit log is a flat list", hub: "Every key change audited" },
             ],
         },
     ],
