@@ -428,7 +428,7 @@ button {
         transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 }
-/* three lines: "a Product Designer" / "making digital feel" / "a little more human." The longest is
+/* three lines: "a Product Designer" / "making digital" / "experiences feel human." The longest is
    ~9.8em, so the headline is capped by the copy column (~42% of the viewport, at most ~713px) */
 .headline {
     margin: 14px 0 0;
@@ -473,7 +473,7 @@ button {
     box-shadow: 0 0 0 3px rgba(52, 199, 90, 0.18);
 }
 
-/* the second sentence wraps onto two even lines ("making digital feel / a little more human.") */
+/* the second sentence wraps onto two even lines ("making digital / experiences feel human.") */
 .headline__line {
     display: block;
     text-wrap: balance;
