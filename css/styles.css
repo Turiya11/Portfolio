@@ -432,10 +432,10 @@ button {
    ~9.8em, so the headline is capped by the copy column (~42% of the viewport, at most ~713px) */
 .headline {
     margin: 14px 0 0;
-    font-size: min(var(--t-display), 4.1vw, 70px);
+    font-size: min(var(--t-display), 3.5vw, 60px);
     font-weight: 600;
     letter-spacing: var(--ls-display);
-    line-height: 1;
+    line-height: 1.14;
 }
 .tagline {
     margin: 26px 0 0;
@@ -1103,7 +1103,7 @@ button {
         gap: 20px;
     }
     .headline {
-        font-size: min(var(--t-display), (100vw - 44px) / 10.8); /* full width, less the 20px sides (letters run a touch wider here) */
+        font-size: min(var(--t-display), (100vw - 44px) / 12.6); /* full width, less the 20px sides (letters run a touch wider here) */
     }
     .tagline,
     .meta {
