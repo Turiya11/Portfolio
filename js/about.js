@@ -19,7 +19,7 @@ const CONTENT = {
         title: "Hello world!",
         photo: "assets/images/about/turiya.webp",
         alt: "Turiya, smiling, in a pink sleeveless top",
-        lead: "I'm a User Experience Design student with a passion for understanding people and solving meaningful problems through thoughtful design.",
+        lead: "I'm a UX/Product designer with a passion for understanding people and solving meaningful problems through thoughtful design.",
         work: "My work spans the UX process—from {research} and {ideation} to {prototyping} and {usability testing}—with a focus on creating intuitive digital experiences that truly connect with users.",
         beyond: "Beyond design, you'll often find me chasing {sunsets|sunset}, {starry skies|stars}, getting my hands messy with {pottery|pot}, or {painting|palette} whenever inspiration strikes.",
         belief: "I believe creativity isn't confined to a screen—it's something that shapes the way I observe, empathize, and design.",
