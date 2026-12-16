@@ -71,12 +71,14 @@ const CSS = `
 .cs-top{display:flex;flex-direction:column;gap:clamp(24px,3vw,36px)}
 .cs-top h1{margin:0;font-size:var(--t-display);font-weight:600;letter-spacing:var(--ls-display);line-height:1}
 .cs-top h1.long{line-height:1}
-.cs-top .cs-head{margin:14px 0 0;font-size:var(--t-h2);font-weight:600;letter-spacing:var(--ls-h2);line-height:1.15}
+.cs-top .cs-head{margin:16px 0 0;max-width:46ch;font-size:var(--t-lead);font-weight:500;line-height:1.45}
 .cs-meta{margin:0 0 14px;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--ai)}
 .cs-top.phone{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:center}
 .cs-sec{display:flex;flex-direction:column;gap:clamp(22px,2.6vw,34px);scroll-margin-top:32px}
 .cs-eye{margin:0;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--quiet)}
-.cs-state{margin:0;font-size:var(--t-h2);font-weight:600;letter-spacing:var(--ls-h2);line-height:1.15}
+/* the shared scale (css/brand.css): a section opens with an h3 statement; the steps inside it read at lead size */
+.cs-state{margin:0;font-size:var(--t-h3);font-weight:600;letter-spacing:var(--ls-h3);line-height:1.3}
+.cs-item .cs-state,.bd .cs-state{font-size:var(--t-lead);font-weight:500;letter-spacing:0;line-height:1.45}
 .cs-state b{color:var(--ai);font-weight:600}
 .cs .cs-live{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px 0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.45);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 18px 36px -24px rgba(60,70,170,.3);color:var(--ai);font-size:var(--t-small);font-weight:600;text-decoration:none;transition:background .25s ease,gap .25s ease}
 .cs .cs-live:hover,.cs .cs-live:focus-visible{background:rgba(255,255,255,.8);gap:12px}
@@ -141,7 +143,7 @@ const CSS = `
 .cs-refl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .cs-next{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(24px,3vw,40px) clamp(24px,3.4vw,48px);border-radius:28px}
 .cs-next small{display:block;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase}
-.cs-next b{display:block;margin-top:6px;font-size:var(--t-display);font-weight:600;letter-spacing:var(--ls-display);line-height:1}
+.cs-next b{display:block;margin-top:6px;font-size:var(--t-h3);font-weight:600;letter-spacing:var(--ls-h3);line-height:1.3}
 .cs-next span{flex:none;display:inline-flex;align-items:center;justify-content:center;width:clamp(48px,6vw,72px);height:clamp(48px,6vw,72px);border-radius:50%;font-size:24px}
 @media (max-width:1040px){
   .cs{--rail:0px}

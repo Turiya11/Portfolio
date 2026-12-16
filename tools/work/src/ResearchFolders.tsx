@@ -59,7 +59,7 @@ const CSS = `
 .rf-modal::backdrop{background:rgba(25,25,55,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @keyframes rf-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 .rf-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(18px,3vw,32px);border-bottom:1px solid rgba(30,35,60,.1)}
-.rf-head h3{flex:1;min-width:0;margin:0;font-size:var(--t-h2);font-weight:600;letter-spacing:var(--ls-h2);line-height:1.15}
+.rf-head h3{flex:1;min-width:0;margin:0;font-size:22px;font-weight:600;letter-spacing:var(--ls-h3);line-height:1.3}
 .rf-x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(30,35,60,.08);color:var(--ink);font-size:19px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
 .rf-x:hover{background:rgba(30,35,60,.15);transform:rotate(90deg)}
 .rf-foot{flex:none;display:flex;justify-content:space-between;gap:12px;padding:12px clamp(18px,3vw,32px) 14px;border-top:1px solid rgba(30,35,60,.1)}
@@ -92,7 +92,7 @@ mark.rf-hl.on{background-size:100% 74%}
 .rf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .rf-stat{position:relative;padding:18px;border-radius:16px;background:linear-gradient(160deg,#fff 40%,color-mix(in srgb,var(--ai) 9%,#fff));box-shadow:0 0 0 1px rgba(30,35,60,.07);overflow:hidden;transition:transform .25s,box-shadow .25s}
 .rf-stat:hover{transform:translateY(-2px);box-shadow:0 0 0 1px color-mix(in srgb,var(--ai) 30%,transparent),0 14px 26px -18px color-mix(in srgb,var(--ai) 70%,transparent)}
-.rf-stat b{display:block;font-size:clamp(28px,3.2vw,40px);font-weight:600;letter-spacing:var(--ls-h2);line-height:1.05;color:var(--ai);font-variant-numeric:tabular-nums}
+.rf-stat b{display:block;font-size:var(--t-h2);font-weight:600;letter-spacing:var(--ls-h2);line-height:1.05;color:var(--ai);font-variant-numeric:tabular-nums}
 .rf-stat span{display:block;margin-top:8px;font-size:var(--t-small);font-weight:400;line-height:1.5;color:var(--soft)}
 .rf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .rf-card{position:relative;padding:18px 18px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(30,35,60,.07);overflow:hidden;transition:transform .25s,box-shadow .25s}
