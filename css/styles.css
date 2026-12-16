@@ -118,8 +118,18 @@ button {
     .nav {
         top: 12px;
     }
+    /* five tabs (Home … Resume) have to fit a 360px phone */
+    .nav__bar {
+        gap: 0;
+    }
     .nav__bar a {
-        padding: 10px 14px;
+        padding: 10px 10px;
+    }
+}
+@media (max-width: 350px) {
+    .nav__bar a {
+        padding: 10px 7px;
+        font-size: 13px;
     }
 }
 
