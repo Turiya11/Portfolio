@@ -2076,7 +2076,7 @@ button {
     }
 }
 
-/* ------------------------------ googly-eyes cursor ------------------------------ */
+/* ------------------------------ googly-eyes cursor (parked: js/eyes.js isn't loaded) ------------------------------ */
 
 .eyes {
     position: fixed;
