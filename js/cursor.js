@@ -11,8 +11,7 @@ html.has-dot-cursor:not(.dot-native), html.has-dot-cursor:not(.dot-native) *,
 html.has-dot-cursor:not(.dot-native) ::backdrop { cursor: none !important; }
 .dot-cursor {
     --size: 8px;
-    position: fixed; inset: 0 auto auto 0; z-index: 2147483647;
-    border: 0; padding: 0; overflow: visible;
+    position: fixed; left: 0; top: 0; z-index: 2147483647;
     width: var(--size); height: var(--size);
     margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
     border-radius: 50%;
@@ -37,23 +36,19 @@ html.has-dot-cursor:not(.dot-native) ::backdrop { cursor: none !important; }
         const d = document.createElement("div")
         d.className = `dot-cursor ${name}`
         d.setAttribute("aria-hidden", "true")
-        d.popover = "manual"
         document.body.append(d)
         return d
     })
-    // the discs are popovers so they live in the browser's top layer: a modal <dialog> (the research folders) is
-    // drawn there above every z-index, so each time one opens the discs step back on top of it
-    const canPop = typeof HTMLElement.prototype.showPopover === "function"
-    const raise = () => {
-        if (!canPop) return
-        for (const d of discs) {
-            if (d.matches(":popover-open")) d.hidePopover()
-            d.showPopover()
-        }
+    // a modal <dialog> (the research folders) is drawn in the browser's top layer, above every z-index, so while
+    // one is open the discs move inside it and come back to <body> when it closes. (They aren't top-layer popovers
+    // themselves: Safari doesn't blend top-layer elements with the page, which broke the x-ray there.)
+    const home = () => {
+        const modal = document.querySelector("dialog:modal")
+        const parent = modal || document.body
+        if (discs[0].parentNode !== parent) parent.append(...discs)
     }
-    raise()
     new MutationObserver((changes) => {
-        if (changes.some((c) => c.target.localName === "dialog" && c.target.open)) raise()
+        if (changes.some((c) => c.target.localName === "dialog")) requestAnimationFrame(home)
     }).observe(document.body, { subtree: true, attributeFilter: ["open"] })
     const set = (state, on) => discs.forEach((d) => d.classList.toggle(state, on))
     const root = document.documentElement

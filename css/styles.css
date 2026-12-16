@@ -38,6 +38,9 @@
 }
 html {
     -webkit-text-size-adjust: 100%;
+    /* paper on <html> too, so <body> paints its own paper instead of handing it to the window: Safari's
+       mix-blend-mode (the cursor's x-ray lens) can't see a background that belongs to the window */
+    background: var(--paper);
 }
 body {
     margin: 0;
