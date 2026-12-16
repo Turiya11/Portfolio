@@ -1,6 +1,7 @@
 // Hoverable 3D blue butterflies — a plain-JS port of the Framer "ButterflyHero" component.
 // They drift slowly inside the hero (kept within a padding), and hovering / tapping / focusing
 // one slows its wings, scales it up and opens a Liquid Glass details card.
+// With options.art = "dot" each one is a static, softly glowing dot instead, with the same card.
 
 const DEFAULTS = {
     details: [
@@ -125,16 +126,18 @@ export function mountButterflies(container, options = {}) {
     let open = -1
     const els = items.map((b, i) => {
         const d = o.details.length ? o.details[i % o.details.length] : { tag: "About", title: "Hello", detail: "" }
-        const h = b.size * 0.75
+        const dot = o.art === "dot"
+        const h = dot ? b.size : b.size * 0.75
         const el = document.createElement("div")
-        el.className = "bf"
+        el.className = dot ? "bf bf--dot" : "bf"
         el.tabIndex = 0
         el.setAttribute("role", "button")
-        el.setAttribute("aria-label", `Butterfly: ${d.title}. ${d.detail}`)
-        el.style.cssText = `left:calc(${pad}px + (100% - ${pad * 2}px) * ${b.ox / 100});top:calc(${pad}px + (100% - ${pad * 2}px) * ${b.oy / 100});width:${b.size}px;height:${h}px;margin:${-h / 2}px 0 0 ${-b.size / 2}px;z-index:${Math.round(b.size)}`
-        el.innerHTML = `
-          <span class="bf__hit"></span>
-          <span class="bf__scale" style="opacity:${b.opacity}">
+        el.setAttribute("aria-label", `${dot ? d.tag || "Note" : "Butterfly"}: ${d.title}. ${d.detail}`)
+        // each dot breathes on its own slow beat so they never pulse together
+        const beat = (3.8 + ((i * 1.37) % 2.4)).toFixed(2)
+        const art = dot
+            ? `<span class="bf__scale"><span class="glow-dot" style="--s:${b.size}px;--beat:${beat}s;animation-delay:${(-((i * 2.11) % beat)).toFixed(2)}s"></span></span>`
+            : `<span class="bf__scale" style="opacity:${b.opacity}">
             <span class="bf__persp" style="perspective:${b.size * 3.2}px">
               <span class="bf__tilt" style="transform:rotateZ(${b.rot0}deg) rotateX(24deg)">
                 <span class="bf__wing bf__wing--l" style="--flap:${b.flap / Math.max(0.2, o.flapSpeed)}s">${wingArt(false, o)}</span>
@@ -142,7 +145,11 @@ export function mountButterflies(container, options = {}) {
                 ${bodyArt(o)}
               </span>
             </span>
-          </span>
+          </span>`
+        el.style.cssText = `left:calc(${pad}px + (100% - ${pad * 2}px) * ${b.ox / 100});top:calc(${pad}px + (100% - ${pad * 2}px) * ${b.oy / 100});width:${b.size}px;height:${h}px;margin:${-h / 2}px 0 0 ${-b.size / 2}px;z-index:${Math.round(b.size)}`
+        el.innerHTML = `
+          <span class="bf__hit"></span>
+          ${art}
           <span class="bf__card" role="tooltip">
             ${d.tag ? `<span class="bf__tag"><i></i>${esc(d.tag)}</span>` : ""}
             ${d.logo ? `<span class="bf__head"><img class="bf__logo" src="${new URL(`../assets/images/logos/${d.logo[0]}.png`, import.meta.url)}" alt="${esc(d.logo[1])}" /><span class="bf__title">${esc(d.title)}</span></span>` : `<span class="bf__title">${esc(d.title)}</span>`}
@@ -153,7 +160,9 @@ export function mountButterflies(container, options = {}) {
         const openCard = () => {
             const px = originPx(b).x + b.x
             const py = originPx(b).y + b.y
-            el.dataset.v = py < 200 ? "bottom" : "top"
+            // open below when there isn't room above for the card plus the fixed nav bar (~80px) on screen
+            const card = el.querySelector(".bf__card")
+            el.dataset.v = py < 200 || el.getBoundingClientRect().top < card.offsetHeight + 12 + 80 ? "bottom" : "top"
             el.dataset.h = px < CARD_W / 2 + pad ? "left" : px > size.w - CARD_W / 2 - pad ? "right" : "center"
             open = i
             el.classList.add("is-open")
@@ -177,7 +186,7 @@ export function mountButterflies(container, options = {}) {
             size = { w: container.clientWidth || size.w, h: container.clientHeight || size.h }
         }).observe(container)
     }
-    if (reduced) return
+    if (reduced || o.art === "dot") return // dots stay put
 
     // drift: only transforms, only while on screen
     let raf = 0

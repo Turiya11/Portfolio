@@ -1,4 +1,4 @@
-import { mountButterflies } from "./butterflies.js?v=2"
+import { mountButterflies } from "./butterflies.js?v=4"
 
 // Hero: paper by default; look out of the window and the sky appears at the visitor's
 // real time of day. A thin bar on the right lets you pick another time, or go back to "auto".
@@ -300,9 +300,17 @@ track.addEventListener("keydown", (e) => {
 })
 track.addEventListener("focus", wake)
 
-/* ------------------------------ butterflies ------------------------------ */
+/* ------------------------------ glowing dots ------------------------------ */
 
-mountButterflies(hero.querySelector(".butterflies"))
+// the four details cards now sit on static glowing dots, kept clear of the copy and the window.
+// parked: the drifting butterflies; to bring them back, drop art, spots and padding from these options
+mountButterflies(hero.querySelector(".butterflies"), {
+    art: "dot",
+    padding: 24,
+    spots: matchMedia("(max-width: 800px)").matches
+        ? [{ ox: 90, oy: 9, size: 10 }, { ox: 95, oy: 31, size: 9 }, { ox: 94, oy: 50, size: 11 }, { ox: 88, oy: 98, size: 10 }]
+        : [{ ox: 46, oy: 18, size: 10 }, { ox: 96, oy: 26, size: 12 }, { ox: 44, oy: 60, size: 9 }, { ox: 97, oy: 60, size: 11 }],
+})
 
 /* ------------------------------ start ------------------------------ */
 

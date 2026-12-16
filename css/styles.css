@@ -702,7 +702,70 @@ button {
     }
 }
 
-/* ------------------------------ butterflies ------------------------------ */
+/* ------------------------------ glowing dots ------------------------------ */
+/* stand-ins for the parked hero and garden butterflies (mountButterflies with art: "dot"): faint gold lights,
+   quiet breakers in the empty space rather than something to look at. They breathe slowly, only light up when
+   hovered, and open the same details cards (the card's tag stays accent violet to read well) */
+
+.glow-dot {
+    position: absolute;
+    width: var(--s, 4px);
+    height: var(--s, 4px);
+    margin: calc(var(--s, 4px) / -2) 0 0 calc(var(--s, 4px) / -2);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 38%, #fffbe6 0%, #ffe48a 45%, #f5c242 100%);
+    box-shadow:
+        0 0 4px 1px rgba(255, 208, 80, 0.5),
+        0 0 12px 3px rgba(255, 186, 40, 0.14);
+    opacity: 0.4;
+    animation: glow-breathe calc(var(--beat, 4.5s) * 1.6) ease-in-out infinite;
+    transition: opacity 0.3s ease, box-shadow 0.3s ease;
+}
+@keyframes glow-breathe {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.5; }
+}
+.bf--dot .glow-dot {
+    left: 50%;
+    top: 50%;
+}
+/* opened: the dot stops breathing and shines steady while its card is up */
+.bf--dot.is-open .glow-dot {
+    animation: none;
+    opacity: 1;
+    box-shadow:
+        0 0 5px 1px rgba(255, 208, 80, 0.85),
+        0 0 16px 5px rgba(255, 186, 40, 0.35);
+}
+.bf.bf--dot.is-open .bf__scale {
+    filter: drop-shadow(0 0 8px rgba(255, 190, 50, 0.55));
+}
+/* no beckoning ring (the butterflies had one): the dots stay quiet. The tag's bullet and the card's corner glow
+   go warm gold instead of butterfly blue */
+.butterflies .bf--dot .bf__hit::before {
+    content: none;
+}
+.bf--dot .bf__tag {
+    color: var(--accent);
+}
+.bf--dot .bf__tag i {
+    background: #f0b429;
+    box-shadow: 0 0 4px rgba(255, 190, 50, 0.8);
+}
+.bf--dot .bf__card {
+    background:
+        radial-gradient(120% 80% at 12% 0%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 55%),
+        radial-gradient(90% 60% at 100% 100%, rgba(255, 214, 120, 0.3) 0%, rgba(255, 214, 120, 0) 60%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.28) 45%, rgba(255, 255, 255, 0.14) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+    .glow-dot {
+        animation: none;
+        opacity: 0.4;
+    }
+}
+
+/* ------------------------------ butterflies (parked in the hero and garden) ------------------------------ */
 /* port of the Framer ButterflyHero: 3D wings, Liquid Glass details card */
 
 .butterflies {
@@ -877,7 +940,7 @@ button {
     font-size: var(--t-body);
     font-weight: 600;
     line-height: 1.15;
-    color: #1a1a1a;
+    color: var(--ink);
 }
 /* a card can carry a company logo beside its title, on a small white tile like the timeline's */
 .bf__head {
@@ -902,7 +965,10 @@ button {
     font-size: var(--t-small);
     font-weight: 400;
     line-height: 1.5;
-    color: #4a4a4a;
+    /* design-system ink, near full strength, with a faint light halo so it holds up where the glass sits over
+       something dark (the photo behind the hero cards) */
+    color: rgba(29, 25, 50, 0.88);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
 }
 /* over a dark sky (Sunset to Night, once the sky is showing) the glass cards are dark too, so their text turns white */
 .hero.is-lit.is-dark-sky .bf__title,
@@ -912,6 +978,7 @@ button {
 .hero.is-lit.is-dark-sky .bf__detail,
 .hero.is-lit.is-dark-sky .name-card__text {
     color: rgba(255, 255, 255, 0.86);
+    text-shadow: none;
 }
 .hero.is-lit.is-dark-sky .bf__card,
 .hero.is-lit.is-dark-sky .name-card {

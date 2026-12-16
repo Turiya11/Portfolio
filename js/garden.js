@@ -3,7 +3,7 @@
 // three blue butterflies with a note each, and a glass form: a visitor's note drops a seed that
 // sprouts into a flower. The flower stays in the visitor's own browser, and the note goes to a private
 // Google Sheet once the form's data-notes-url is set (see the README).
-import { mountButterflies } from "./butterflies.js?v=2"
+import { mountButterflies } from "./butterflies.js?v=4"
 
 const root = document.getElementById("garden")
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -112,14 +112,16 @@ if (!reduced) {
     onScroll()
 } else root.style.setProperty("--p", 1)
 
-/* ------------------------------ butterflies, each with its own note ------------------------------ */
+/* ------------------------------ glowing dots, each with its own note ------------------------------ */
 
+// parked: the butterflies; to bring them back, drop art and use sizes 44 / 38 / 32 (36 / 34 / 32 on phones)
 mountButterflies(root.querySelector(".gf-butterflies"), {
+    art: "dot",
     count: 3,
     padding: 24,
     spots: compact
-        ? [{ ox: 20, oy: 63, size: 36 }, { ox: 78, oy: 58, size: 34 }, { ox: 50, oy: 68, size: 32 }]
-        : [{ ox: 13, oy: 36, size: 44 }, { ox: 85, oy: 30, size: 38 }, { ox: 24, oy: 68, size: 32 }],
+        ? [{ ox: 20, oy: 63, size: 11 }, { ox: 78, oy: 58, size: 10 }, { ox: 50, oy: 68, size: 9 }]
+        : [{ ox: 13, oy: 36, size: 12 }, { ox: 85, oy: 30, size: 11 }, { ox: 24, oy: 68, size: 9 }],
     details: [
         { tag: "A little note", title: "Thank you for your time", detail: "Hope something here sparked an idea." },
         { tag: "Say hello", title: "Let's talk over chai", detail: "My inbox is open for projects, questions or just a hello." },
