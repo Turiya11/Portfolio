@@ -409,22 +409,37 @@
 .brain[data-state="noise"]:not(.is-waking) .slab__human path {
     stroke-dashoffset: 0;
 }
-.slab__meta {
+/* where I've worked: three logos on small tiles, then the line that names them */
+.slab__work {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 26px 0 0;
-    font-size: var(--t-small);
-    font-weight: 500;
-}
-.slab__meta > span {
-    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    gap: 18px;
+    margin: 24px 0 0;
+}
+.slab__logos {
+    --gap: 24px;
+    display: flex;
+    flex: none;
+    gap: var(--gap);
+    /* the thin rules between the logos */
+    background: linear-gradient(rgba(29, 25, 50, 0.16), rgba(29, 25, 50, 0.16)) no-repeat calc(40px + var(--gap) / 2) 50% / 1px 26px, linear-gradient(rgba(29, 25, 50, 0.16), rgba(29, 25, 50, 0.16)) no-repeat calc(80px + var(--gap) * 1.5) 50% / 1px 26px;
+}
+.slab__logos img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(29, 25, 50, 0.08), 0 4px 10px -6px rgba(29, 25, 50, 0.35);
+}
+.slab__work p {
+    margin: 0;
+    font-size: var(--t-small);
+    line-height: 1.4;
+}
+.slab__work b {
+    display: block;
+    font-weight: 600;
 }
 
 /* ------------------------------ the dock: three questions and some peace ------------------------------ */
@@ -764,8 +779,23 @@
         font-size: min(9vw, 46px);
         line-height: 1.08;
     }
-    .slab__meta {
+    /* sized so the line stays on two rows and the glass keeps clear of the notes */
+    .slab__work {
+        gap: 10px;
         margin-top: 20px;
+    }
+    .slab__work p {
+        font-size: clamp(12.5px, 3.6vw, 14px);
+        white-space: nowrap;
+    }
+    .slab__logos {
+        --gap: 4px;
+        background: none;
+    }
+    .slab__logos img {
+        width: min(7.7vw, 32px);
+        height: min(7.7vw, 32px);
+        border-radius: 8px;
     }
     .dock {
         bottom: 18px;
