@@ -12,10 +12,10 @@ const CONTENT = {
     // the back of the puzzle: me behind my laptop, and the laptop's lid again on its own, so the cards can come out from behind it
     me: { photo: "assets/images/about/mac-back.webp", lid: "assets/images/about/mac-lid.webp", alt: "Turiya, hiding behind her MacBook" },
     pieces: [
-        { label: "Research", title: "Understanding business & user requirements", color: "#8f7bea", texture: "dots", face: "curls" },
-        { label: "Business requirements", title: "Connecting user needs with business goals", color: "#ff9eb5", texture: "scribble", face: "glasses" },
-        { label: "Systems thinking", title: "Seeing the bigger picture", color: "#7cc2f6", texture: "grid", face: "waves" },
-        { label: "Interaction design", title: "Making things feel intuitive", color: "#f5c518", texture: "zigzag", face: "swirl" },
+        { label: "Research", title: "Finding the question behind the question", color: "#8f7bea", texture: "dots", face: "curls" },
+        { label: "Business requirements", title: "Where business needs meet the people using it", color: "#ff9eb5", texture: "scribble", face: "glasses" },
+        { label: "Systems thinking", title: "One screen can change someone else's workflow", color: "#7cc2f6", texture: "grid", face: "waves" },
+        { label: "Interaction design", title: "How it responds, and how you recover when it goes wrong", color: "#f5c518", texture: "zigzag", face: "swirl" },
     ],
     // the little glass chips around the cards, one for each way of working above
     tags: [

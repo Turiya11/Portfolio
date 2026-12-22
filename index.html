@@ -13,11 +13,11 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
             rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;800&family=Caveat:wght@500;600&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;800&family=Caveat:wght@500;600&family=Figtree:wght@500;600&display=swap"
         />
         <link rel="stylesheet" href="css/brand.css?v=2" />
         <link rel="stylesheet" href="css/styles.css?v=119" />
-        <link rel="stylesheet" href="css/brain.css?v=13" />
+        <link rel="stylesheet" href="css/brain.css?v=16" />
     </head>
     <body>
         <!-- top nav: centred, fixed; a gooey pill follows the hovered tab (port of the Framer Liquid Gooey nav) -->
@@ -236,10 +236,10 @@
                     The garden
                 </p>
                 <h2>Plant your thoughts</h2>
-                <p class="gf-tagline">Welcome to my <strong>garden</strong>.</p>
+                <p class="gf-tagline">You've spent a little time in my head. I'd love to know what's on <strong>yours</strong>.</p>
                 <form class="gf-form" data-clarity-mask="true" data-notes-url="https://script.google.com/macros/s/AKfycbwnmOO0Exw3usZFsOFb-JKS5ZkQs6p054FjW-Jl0bxA8PRYG3TghnPAgb5Qg7vG5Zfc/exec" novalidate autocomplete="off">
                     <label for="garden-note">Drop a thought, critique or idea and watch it bloom.</label>
-                    <textarea id="garden-note" maxlength="200" rows="2" placeholder="What would you grow next?"></textarea>
+                    <textarea id="garden-note" maxlength="200" rows="2" placeholder="An idea, a little feedback, or just a hello..."></textarea>
                     <div class="gf-row">
                         <input maxlength="40" aria-label="Your name or company (optional)" placeholder="Name or company (optional)" />
                         <button class="gf-plant" type="submit"><span class="gf-plant__seed" aria-hidden="true"></span>Plant</button>
@@ -253,7 +253,7 @@
                 </form>
                 <a class="gf-mail" href="mailto:itsturiyajoshi11@gmail.com">
                     <svg viewBox="0 0 20 16" width="17" height="14" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m2 3.5 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                    Or reach out to me on mail <span aria-hidden="true">→</span>
+                    More than 200 characters? Let's&nbsp;talk&nbsp;over&nbsp;chai. <span aria-hidden="true">→</span>
                 </a>
             </div>
 
@@ -278,16 +278,16 @@
 
         <script type="module">
             // whichever hero is on the page brings its own script (hero.js: the window, brain.js: the stickies)
-            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=16")
+            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=20")
         </script>
-        <script src="js/journey.js?v=52" type="module"></script>
+        <script src="js/journey.js?v=53" type="module"></script>
         <script src="js/nav.js?v=29" type="module"></script>
         <!-- parked: googly-eyes cursor. To bring it back, swap the cursor.js line for <script src="js/eyes.js?v=26" type="module"></script> -->
         <script src="js/cursor.js?v=8" type="module"></script>
-        <script src="js/garden.js?v=33" type="module"></script>
-        <script src="js/work.js?v=36" type="module"></script>
-        <script src="js/about.js?v=52" type="module"></script>
-        <script src="js/team.js?v=26" type="module"></script>
+        <script src="js/garden.js?v=34" type="module"></script>
+        <script src="js/work.js?v=37" type="module"></script>
+        <script src="js/about.js?v=53" type="module"></script>
+        <script src="js/team.js?v=27" type="module"></script>
         <!-- after work.js, about.js and garden.js: it decorates what they build -->
         <script src="js/pixels.js?v=3" type="module"></script>
         <script src="js/rest.js?v=2" type="module"></script>

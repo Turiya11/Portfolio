@@ -6,7 +6,7 @@ import { butterflyArt } from "./butterflies.js?v=4"
 const CONTENT = {
     eyebrow: "about me",
     heading: "The archive",
-    intro: "I'm Turiya, a product designer in Pune. The case studies are up there. This is the rest of it: what I can do for you, and the paintings I've made.",
+    intro: "The case studies are up there. This is the rest of me: how I got here, what I can do for you, and the paintings I've made.",
     hint: "scroll to flip through",
     card: [
         ["Collection", "Turiya Joshi"],
@@ -19,10 +19,10 @@ const CONTENT = {
         title: "Hello world!",
         photo: "assets/images/about/turiya.webp",
         alt: "Turiya, smiling, in a pink sleeveless top",
-        lead: "I'm a UX/Product designer with a passion for understanding people and solving meaningful problems through thoughtful design.",
-        work: "My work spans the UX process—from {research} and {ideation} to {prototyping} and {usability testing}—with a focus on creating intuitive digital experiences that truly connect with users.",
-        beyond: "Beyond design, you'll often find me chasing {sunsets|sunset}, {starry skies|stars}, getting my hands messy with {pottery|pot}, or {painting|palette} whenever inspiration strikes.",
-        belief: "I believe creativity isn't confined to a screen—it's something that shapes the way I observe, empathize, and design.",
+        lead: "I got into design to make beautiful things. Somewhere along the way, I became far more interested in why people do the things they do.",
+        work: "That curiosity has taken me from {enterprise workflows} and {biomedical data} to {studying memory} and building experiences in {mixed reality}.",
+        beyond: "Lately I wonder what happens when {technology decides for us}. When should it step in? When should it step back? And how much control are we happy to give away?",
+        belief: "Otherwise I {paint|palette}, get messy with {pottery|pot}, chase {sunsets|sunset} and {starry skies|stars}, keep blurry photos and take tiramisu very seriously.",
     },
     // parked until the real moments are ready (see FOLDERS).
     // date is yyyy-mm-dd. sticker: heart | star | sun | flower. `link` (optional) makes the note a door to somewhere

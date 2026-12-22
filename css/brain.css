@@ -46,7 +46,7 @@
     width: var(--s);
     height: var(--s);
     margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-    font-family: var(--hand);
+    font-family: "Figtree", var(--sans); /* the notes are for reading; the handwriting stays on the labels around them */
     font-weight: 600;
     color: var(--pen, var(--ink));
     touch-action: pan-y;
@@ -137,31 +137,33 @@
 }
 .bn__words {
     display: block;
-    font-size: calc(var(--s) * 0.152 * var(--fs, 1));
-    line-height: 0.96;
+    font-size: calc(var(--s) * 0.117 * var(--fs, 1));
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     rotate: var(--lean, 0deg);
     text-wrap: balance;
 }
 .bn__more {
     display: block;
-    font-size: calc(var(--s) * 0.11);
-    font-weight: 600;
-    line-height: 1.08;
+    font-size: calc(var(--s) * 0.08);
+    font-weight: 500;
+    line-height: 1.3;
     text-wrap: balance;
 }
 .bn__more b {
     display: block;
-    margin-bottom: 0.12em;
-    font-weight: 700;
-    font-size: 1.25em;
+    margin-bottom: 0.3em;
+    font-weight: 600;
+    font-size: 1.2em;
+    line-height: 1.15;
 }
 .bn__link {
     display: inline-block;
-    padding: 0.2em 0.75em 0.26em;
+    padding: 0.42em 0.95em 0.46em;
     border-radius: 99px;
     background: var(--ink);
     color: #fff;
-    font-size: calc(var(--s) * 0.095);
+    font-size: calc(var(--s) * 0.07);
     line-height: 1.1;
     text-decoration: none;
     transition: background 0.2s ease, scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -224,8 +226,9 @@
 }
 .bn--print .bn__words {
     position: absolute;
-    inset: auto 4% 3%;
-    font-size: calc(var(--s) * 0.105);
+    inset: auto 2% 4%;
+    font-size: calc(var(--s) * 0.074);
+    white-space: nowrap;
 }
 .bn__tape {
     position: absolute;

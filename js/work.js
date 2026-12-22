@@ -15,7 +15,7 @@ const SELECTED = [
         meta: "2026 - Internship · SSK Technologies",
         title: "3TFlow",
         domain: "it",
-        text: "End-to-end flows across 2000+ ITSM screens for 5 user roles — ticket assignment cut from 6 steps to 3, a Reports module, SLA tracking and a design system of 4000+ components.",
+        text: "A support ticket can stall with any of five roles. I turned business requirements into simpler flows across 2000+ screens. It's live, and assigning a ticket takes 3 steps, down from 6.",
         tags: ["ITSM", "Design systems", "Enterprise"],
         href: "work/3tflow/",
         nda: true,
@@ -26,7 +26,7 @@ const SELECTED = [
         meta: "2025 - Internship · Encora",
         title: "KG Hub",
         domain: "health",
-        text: "Knowledge-graph visualisations of biomedical data for clinical decision-making — 5 concepts across 4 data types, tested with 6 users. Shared in a modified form due to an NDA.",
+        text: "Clinical researchers have the data but can't see how it connects. I designed 5 knowledge-graph concepts. With 6 users, interpretation was ~30% faster. Shown in a modified form under NDA.",
         nda: true,
         tags: ["Data viz", "Healthcare", "Testing"],
         href: "work/encora/",
@@ -37,7 +37,7 @@ const SELECTED = [
         meta: "Independent concept · Automotive",
         title: "Adaptive Emotional AI Co-Pilot",
         domain: "auto",
-        text: "A driver co-pilot designed around the car and the steering wheel: it notices fatigue early, and speaks through light, touch and a single glance.",
+        text: "Driver alerts tend to nag, and often get switched off. This concept notices fatigue early and speaks through light, touch and a single glance, so help isn't another distraction.",
         tags: ["Automotive", "HMI", "Ergonomics"],
         href: "work/copilot/",
         wide: true,
@@ -48,7 +48,7 @@ const SELECTED = [
         meta: "2026 - Academic research",
         title: "Pip",
         domain: "xr",
-        text: "A mixed reality companion that helps design students park their thoughts and come back to them at the right moment. Built on a survey of 46 students, 18 interviews and a recall experiment; prototyped for the web and Meta Quest.",
+        text: "Saving a thought is easy. Remembering it at the right moment isn't. After a survey of 46 design students, 18 interviews and a recall experiment, Pip became a set of working mixed reality prototypes that bring back one thought at a time.",
         tags: ["Mixed Reality", "Research", "Prototype"],
         href: "work/pip/",
         scene: "pip",
@@ -57,7 +57,7 @@ const SELECTED = [
         meta: "2026 - Academic project",
         title: "Lumi",
         domain: "health",
-        text: "Lumi is a mental health support platform designed to help mothers navigate postpartum emotional challenges through gentle self-awareness, guided emotional expression, and family-centered support systems.",
+        text: "New mothers often know something is wrong and still find it hard to say. Lumi is a concept that helps a mother put a name to what she feels, and shows her partner and family how to support her.",
         tags: ["Mobile", "D2C", "Healthcare"],
         href: "work/lumi/",
         scene: "lumi",
@@ -66,7 +66,7 @@ const SELECTED = [
         meta: "2025 - Academic project",
         title: "Dentigo",
         domain: "health",
-        text: "A B2B platform concept connecting dental clinics and labs — restorations, supplies and clinic–lab communication in one transparent flow.",
+        text: "One crown can mean a trail of calls, slips and WhatsApps between clinic and lab. This concept keeps orders, supplies and tracking in one place, aiming for fewer remakes and delays.",
         tags: ["B2B", "Service design", "Web app"],
         href: "work/dentigo/",
         wide: true, // the odd card out, after Pip and Lumi pair up
@@ -77,7 +77,7 @@ const SELECTED = [
         meta: "2026 - Academic project",
         title: "Doodleverse",
         domain: "xr",
-        text: "A WebXR experience for Meta Quest 3 where children aged 12+ draw with their fingertips, wave a magic wand, and play fetch with the drawing that comes to life.",
+        text: "What if your drawing got up and ran around? In this VR world for ages 12+, you draw with your fingertips, wave a magic wand and play fetch with whatever you made.",
         tags: ["VR", "Mixed Reality", "Kids"],
         href: "work/doodleverse/",
         wide: true,
@@ -128,7 +128,7 @@ const work = document.getElementById("work")
 work.querySelector(".pj-grid").innerHTML = SELECTED.map(
     (p) =>
         (p.group ? `<h3 class="pj-group">${esc(p.group)}</h3>` : "") +
-        `<a class="pj-card${p.wide ? " is-wide" : ""}" href="${esc(p.href)}" data-domain="${esc(p.domain)}"${p.wide ? " data-wide" : ""}${p.lock ? " data-lock" : ""} aria-label="${esc(p.title)}${p.nda ? " — under NDA" : ""}: read more">${media(p)}${body(p)}</a>`
+        `<a class="pj-card${p.wide ? " is-wide" : ""}" href="${esc(p.href)}" data-domain="${esc(p.domain)}"${p.wide ? " data-wide" : ""}${p.lock ? " data-lock" : ""} aria-label="${esc(p.title)}${p.nda ? ", under NDA" : ""}: read more">${media(p)}${body(p)}</a>`
 ).join("")
 
 /* ------------------------------ an NDA card: a glass lock appears over it, then grows into the NDA page ------------------------------ */

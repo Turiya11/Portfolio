@@ -123,9 +123,9 @@ mountButterflies(root.querySelector(".gf-butterflies"), {
         ? [{ ox: 20, oy: 63, size: 11 }, { ox: 78, oy: 58, size: 10 }, { ox: 50, oy: 68, size: 9 }]
         : [{ ox: 13, oy: 36, size: 12 }, { ox: 85, oy: 30, size: 11 }, { ox: 24, oy: 68, size: 9 }],
     details: [
-        { tag: "A little note", title: "Thank you for your time", detail: "Hope something here sparked an idea." },
-        { tag: "Say hello", title: "Let's talk over chai", detail: "My inbox is open for projects, questions or just a hello." },
-        { tag: "Your turn", title: "Leave a thought behind", detail: "Plant an idea or a critique and watch it bloom." },
+        { tag: "A little note", title: "You made it to the end", detail: "Thank you for wandering through." },
+        { tag: "Say hello", title: "My inbox is open", detail: "For projects, questions or just a hello." },
+        { tag: "Your turn", title: "Leave a thought behind", detail: "Even a half-finished one. I like those." },
     ],
 })
 
@@ -280,7 +280,7 @@ form.addEventListener("submit", (e) => {
     fitFlowers()
     note.value = ""
     sync()
-    say("Seed sown. Thank you for your time.", true)
+    say("Seed sown. Thank you for the thought.", true)
     sendNote(b.msg, b.name).then((sent) => {
         if (!sent) say("Your flower grew, but the note didn't reach me. Try the mail link below.", true, 8000)
     })

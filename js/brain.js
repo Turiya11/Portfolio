@@ -17,34 +17,42 @@ const P = { ink: "#1d1932", violet: "#5a46c6", blue: "#2c55c9" }
 // front: what's scribbled on it. back: what it says when you flip it. art: a doodle from ART below. fs: size of the writing
 const THOUGHTS = {
     who: [
-        { wall: 1, front: "me, probably overthinking", photo: "assets/images/about/turiya.webp", at: "50% 0%", alt: "Turiya, smiling, in a pink sleeveless top", back: "<b>Hi!</b>Product designer, artist, chai person.", me: true },
-        { wall: 4, front: "Turiya means what?", c: "lilac", pen: "violet", fs: 1.2, back: "Pure, unconditioned, infinite consciousness. No pressure." },
-        { wall: 7, front: "runs on chai", art: "cup", c: "butter", back: "This whole site was created with love and chai." },
-        { front: "design student, almost done!", c: "sky", fs: 1.08, back: "B.Des in User Experience Design, MIT-WPU, Pune. Class of 2027." },
-        { wall: 10, front: "I paint, too", photo: "assets/images/about/paintings/reading.webp", at: "50% 22%", alt: "My painting of a girl reading a yellow book", back: "Paintings, sketches, ink. All by me.", link: ["@slyyarts", "https://www.instagram.com/slyyarts/"] },
+        { wall: 1, front: "me, probably overthinking", photo: "assets/images/about/turiya.webp", at: "50% 0%", alt: "Turiya, smiling, in a pink sleeveless top", back: "<b>Hi!</b>Product designer, artist, chai person. Yes, I overthought this note too.", me: true },
+        { wall: 4, front: "what does Turiya mean?", c: "lilac", pen: "violet", fs: 1.2, back: "Pure, unconditioned, infinite consciousness." },
+        { wall: 7, front: "runs on chai", art: "cup", c: "butter", back: "This whole site was made on chai. You can probably tell." },
+        { front: "design student, almost done!", c: "sky", fs: 1.08, back: "B.Des in User Experience Design, MIT-WPU, Pune. Class of 2027. Still asking too many questions." },
+        { wall: 10, front: "I paint, too", photo: "assets/images/about/paintings/reading.webp", at: "50% 22%", alt: "My painting of a girl reading a yellow book", back: "Paintings, sketches, ink. All by me, no user testing.", link: ["@slyyarts", "https://www.instagram.com/slyyarts/"] },
         { front: "chasing sunsets", art: "sun", c: "peach", back: "Starry skies too. And getting my hands messy with pottery." },
-        { front: "Pune, India", art: "pin", c: "pink", back: "Home base, and where I design from." },
+        { front: "Pune, India", art: "pin", c: "pink", back: "Home base, and where all this overthinking happens." },
     ],
+    // a sketchbook, open halfway through a thought: questions and interests, not a list of projects.
+    // col: which column it's in (see COLUMNS). The first column holds one big note, the middle four, the last two
     work: [
-        { col: 0, wall: 5, front: "2000+ screens. breathe.", c: "butter", fs: 1.24, back: "<b>3TFlow</b>At SSK Technologies. Assigning a ticket went from 6 steps to 3.", link: ["open it", "work/3tflow/"] },
-        { col: 1, wall: 9, front: "what if the car knew you were tired?", art: "wheel", c: "sky", fs: 0.92, back: "<b>AI Co-Pilot</b>It speaks through light, touch and a single glance.", link: ["open it", "work/copilot/"] },
-        { col: 1, front: "park this thought for later", c: "lilac", pen: "violet", fs: 1.12, back: "<b>Pip</b>A mixed reality companion that hands it back at the right moment.", link: ["open it", "work/pip/"] },
-        { col: 1, front: "who looks after the mother?", art: "heart", c: "pink", fs: 0.95, back: "<b>Lumi</b>Gentle support after birth, for her and her family.", link: ["open it", "work/lumi/"] },
-        { col: 1, front: "draw a thing. now play fetch with it.", c: "lime", fs: 1.02, back: "<b>Doodleverse</b>A VR world for kids, drawn with their fingertips.", link: ["open it", "work/doodleverse/"] },
-        { col: 2, wall: 2, front: "data, but make it kind", art: "eye", c: "peach", back: "<b>KG Hub</b>At Encora. Biomedical data, 5 concepts, tested with 6 users.", link: ["open it", "work/encora/"] },
-        { col: 2, front: "clinic + lab, same page please", art: "tooth", c: "white", fs: 0.91, back: "<b>Dentigo</b>Restorations, supplies and messages in one clear flow.", link: ["open it", "work/dentigo/"] },
+        { col: 0, front: "what if my user isn't a person?", c: "butter", fs: 1.24, back: "<b>AI agents</b>If an agent browses, books and buys for you, who am I designing the screen for?" },
+        { col: 1, front: "can technology remember for us?", art: "eye", c: "sky", fs: 0.92, back: "<b>Memory</b>If something remembers everything for me, do I still get to forget?" },
+        { col: 1, front: "somewhere between physical & digital", c: "lilac", pen: "violet", fs: 1.02, back: "<b>In between</b>I'd like to pick up something digital and feel its edges. What would it weigh?" },
+        { col: 1, front: "make the internet feel human", art: "heart", c: "pink", fs: 0.95, back: "<b>The internet</b>I like websites with fingerprints on them. Odd colours, strange ideas, someone's actual voice." },
+        { col: 1, front: "this page is still blank", c: "lime", fs: 1.12, back: "Not everything needs to be an idea yet. I'm leaving some room." },
+        { col: 2, front: "what colour is a quiet evening?", art: "sun", c: "peach", fs: 0.95, back: "<b>Feelings into art</b>Some things don't fit into words. I try a brush instead." },
+        { col: 2, front: "what if I change this number?", art: "cup", c: "white", fs: 0.95, back: "<b>Creative coding</b>One small change and suddenly it's raining circles. Happy accidents welcome." },
     ],
     think: [
-        { wall: 3, front: "AI should be kind before it's clever", c: "lilac", pen: "violet", fs: 1.08, back: "Ethical, inclusive, accessible. Made for real people." },
-        { wall: 8, front: "small moments are the whole thing", c: "butter", fs: 1.12, back: "I make intentional choices for the tiny bits that make an experience better." },
-        { front: "creativity doesn't live in a screen", c: "sky", fs: 1.08, back: "It shapes how I observe, empathise and design." },
-        { front: "blurry photos look better", photo: "assets/images/about/things/blurry.jpg", alt: "A blurry, golden photo of me pushing my hair back, holding pink flowers", back: "Can't explain it. They just do." },
-        { front: "pretty packaging is NOT unnecessary", c: "pink", fs: 1.02, back: "One of those things I can't explain why I like." },
+        { wall: 3, front: "AI should be kind before it's clever", c: "lilac", pen: "violet", fs: 1.08, back: "What happens when an AI makes a decision you never asked it to make?" },
+        { wall: 8, front: "small moments are the whole thing", c: "butter", fs: 1.12, back: "The undo button. The reassuring confirmation. The&nbsp;second&nbsp;chance." },
+        { front: "creativity doesn't live in a screen", c: "sky", fs: 1.08, back: "Clay has no undo button. I think that's good for me." },
+        { front: "blurry photos look better", photo: "assets/images/about/things/blurry.jpg", alt: "A blurry, golden photo of me pushing my hair back, holding pink flowers", back: "They keep the feeling and lose the details. Fair trade." },
+        { front: "pretty packaging is NOT unnecessary", c: "pink", fs: 1.02, back: "I can't explain it. I just want to keep the box." },
         { front: "tiramisu, always", c: "peach", fs: 1.3, back: "Not up for discussion." },
-        { wall: 6, front: "ask why. then ask a real person.", c: "lime", fs: 1.1, back: "Research first. My guesses come second." },
+        { wall: 6, front: "ask why. then ask a real person.", c: "lime", fs: 1.1, back: "My favourite research findings are the ones that prove me wrong." },
+    ],
+    // only ever pinned around the headline, on the opening screen
+    hello: [
+        { wall: 5, front: "2000+ screens. breathe.", c: "butter", fs: 1.24, back: "<b>3TFlow</b>Somewhere between tickets and SLAs, I started thinking in systems.", link: ["open it", "work/3tflow/"] },
+        { wall: 9, front: "what if the car knew you were tired?", art: "wheel", c: "sky", fs: 0.92, back: "<b>AI Co-Pilot</b>And if it did, how should it tell you without startling you?", link: ["open it", "work/copilot/"] },
+        { wall: 2, front: "data, but make it kind", art: "eye", c: "peach", back: "<b>KG Hub</b>How much information can someone understand in a single glance?", link: ["open it", "work/encora/"] },
     ],
 }
-const COLUMNS = ["on my desk", "2026", "2025"]
+const COLUMNS = ["on my mind", "still wondering", "just for fun"]
 const QUESTION = { who: "who am I?", work: "what am I working on?", think: "what do I think?" } // written on the folder's tab
 
 // doodles, drawn in with a pen when their note lands
