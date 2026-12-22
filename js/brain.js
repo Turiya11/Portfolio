@@ -5,7 +5,7 @@
 // Notes are plain DOM moved by small springs; the sky is clouds of lavender pixels (js/watercolour.js).
 import { liquid } from "./liquid.js?v=2"
 import { watercolour } from "./watercolour.js?v=7"
-import { C, THINK } from "./thoughts.js?v=1" // colours, and the notes shared with the archive
+import { C, THINK } from "./thoughts.js?v=2" // colours, and the notes shared with the archive
 
 /* ------------------------------ the words (edit here) ------------------------------ */
 

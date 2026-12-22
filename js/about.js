@@ -3,7 +3,7 @@
 // Edit the content below. `photo`, `image` and `cover` are image paths or links.
 import { butterflyArt } from "./butterflies.js?v=4"
 import { outline, wobble } from "./pencil.js?v=1"
-import { C, P, THINK } from "./thoughts.js?v=1" // the notes in "What do I think?" are written there
+import { C, THINK } from "./thoughts.js?v=2" // the notes in "What do I think?" are written there
 
 const CONTENT = {
     eyebrow: "about me",
@@ -73,7 +73,7 @@ const CONTENT = {
 // { id: "ab-things", tab: "no reason", no: "TJ·004", title: "Things I can't explain why I like", hint: "go on, poke them", tint: "#7cc2f6" },
 const FOLDERS = [
     { id: "ab-hello", tab: "hello", no: "TJ·001", title: CONTENT.hello.title, hint: "nice to meet you", tint: "#ffb9c9", titleInBody: true },
-    { id: "ab-think", tab: "thoughts", no: "TJ·002", title: "What do I think?", hint: "flip any note over", tint: "#bcd4ff", titleInBody: true },
+    { id: "ab-think", tab: "thoughts", no: "TJ·002", title: "What do I think?", hint: "flip any card over", tint: "#bcd4ff", titleInBody: true },
     { id: "ab-team", tab: "team", no: "TJ·003", title: "What can I do for you", hint: "drag each piece to the shape it fits", tint: "#b9a8ff" },
     { id: "ab-wall", tab: "the wall", no: "TJ·004", title: "On my wall", hint: "step closer to any of them", tint: "#ffd2a8" },
 ]
@@ -151,11 +151,11 @@ const think = () => `
     <h3 class="ab-hello__title" id="ab-think-t">What do I&nbsp;think?</h3>
     ${THINK.map(
         (t, i) => `<div class="ab-think__cell"><span class="ab-hello__no" aria-hidden="true">(0${i + 1})</span>
-      <button class="ab-th${t.photo ? " ab-th--print" : ""}" type="button" aria-expanded="false" style="--paper-c:${C[t.c] || C.white};--pen:${P[t.pen] || P.ink};--fs:${t.fs || 1};--lean:${[-3, 2, -1.5, 2.5, -2, 3, -2.500][i % 7]}deg">
+      <button class="ab-th${t.photo ? " ab-th--print" : ""}" type="button" aria-expanded="false" style="--paper-c:${C[t.c] || C.white};--lean:${[-2, 1.5, -1, 2, -1.5, 2, -1.5][i % 7]}deg">
         <span class="ab-th__card">
-          <span class="ab-th__face">${t.photo ? `<img src="${esc(t.photo)}" alt="${esc(t.alt)}" loading="lazy" />` : ""}<span>${esc(t.front)}</span></span>
-          <span class="ab-th__face ab-th__face--back" aria-hidden="true"><span>${t.back}</span></span>
-        </span>${t.photo ? tape(4, -3) : ""}
+          <span class="ab-th__face">${t.photo ? `<img src="${esc(t.photo)}" alt="${esc(t.alt)}" loading="lazy" />` : ""}${t.kick ? `<span class="ab-th__kick">${esc(t.kick)}</span>` : ""}<span class="ab-th__words">${esc(t.front)}</span></span>
+          <span class="ab-th__face ab-th__face--back" aria-hidden="true">${t.kick ? `<span class="ab-th__kick">${esc(t.kick)}</span>` : ""}<span class="ab-th__more">${t.back}</span></span>
+        </span>
       </button></div>`
     ).join("")}
   </div>`
@@ -443,25 +443,46 @@ const jump = (e, on) => {
 helloEl.addEventListener("pointerover", (e) => jump(e, true))
 helloEl.addEventListener("pointerout", (e) => jump(e, false))
 
-/* ------------------------------ what I think: flip a note, one at a time ------------------------------ */
+/* ------------------------------ what I think: a note flips, then opens, one at a time (like the hero's) ------------------------------ */
 
 const thinkEl = root.querySelector(".ab-think")
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+// round: now it grows to reading size, without leaving the folder or the screen
+const widen = (el) => {
+    const card = el.firstElementChild
+    const f = thinkEl.closest(".ab-folder__in").getBoundingClientRect()
+    const b = el.getBoundingClientRect()
+    const w = parseFloat(getComputedStyle(el).getPropertyValue("--open"))
+    const nudge = (mid, half, lo, hi) => Math.round(Math.max(lo + half, Math.min(hi - half, mid)) - mid)
+    card.style.setProperty("--dx", `${nudge((b.left + b.right) / 2, w / 2, f.left + 12, f.right - 12)}px`)
+    card.style.setProperty("--dy", `${nudge((b.top + b.bottom) / 2, w * 0.39, Math.max(f.top + 12, 76), Math.min(f.bottom, innerHeight) - 12)}px`)
+    el.classList.add("is-read")
+}
 const turn = (el, on) => {
     clearTimeout(el.rest)
     if (on) {
         el.classList.add("is-3d")
         el.offsetWidth // in 3D before it starts to turn
-    } else el.rest = setTimeout(() => el.classList.remove("is-3d"), 700)
+        el.rest = setTimeout(widen, still ? 0 : 330, el)
+    } else {
+        el.classList.toggle("is-closing", el.classList.contains("is-read")) // it gets small again first, then turns
+        el.classList.remove("is-read")
+        el.rest = setTimeout(() => el.classList.remove("is-3d", "is-closing"), still ? 0 : 850)
+    }
     el.classList.toggle("is-open", on)
     el.setAttribute("aria-expanded", String(on))
     el.querySelectorAll(".ab-th__face").forEach((face, i) => face.setAttribute("aria-hidden", String(on ? i === 0 : i === 1)))
 }
+const read = (el) => {
+    thinkEl.querySelectorAll(".ab-th.is-open").forEach((o) => turn(o, false))
+    if (el) turn(el, true)
+    thinkEl.classList.toggle("has-open", !!el)
+}
 thinkEl.addEventListener("click", (e) => {
     const el = e.target.closest(".ab-th")
-    const on = el && !el.classList.contains("is-open")
-    thinkEl.querySelectorAll(".ab-th.is-open").forEach((o) => turn(o, false))
-    if (on) turn(el, true)
+    read(el && !el.classList.contains("is-open") ? el : null)
 })
+addEventListener("keydown", (e) => e.key === "Escape" && thinkEl.classList.contains("has-open") && read(null))
 
 /* ------------------------------ the calendar (parked: only runs while its folder is in FOLDERS) ------------------------------ */
 

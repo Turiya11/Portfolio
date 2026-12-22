@@ -21,6 +21,7 @@
 @property --glow { syntax: "<number>"; inherits: true; initial-value: 0.55; }
 @property --moon { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --stars { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cw { syntax: "<length>"; inherits: true; initial-value: 0px; } /* the width of a note in "What do I think?" */
 @property --reveal { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
 
 :root {
@@ -4215,6 +4216,7 @@ button {
 /* ---- what do I think?: the same tilted page, four cells by two, a note in each ---- */
 .ab-think {
     --note: clamp(138px, min(15.5vw, 25.5vh), 216px);
+    --page: 3deg; /* undoes the tilt below */
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4262,7 +4264,7 @@ button {
     align-self: end;
     width: auto;
     padding: 0 8px 18px 2px;
-    font-size: min(var(--t-display), 8.4vh, 4.6vw);
+    font-size: min(var(--t-display), 8.4vh, 4.6vw, 66px); /* two lines in its cell */
 }
 .ab-think__cell {
     position: relative;
@@ -4276,103 +4278,171 @@ button {
     right: 5px;
     font-size: var(--t-small);
 }
-/* the same stickies as the hero (.bn in brain.css) */
+/* the same glass cards as the hero (.bn in brain.css): they flip where they are, then open to reading size */
 .ab-th {
+    --closed: calc(var(--note) * 1.1);
+    --open: 300px;
     position: relative;
-    width: var(--note);
-    height: var(--note);
+    width: var(--closed);
+    height: calc(var(--closed) * 0.78);
     padding: 0;
     border: 0;
     background: none;
-    font-family: "Figtree", var(--sans);
-    font-weight: 600;
-    color: var(--pen);
+    font: inherit;
+    color: var(--ink);
     cursor: pointer;
     rotate: var(--lean);
-    transition: rotate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transition: rotate 0.45s ease, translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s ease;
+}
+.ab-th--print {
+    --closed: var(--note);
+    height: var(--closed);
 }
 .ab-th__card {
+    --cw: var(--closed);
+    --ratio: 0.78; /* registered in brain.css, so it glides */
     position: absolute;
-    inset: 0;
-    transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.4, 1);
+    left: calc((100% - var(--cw)) / 2);
+    top: calc((100% - var(--cw) * var(--ratio)) / 2);
+    width: var(--cw);
+    height: calc(var(--cw) * var(--ratio));
+    transition: transform 0.45s cubic-bezier(0.4, 0.1, 0.3, 1), --cw 0.35s cubic-bezier(0.3, 1.2, 0.4, 1), --ratio 0.35s ease, translate 0.35s ease;
 }
-/* 3D only while a note is turned: at rest they're flat paper, which costs the scroll nothing */
+.ab-th--print .ab-th__card {
+    --ratio: 1;
+}
+/* 3D only while a card is turned: at rest they're flat, which costs the scroll nothing */
 .ab-th.is-3d {
     perspective: 900px;
 }
 .ab-th.is-3d .ab-th__card {
     transform-style: preserve-3d;
 }
+/* the sides swap when the card is edge-on, 0.167s into the turn (not left to backface-visibility: Safari shows the back mirrored) */
 .ab-th.is-3d .ab-th__face {
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
+    transition: visibility 0s 0.167s;
+}
+.ab-th.is-closing .ab-th__face {
+    transition-delay: 0.407s;
+}
+.ab-th__face--back,
+.ab-th.is-open .ab-th__face {
+    visibility: hidden;
+}
+.ab-th.is-open .ab-th__face--back {
+    visibility: visible;
 }
 .ab-th:not(.is-3d) .ab-th__face--back {
     display: none;
 }
+.ab-th.is-open {
+    rotate: var(--page); /* straight, on a page that isn't */
+}
 .ab-th.is-open .ab-th__card {
     transform: rotateY(180deg);
 }
-.ab-th.is-open {
-    rotate: 0deg;
+.ab-th.is-closing .ab-th__card {
+    transition-delay: 0.24s, 0s, 0s, 0s;
+}
+.ab-th.is-read .ab-th__card {
+    --cw: var(--open);
+    --ratio: 0.78;
+    translate: var(--dx, 0) var(--dy, 0);
+}
+.ab-think__cell:has(.is-3d) {
+    z-index: 2;
+}
+.ab-think__cell:has(.is-open) {
+    z-index: 3;
+}
+.ab-think.has-open .ab-th:not(.is-open) {
+    opacity: 0.4;
 }
 .ab-th__face {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 9%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: calc(var(--cw) * 0.02);
+    padding: calc(var(--cw) * 0.085) calc(var(--cw) * 0.05) calc(var(--cw) * 0.09) calc(var(--cw) * 0.09);
     overflow: hidden;
-    border-radius: 2px 2px 46% 3px / 2px 2px 5% 2px;
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    border-radius: calc(var(--cw) * 0.055);
     background:
-        linear-gradient(180deg, rgba(40, 25, 90, 0.07) 0, rgba(40, 25, 90, 0) 17%),
-        linear-gradient(160deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%, rgba(60, 40, 120, 0.07) 100%),
-        var(--paper-c);
-    font-size: calc(var(--note) * 0.117 * var(--fs));
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-    text-align: center;
-    text-wrap: balance;
-    box-shadow: 0 9px 14px -7px rgba(52, 40, 110, 0.42);
+        linear-gradient(180deg, rgba(70, 50, 150, 0.06) 0, rgba(70, 50, 150, 0) 20%),
+        linear-gradient(155deg, #fdfcff 8%, color-mix(in srgb, var(--paper-c) 80%, #fdfcff) 100%);
+    text-align: left;
+    box-shadow: 0 12px 20px -9px rgba(70, 54, 150, 0.4);
 }
 .ab-th__face--back {
     transform: rotateY(180deg);
-    font-size: max(14px, calc(var(--note) * 0.08));
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: 0;
-    color: var(--ink);
+    justify-content: center;
+    gap: calc(var(--cw) * 0.028);
+    padding: calc(var(--cw) * 0.085);
 }
-.ab-th--print .ab-th__face {
-    border-radius: 3px;
-    background: #fffdf9;
+.ab-th__kick {
+    font-family: var(--hand);
+    font-size: calc(var(--cw) * 0.11);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--accent);
+}
+.ab-th__face--back .ab-th__kick {
+    font-size: calc(var(--cw) * 0.09);
+}
+.ab-th__words {
+    font-size: calc(var(--cw) * 0.096);
+    font-weight: 600;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+.ab-th__more {
+    font-size: calc(var(--cw) * 0.058);
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--soft);
+    text-wrap: pretty;
 }
 .ab-th--print img {
     position: absolute;
-    inset: 5.5% 5.5% 17%;
+    inset: 5.5% 5.5% 18%;
     width: 89%;
-    height: 77.5%;
+    height: 76.5%;
     object-fit: cover;
     object-position: 50% 30%;
+    border-radius: calc(var(--cw) * 0.045);
 }
-.ab-th--print .ab-th__face:not(.ab-th__face--back) {
-    align-items: end;
-    padding: 0 2% 5%;
-    font-size: calc(var(--note) * 0.074);
+.ab-th--print .ab-th__words {
+    position: absolute;
+    inset: auto 0 4.5%;
+    font-family: var(--hand);
+    font-size: calc(var(--cw) * 0.1);
+    letter-spacing: 0;
+    line-height: 1.1;
+    text-align: center;
     white-space: nowrap;
+    color: var(--accent);
 }
 .ab-th:focus-visible {
+    outline: none;
+}
+.ab-th:focus-visible .ab-th__face {
     outline: 3px solid var(--accent);
-    outline-offset: 5px;
+    outline-offset: -5px;
 }
 @media (hover: hover) {
-    .ab-th:hover {
+    .ab-th:not(.is-open):hover {
         translate: 0 -5px;
     }
 }
 @media (prefers-reduced-motion: reduce) {
     .ab-th,
-    .ab-th__card {
+    .ab-th__card,
+    .ab-th.is-3d .ab-th__face {
         transition: none;
     }
 }
@@ -5851,6 +5921,7 @@ button.ab-day {
     /* two cells across. The lines come with the cells */
     .ab-think {
         --note: min(35vw, 180px);
+        --page: 0deg;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: none;
         grid-auto-rows: auto;
