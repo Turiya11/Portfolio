@@ -378,8 +378,12 @@ function apply(p) {
     els.orbit.style.opacity = o
     els.glass.style.transform = `translate3d(0,${(1 - o) * 26}px,0)`
     const active = wp > 0.5 ? els.dots.length - 1 : passed + 1
-    els.dots.forEach((d, i) => (d.dataset.on = i === active ? "1" : i < active ? "2" : "0"))
-    els.year.textContent = wp > 0.5 ? CONTENT.finale.year : passed >= 0 ? CONTENT.milestones[passed].year : CONTENT.eyebrow.split(" ")[0]
+    els.dots.forEach((d, i) => {
+        const on = i === active ? "1" : i < active ? "2" : "0"
+        if (d.dataset.on !== on) d.dataset.on = on
+    })
+    const year = wp > 0.5 ? CONTENT.finale.year : passed >= 0 ? CONTENT.milestones[passed].year : CONTENT.eyebrow.split(" ")[0]
+    if (els.year.textContent !== year) els.year.textContent = year
 }
 
 const progress = () => {
@@ -401,7 +405,7 @@ const tick = () => {
 const onScroll = () => {
     goal = progress()
     if (reduced) return apply((cur = goal))
-    if (!raf) raf = requestAnimationFrame(tick)
+    if (!raf && goal !== cur) raf = requestAnimationFrame(tick) // scrolling elsewhere on the page: nothing to do
 }
 
 render()

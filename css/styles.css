@@ -3801,10 +3801,10 @@ button {
     inset: 0;
     background-color: color-mix(in srgb, var(--tint) 7%, rgba(255, 255, 255, 0.66));
     background-image:
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0 0.6  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        url("../assets/images/about/cutouts/grain.webp"), /* paper grain, made by tools/cutouts.mjs */
         radial-gradient(circle, rgba(90, 70, 198, 0.2) 1.1px, transparent 1.3px);
     background-size:
-        220px 220px,
+        128px 128px,
         24px 24px;
     backdrop-filter: blur(26px) saturate(165%);
     -webkit-backdrop-filter: blur(26px) saturate(165%);
@@ -3920,7 +3920,7 @@ button {
     padding: 20px clamp(18px, 3vw, 40px) 24px;
     pointer-events: auto;
     transform-origin: 50% 0;
-    transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+    transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1), translate 0.9s cubic-bezier(0.2, 0.9, 0.25, 1);
     will-change: transform, opacity; /* its own layer: Safari fades and sinks it without repainting it every frame */
 }
 .ab-folder.is-under .ab-folder__in {
@@ -3957,13 +3957,8 @@ button {
     min-height: 0;
     margin-top: 14px;
 }
-/* each folder's contents rise in the first time it arrives */
-.ab-body > * {
-    transition:
-        opacity 0.8s ease,
-        translate 0.9s cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-.ab-folder:not(.is-in) .ab-body > * {
+/* each folder's page rises in the first time it arrives: the whole page, which is a layer already, so nothing is drawn twice */
+.ab-folder:not(.is-in) .ab-folder__in {
     opacity: 0;
     translate: 0 26px;
 }
@@ -4144,29 +4139,37 @@ button {
     bottom: 0;
     width: min(100%, 60vh);
     margin-inline: auto;
+    aspect-ratio: 411 / 396.4;
     clip-path: inset(-100% -100% 0 -100%);
 }
+/* the picture has 36px of room around it (at 411px wide) for its paper edge and shadow: see tools/cutouts.mjs */
 .ab-hello__me img {
-    display: block;
-    width: 100%;
+    position: absolute;
+    left: calc(-100% * 36 / 411);
+    top: calc(-100% * 36 / 396.4);
+    width: calc(100% * 483 / 411);
+    max-width: none;
     height: auto;
-    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 10px 14px rgba(40, 30, 95, 0.28));
 }
 .ab-cut {
     position: absolute;
     z-index: 2;
     display: block;
     rotate: var(--r);
-    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 8px 9px rgba(40, 30, 95, 0.3));
+    aspect-ratio: var(--w) / var(--h);
     transition:
         translate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1),
         rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1),
         scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.ab-cut svg {
-    display: block;
-    width: 100%;
+.ab-cut img {
+    position: absolute;
+    left: calc(-100% * 36 / var(--w));
+    top: calc(-100% * 36 / var(--h));
+    width: calc(100% * (var(--w) + 72) / var(--w));
+    max-width: none;
     height: auto;
+    pointer-events: none;
 }
 .ab-cut:hover,
 .ab-cut.is-said {
@@ -5690,10 +5693,8 @@ button.ab-day {
     /* pencil outline, off-register */
     content: "";
     position: absolute;
-    inset: -3px -2px -2px -3px;
-    border: 1.2px solid var(--pencil);
-    border-radius: 7px;
-    filter: url(#ab-pencil);
+    inset: -5px -4px -4px -5px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M2.2 2.5Q3.4 1.6 8.6 1.5Q13.8 1.3 19.0 1.3Q24.1 1.4 29.3 1.4Q34.5 1.4 39.7 1.2Q44.8 0.9 50.0 0.7Q55.2 0.5 60.3 0.6Q65.5 0.7 70.7 1.0Q75.9 1.3 81.0 1.4Q86.2 1.5 91.4 1.5Q96.6 1.4 97.7 2.4Q98.8 3.4 98.8 8.6Q98.9 13.8 98.9 19.0Q98.8 24.1 98.6 29.3Q98.4 34.5 98.3 39.7Q98.1 44.8 98.3 50.0Q98.5 55.2 98.8 60.3Q99.1 65.5 99.1 70.7Q99.2 75.9 99.1 81.0Q99.0 86.2 99.0 91.4Q99.0 96.6 97.8 97.7Q96.6 98.8 91.4 98.7Q86.2 98.7 81.0 98.5Q75.9 98.3 70.7 98.2Q65.5 98.2 60.3 98.4Q55.2 98.7 50.0 99.0Q44.8 99.2 39.7 99.3Q34.5 99.3 29.3 99.1Q24.1 99.0 19.0 99.0Q13.8 99.0 8.6 99.0Q3.4 99.1 2.2 97.8Q1.0 96.6 0.9 91.4Q0.7 86.2 0.7 81.0Q0.7 75.9 1.0 70.7Q1.3 65.5 1.5 60.3Q1.8 55.2 1.7 50.0Q1.6 44.8 1.5 39.7Q1.3 34.5 1.3 29.3Q1.3 24.1 1.3 19.0Q1.4 13.8 1.2 8.6Q1.0 3.4 2.2 2.5Z' fill='none' stroke='%231d1932' stroke-opacity='.46' stroke-width='1.2' vector-effect='non-scaling-stroke'/></svg>") center / 100% 100% no-repeat;
     pointer-events: none;
 }
 .ab-piece__frame:hover {

@@ -62,11 +62,22 @@ function edge([x0, y0], [x1, y1], dir) {
 }
 const shape = ([t, r, b, l]) => `M0 0 ${edge([0, 0], [S, 0], t)} ${edge([S, 0], [S, S], r)} ${edge([S, S], [0, S], b)} ${edge([0, S], [0, 0], l)} Z`
 
+// The pattern printed on a piece: one tile, repeated over the piece and turned by `turn`. They're plain lines, because Safari
+// stops and waits every time it draws an SVG <pattern>, which made the scroll stutter
+function tiles(w, h, turn, paths) {
+    const a = (-turn * Math.PI) / 180
+    const mid = [(S / 2) * (Math.cos(a) - Math.sin(a)), (S / 2) * (Math.sin(a) + Math.cos(a))] // the piece's middle, in the turned grid
+    const reach = (S / 2 + PAD) * 1.42 // far enough for the corners
+    const at = []
+    for (let y = Math.floor((mid[1] - reach) / h); y * h < mid[1] + reach; y++) for (let x = Math.floor((mid[0] - reach) / w); x * w < mid[0] + reach; x++) if (Math.hypot((x + 0.5) * w - mid[0], (y + 0.5) * h - mid[1]) < reach + w / 2) at.push([x * w, y * h])
+    const line = ([d, width, opacity]) => `<path d="${at.map(([x, y]) => d(x, y)).join("")}" stroke-width="${width}" opacity="${opacity}"/>`
+    return `<g fill="none" stroke="#fff" transform="rotate(${turn})">${paths.map(line).join("")}</g>`
+}
 const TEXTURE = {
-    dots: `<pattern id="tm-t0" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.200" fill="#fff" opacity=".35"/><circle cx="11" cy="11" r="1.500" fill="#fff" opacity=".25"/></pattern>`,
-    scribble: `<pattern id="tm-t1" width="34" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 11c6-8 11 8 17 0s11 8 17 0" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/></pattern>`,
-    grid: `<pattern id="tm-t2" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M0 8h16M8 0v16" stroke="#fff" stroke-width="1.400" opacity=".3"/></pattern>`,
-    zigzag: `<pattern id="tm-t3" width="20" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 10 5 4l5 6 5-6 5 6" fill="none" stroke="#fff" stroke-width="1.800" opacity=".4"/></pattern>`,
+    dots: () => tiles(14, 14, 0, [[(x, y) => `M${x + 4} ${y + 4}h.01`, 4.4, 0.35], [(x, y) => `M${x + 11} ${y + 11}h.01`, 3, 0.25]]).replace("<g ", '<g stroke-linecap="round" '),
+    scribble: () => tiles(34, 22, -24, [[(x, y) => `M${x} ${y + 11}c6-8 11 8 17 0s11 8 17 0`, 2, 0.3]]),
+    grid: () => tiles(16, 16, 12, [[(x, y) => `M${x} ${y + 8}h16M${x + 8} ${y}v16`, 1.4, 0.3]]),
+    zigzag: () => tiles(20, 14, 38, [[(x, y) => `M${x} ${y + 10}l5-6 5 6 5-6 5 6`, 1.8, 0.4]]),
 }
 
 // little faces, like doodles on the pieces of a kids' puzzle; the hair is allowed to run off the edge
@@ -81,9 +92,9 @@ const piece = (p, i) => {
     const d = shape(EDGES[i])
     return `<button class="tm-piece" type="button" data-i="${i}" style="--c:${p.color};--i:${i}" aria-label="Puzzle piece: ${esc(p.label)}. Press Enter to put it in place.">
         <svg class="tm-piece__front" viewBox="${-PAD} ${-PAD} ${S + PAD * 2} ${S + PAD * 2}" aria-hidden="true">
-          <defs>${TEXTURE[p.texture].replace(/tm-t\d/, `tm-t${i}`)}<clipPath id="tm-clip${i}"><path d="${d}"/></clipPath></defs>
+          <defs><clipPath id="tm-clip${i}"><path d="${d}"/></clipPath></defs>
           <path class="tm-piece__shape" d="${d}"/>
-          <rect x="${-PAD}" y="${-PAD}" width="${S + PAD * 2}" height="${S + PAD * 2}" fill="url(#tm-t${i})" clip-path="url(#tm-clip${i})"/>
+          <g clip-path="url(#tm-clip${i})">${TEXTURE[p.texture]()}</g>
           <g class="tm-face">${FACE[p.face]}</g>
         </svg>
     </button>`
