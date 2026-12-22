@@ -5,7 +5,7 @@ Hand-built portfolio site
 ```
 index.html          the page
 css/styles.css      all styles
-js/brain.js         hero: the stickies (their words are at the top of the file, wall: 1 to 10 pins one to the opening screen; styles in css/brain.css)
+js/brain.js         hero: the stickies (their words are at the top of the file, work = the cluster under the headline, wall: 1 to 10 = pinned around it; styles in css/brain.css)
 js/pixels.js        the quiet pixels everywhere else: between sections, over the garden, on project pictures, case-study skies
 js/liquid.js        liquid glass that bends what's behind it (Chromium; frosted glass elsewhere)
 js/rest.js          rests sections that are off screen (loops pause; far ones are not drawn)
@@ -13,7 +13,7 @@ js/hero.js          the original hero, kept: window, sky by time of day, time ba
                     Preview it with ?hero=window; to bring it back, set data-hero="window" on <main> in index.html
 js/butterflies.js   hoverable butterflies (port of the Framer ButterflyHero)
 js/journey.js       "My design journey" horizontal timeline
-js/about.js         "The archive": hello, what I can do for you, gallery wall (record player and things I like parked)
+js/about.js         "The archive": hello, what do I think (its notes are in js/thoughts.js), what I can do for you, gallery wall (record player and things I like parked)
 js/team.js          the jigsaw in the archive's "team" folder; it flips over to me behind my MacBook, with glass cards coming out of it (content at the top)
 js/garden.js        the garden footer (port of the Framer GardenFooter)
 js/eyes.js          googly-eyes cursor

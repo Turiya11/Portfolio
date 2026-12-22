@@ -3931,6 +3931,9 @@ button {
 .ab-folder.is-buried .ab-folder__in {
     pointer-events: none;
 }
+.ab-folder.is-deep .ab-folder__in {
+    visibility: hidden;
+}
 .ab-folder__head {
     display: flex;
     flex-wrap: wrap;
@@ -3965,11 +3968,13 @@ button {
 }
 
 /* ---- hello: a tilted page of ruled cells, with the photo in the middle one and cut-outs stuck over the lines ---- */
-.ab-folder--hello .ab-folder__in {
+.ab-folder--hello .ab-folder__in,
+.ab-folder--think .ab-folder__in {
     overflow: clip; /* the ruled lines run off the edge of the folder */
     border-radius: var(--radius);
 }
-.ab-folder--hello .ab-folder__head {
+.ab-folder--hello .ab-folder__head,
+.ab-folder--think .ab-folder__head {
     position: relative;
     z-index: 2;
 }
@@ -4206,6 +4211,170 @@ button {
     left: 34%;
     bottom: 4%;
     width: 44%;
+}
+/* ---- what do I think?: the same tilted page, four cells by two, a note in each ---- */
+.ab-think {
+    --note: clamp(138px, min(15.5vw, 25.5vh), 216px);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(calc(var(--note) + clamp(34px, 34px + (100vh - 680px) * 0.19, 78px)), 1fr));
+    height: 100%;
+    padding-block: 26px 34px;
+    rotate: -3deg;
+}
+.ab-think__line {
+    position: absolute;
+    background: var(--pencil);
+    pointer-events: none;
+}
+.ab-think__line--l,
+.ab-think__line--c,
+.ab-think__line--r {
+    top: -200vh;
+    bottom: -200vh;
+    left: 25%;
+    width: 1px;
+}
+.ab-think__line--c {
+    left: 50%;
+}
+.ab-think__line--r {
+    left: 75%;
+}
+.ab-think__line--t,
+.ab-think__line--m,
+.ab-think__line--b {
+    left: -200vw;
+    right: -200vw;
+    top: 26px;
+    height: 1px;
+}
+.ab-think__line--m {
+    top: calc(50% - 4px);
+}
+.ab-think__line--b {
+    top: auto;
+    bottom: 34px;
+}
+.ab-think .ab-hello__title {
+    grid-area: auto;
+    align-self: end;
+    width: auto;
+    padding: 0 8px 18px 2px;
+    font-size: min(var(--t-display), 8.4vh, 4.6vw);
+}
+.ab-think__cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 8px 14px 0 0; /* room for the number in the corner */
+}
+.ab-think__cell .ab-hello__no {
+    top: 5px;
+    right: 5px;
+    font-size: var(--t-small);
+}
+/* the same stickies as the hero (.bn in brain.css) */
+.ab-th {
+    position: relative;
+    width: var(--note);
+    height: var(--note);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: "Figtree", var(--sans);
+    font-weight: 600;
+    color: var(--pen);
+    cursor: pointer;
+    rotate: var(--lean);
+    transition: rotate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ab-th__card {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+/* 3D only while a note is turned: at rest they're flat paper, which costs the scroll nothing */
+.ab-th.is-3d {
+    perspective: 900px;
+}
+.ab-th.is-3d .ab-th__card {
+    transform-style: preserve-3d;
+}
+.ab-th.is-3d .ab-th__face {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+.ab-th:not(.is-3d) .ab-th__face--back {
+    display: none;
+}
+.ab-th.is-open .ab-th__card {
+    transform: rotateY(180deg);
+}
+.ab-th.is-open {
+    rotate: 0deg;
+}
+.ab-th__face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 9%;
+    overflow: hidden;
+    border-radius: 2px 2px 46% 3px / 2px 2px 5% 2px;
+    background:
+        linear-gradient(180deg, rgba(40, 25, 90, 0.07) 0, rgba(40, 25, 90, 0) 17%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%, rgba(60, 40, 120, 0.07) 100%),
+        var(--paper-c);
+    font-size: calc(var(--note) * 0.117 * var(--fs));
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-align: center;
+    text-wrap: balance;
+    box-shadow: 0 9px 14px -7px rgba(52, 40, 110, 0.42);
+}
+.ab-th__face--back {
+    transform: rotateY(180deg);
+    font-size: max(14px, calc(var(--note) * 0.08));
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--ink);
+}
+.ab-th--print .ab-th__face {
+    border-radius: 3px;
+    background: #fffdf9;
+}
+.ab-th--print img {
+    position: absolute;
+    inset: 5.5% 5.5% 17%;
+    width: 89%;
+    height: 77.5%;
+    object-fit: cover;
+    object-position: 50% 30%;
+}
+.ab-th--print .ab-th__face:not(.ab-th__face--back) {
+    align-items: end;
+    padding: 0 2% 5%;
+    font-size: calc(var(--note) * 0.074);
+    white-space: nowrap;
+}
+.ab-th:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 5px;
+}
+@media (hover: hover) {
+    .ab-th:hover {
+        translate: 0 -5px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ab-th,
+    .ab-th__card {
+        transition: none;
+    }
 }
 /* very short laptop screens: a step smaller again */
 @media (min-width: 900px) and (max-height: 690px) {
@@ -5678,6 +5847,30 @@ button.ab-day {
         right: 5%;
         bottom: 12%;
         width: min(32%, 130px);
+    }
+    /* two cells across. The lines come with the cells */
+    .ab-think {
+        --note: min(35vw, 180px);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: auto;
+        padding: 0 0 8px;
+        rotate: none;
+    }
+    .ab-think .ab-hello__title {
+        grid-column: 1 / -1;
+        padding: 8px 0 18px;
+        font-size: var(--t-display);
+    }
+    .ab-think__line {
+        display: none;
+    }
+    .ab-think__cell {
+        padding: 34px 0 20px;
+        border-top: 1px solid rgba(29, 25, 50, 0.2);
+    }
+    .ab-think__cell:nth-of-type(odd) {
+        border-right: 1px solid rgba(29, 25, 50, 0.2);
     }
     .ab-cal-wrap {
         width: min(100%, 430px);

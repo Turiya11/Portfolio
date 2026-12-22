@@ -2,11 +2,13 @@
 // and the older tabs stay in a row at the top so you can flip back.
 // Edit the content below. `photo`, `image` and `cover` are image paths or links.
 import { butterflyArt } from "./butterflies.js?v=4"
+import { outline, wobble } from "./pencil.js?v=1"
+import { C, P, THINK } from "./thoughts.js?v=1" // the notes in "What do I think?" are written there
 
 const CONTENT = {
     eyebrow: "about me",
     heading: "The archive",
-    intro: "The case studies are up there. This is the rest of me: how I got here, what I can do for you, and the paintings I've made.",
+    intro: "The case studies are up there. This is the rest of me: how I got here, what I think about, what I can do for you, and the paintings I've made.",
     hint: "scroll to flip through",
     card: [
         ["Collection", "Turiya Joshi"],
@@ -71,8 +73,9 @@ const CONTENT = {
 // { id: "ab-things", tab: "no reason", no: "TJ·004", title: "Things I can't explain why I like", hint: "go on, poke them", tint: "#7cc2f6" },
 const FOLDERS = [
     { id: "ab-hello", tab: "hello", no: "TJ·001", title: CONTENT.hello.title, hint: "nice to meet you", tint: "#ffb9c9", titleInBody: true },
-    { id: "ab-team", tab: "team", no: "TJ·002", title: "What can I do for you", hint: "drag each piece to the shape it fits", tint: "#b9a8ff" },
-    { id: "ab-wall", tab: "the wall", no: "TJ·003", title: "On my wall", hint: "step closer to any of them", tint: "#ffd2a8" },
+    { id: "ab-think", tab: "thoughts", no: "TJ·002", title: "What do I think?", hint: "flip any note over", tint: "#bcd4ff", titleInBody: true },
+    { id: "ab-team", tab: "team", no: "TJ·003", title: "What can I do for you", hint: "drag each piece to the shape it fits", tint: "#b9a8ff" },
+    { id: "ab-wall", tab: "the wall", no: "TJ·004", title: "On my wall", hint: "step closer to any of them", tint: "#ffd2a8" },
 ]
 
 const TAPE = ["#f5c518", "#ff9eb5", "#7cc2f6", "#c4e727", "#b9a8ff"]
@@ -140,6 +143,22 @@ const hello = () => {
     <div class="ab-hello__cell ab-hello__cell--belief"><span class="ab-hello__no" aria-hidden="true">(04)</span><p>${said(h.belief)}</p></div>
   </div>`
 }
+
+// a page of ruled cells: the question in the first, a note in each of the others
+const think = () => `
+  <div class="ab-think">
+    ${["l", "c", "r"].map((k) => `<i class="ab-think__line ab-think__line--${k}"></i>`).join("")}${["t", "m", "b"].map((k) => `<i class="ab-think__line ab-think__line--${k}"></i>`).join("")}
+    <h3 class="ab-hello__title" id="ab-think-t">What do I&nbsp;think?</h3>
+    ${THINK.map(
+        (t, i) => `<div class="ab-think__cell"><span class="ab-hello__no" aria-hidden="true">(0${i + 1})</span>
+      <button class="ab-th${t.photo ? " ab-th--print" : ""}" type="button" aria-expanded="false" style="--paper-c:${C[t.c] || C.white};--pen:${P[t.pen] || P.ink};--fs:${t.fs || 1};--lean:${[-3, 2, -1.5, 2.5, -2, 3, -2.500][i % 7]}deg">
+        <span class="ab-th__card">
+          <span class="ab-th__face">${t.photo ? `<img src="${esc(t.photo)}" alt="${esc(t.alt)}" loading="lazy" />` : ""}<span>${esc(t.front)}</span></span>
+          <span class="ab-th__face ab-th__face--back" aria-hidden="true"><span>${t.back}</span></span>
+        </span>${t.photo ? tape(4, -3) : ""}
+      </button></div>`
+    ).join("")}
+  </div>`
 
 const moments = () => `
   <div class="ab-cal-wrap">
@@ -275,7 +294,7 @@ const wall = () => `
 // the puzzle is built by team.js, into this empty table
 const team = () => `<div class="tm" id="team"></div>`
 
-const BODIES = { hello, moments, team, repeat, things, wall }
+const BODIES = { hello, think, moments, team, repeat, things, wall }
 
 function render() {
     root.innerHTML = `
@@ -339,48 +358,6 @@ const PEEK = 46 // how much of the next folder's tab shows at the bottom of the 
 const folders = [...root.querySelectorAll(".ab-folder")]
 const anchors = [...root.querySelectorAll(".ab-anchor")]
 
-// folder outline: rounded body, with the tab rising out of the top edge at x..x+w
-function outline(W, H, x, w, t = TAB_H, r = 26) {
-    const c = 14 // curve into and out of the tab
-    const top = t
-    return [
-        `M0 ${top + r}`,
-        x <= r ? `L0 ${top + r}` : `Q0 ${top} ${r} ${top} L${x - c} ${top}`,
-        x <= r ? `C0 ${top * 0.5} 0 ${r * 0.4} ${r} 0` : `C${x} ${top} ${x} 0 ${x + c} 0`,
-        `L${x + w - c} 0`,
-        `C${x + w} 0 ${x + w} ${top} ${x + w + c} ${top}`,
-        `L${W - r} ${top} Q${W} ${top} ${W} ${top + r}`,
-        `L${W} ${H - r} Q${W} ${H} ${W - r} ${H}`,
-        `L${r} ${H} Q0 ${H} 0 ${H - r} Z`,
-    ].join(" ")
-}
-
-// the pencil line: the outline, wobbled once here. It used to be an SVG noise filter, which Safari
-// re-rendered every time a folder started to slide, so the scroll stalled and flickered
-// It measures hundreds of points along the outline, so it works in short turns and never holds up a frame
-function wobble(path, d, seed) {
-    const L = path.getTotalLength()
-    const n = Math.max(60, Math.round(L / 6))
-    // whole numbers of waves around the outline, so the line meets itself where it closes
-    const a = Math.max(3, Math.round(L / 110)), b = Math.max(5, Math.round(L / 43))
-    const pts = []
-    let k = 0
-    const turn = () => {
-        if (path.getAttribute("d") !== d) return // laid out again meanwhile
-        const until = performance.now() + 5
-        for (; k < n && performance.now() < until; k++) {
-            const t = (k / n) * Math.PI * 2
-            const p = path.getPointAtLength((k / n) * L)
-            const x = p.x + 0.9 * Math.sin(a * t + seed * 1.3) + 0.35 * Math.sin(b * t + seed * 2.1)
-            const y = p.y + 0.9 * Math.cos(a * t + seed * 0.7) + 0.35 * Math.sin(b * t + 1 + seed)
-            pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`)
-        }
-        if (k < n) path.later = setTimeout(turn, 16)
-        else path.setAttribute("d", `M${pts.join("L")}Z`)
-    }
-    turn()
-}
-
 function layoutDrawer() {
     const vh = innerHeight
     const mobile = innerWidth < 900
@@ -436,6 +413,10 @@ function onScroll() {
             f.classList.toggle("is-buried", buried)
             inner.inert = buried // out of reach for keyboards and screen readers, but still painted
         }
+        // two or more down in the pile: not drawn at all, or Safari drags every one of them along when the pile leaves the
+        // screen. The one right underneath stays drawn, ready for scrolling back
+        const above = folders[i + 2]
+        f.classList.toggle("is-deep", !!above && above.getBoundingClientRect().top <= parseFloat(above.style.getPropertyValue("--stick")) + 1)
         if (r.top < vh * 0.72) f.classList.add("is-in")
     })
     if (root.dataset.at !== String(active)) {
@@ -461,6 +442,26 @@ const jump = (e, on) => {
 }
 helloEl.addEventListener("pointerover", (e) => jump(e, true))
 helloEl.addEventListener("pointerout", (e) => jump(e, false))
+
+/* ------------------------------ what I think: flip a note, one at a time ------------------------------ */
+
+const thinkEl = root.querySelector(".ab-think")
+const turn = (el, on) => {
+    clearTimeout(el.rest)
+    if (on) {
+        el.classList.add("is-3d")
+        el.offsetWidth // in 3D before it starts to turn
+    } else el.rest = setTimeout(() => el.classList.remove("is-3d"), 700)
+    el.classList.toggle("is-open", on)
+    el.setAttribute("aria-expanded", String(on))
+    el.querySelectorAll(".ab-th__face").forEach((face, i) => face.setAttribute("aria-hidden", String(on ? i === 0 : i === 1)))
+}
+thinkEl.addEventListener("click", (e) => {
+    const el = e.target.closest(".ab-th")
+    const on = el && !el.classList.contains("is-open")
+    thinkEl.querySelectorAll(".ab-th.is-open").forEach((o) => turn(o, false))
+    if (on) turn(el, true)
+})
 
 /* ------------------------------ the calendar (parked: only runs while its folder is in FOLDERS) ------------------------------ */
 

@@ -16,8 +16,8 @@
             href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;800&family=Caveat:wght@500;600&family=Figtree:wght@500;600&display=swap"
         />
         <link rel="stylesheet" href="css/brand.css?v=2" />
-        <link rel="stylesheet" href="css/styles.css?v=119" />
-        <link rel="stylesheet" href="css/brain.css?v=23" />
+        <link rel="stylesheet" href="css/styles.css?v=123" />
+        <link rel="stylesheet" href="css/brain.css?v=38" />
     </head>
     <body>
         <!-- top nav: centred, fixed; a gooey pill follows the hovered tab (port of the Framer Liquid Gooey nav) -->
@@ -142,14 +142,11 @@
             <!-- the brain: a wall of thoughts on stickies (js/brain.js builds it; the words live at the top of that file) -->
             <section class="brain" id="brain" data-state="noise" aria-label="Introduction">
                 <canvas class="brain__sky" aria-hidden="true"></canvas>
-                <canvas class="brain__soft" aria-hidden="true"></canvas>
-                <div class="brain__word" aria-hidden="true"><img src="assets/images/turiya-soft-left.webp" alt="" decoding="async" /><img src="assets/images/turiya-soft-right.webp" alt="" decoding="async" /></div>
+                <div class="brain__word" aria-hidden="true"><img src="assets/images/turiya-soft-left.webp?v=2" alt="" decoding="async" /><img src="assets/images/turiya-soft-right.webp?v=2" alt="" decoding="async" /></div>
                 <p class="brain__meaning">
                     <span>pure, unconditioned, infinite consciousness.</span>
                     <em>what's left when the thoughts blow away</em>
                 </p>
-                <div class="folder" aria-hidden="true"></div>
-                <div class="brain__heads" aria-hidden="true"></div>
                 <div class="brain__notes"></div>
 
                 <div class="slab lg">
@@ -171,16 +168,14 @@
                     </div>
                 </div>
 
+                <p class="brain__ask">what am I working on? <small><span class="hint--hover">flip a card, or drag it around</span><span class="hint--tap">tap a card to flip it</span></small></p>
+
                 <div class="dock lg" role="group" aria-label="Look around my head">
                     <span class="lg__lens" aria-hidden="true"></span><span class="lg__frost" aria-hidden="true"></span><span class="lg__shine" aria-hidden="true"></span>
                     <span class="dock__drop" aria-hidden="true"></span>
-                    <button type="button" data-go="noise" aria-pressed="true"><span class="l">hello</span><span class="s">hi</span></button>
-                    <button type="button" data-go="who" aria-pressed="false"><span class="l">who am I?</span><span class="s">me</span></button>
-                    <button type="button" data-go="work" aria-pressed="false"><span class="l">what am I working on?</span><span class="s">work</span></button>
-                    <button type="button" data-go="think" aria-pressed="false"><span class="l">what do I think?</span><span class="s">ideas</span></button>
+                    <button type="button" data-go="noise" aria-pressed="true">hello</button>
                     <button class="dock__blow" type="button" data-go="hush" aria-pressed="false" aria-label="Blow the thoughts away" title="blow them away"><svg viewBox="0 0 24 20" aria-hidden="true"><path pathLength="1" d="M2 7h12.500a3 3 0 1 0-2.800-4" /><path pathLength="1" d="M2 11.500h17a2.900 2.900 0 1 0-2.700-3.900" /><path pathLength="1" d="M5 16h7.500a2.200 2.200 0 1 1-2 3" /></svg></button>
                 </div>
-                <p class="brain__hint"><span class="hint--hover">flip a thought, or drag it around</span><span class="hint--tap">tap a thought to flip it</span></p>
             </section>
             <script>
                 // pick the hero before anything paints
@@ -283,7 +278,7 @@
 
         <script type="module">
             // whichever hero is on the page brings its own script (hero.js: the window, brain.js: the stickies)
-            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=25")
+            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=46")
         </script>
         <script src="js/journey.js?v=53" type="module"></script>
         <script src="js/nav.js?v=29" type="module"></script>
@@ -291,7 +286,7 @@
         <script src="js/cursor.js?v=8" type="module"></script>
         <script src="js/garden.js?v=34" type="module"></script>
         <script src="js/work.js?v=37" type="module"></script>
-        <script src="js/about.js?v=53" type="module"></script>
+        <script src="js/about.js?v=56" type="module"></script>
         <script src="js/team.js?v=27" type="module"></script>
         <!-- after work.js, about.js and garden.js: it decorates what they build -->
         <script src="js/pixels.js?v=3" type="module"></script>
