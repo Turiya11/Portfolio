@@ -76,7 +76,6 @@ ${p.pre || ""}
         <div id="root"></div>
         <script type="module" src="../js/${p.slug}.js?v=${stamp}"></script>
         <script src="../../js/cursor.js?v=8" type="module"></script>
-        <script src="../../js/pixels.js?v=3" type="module"></script>
     </body>
 </html>
 `

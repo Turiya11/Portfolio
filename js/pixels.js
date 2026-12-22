@@ -1,8 +1,8 @@
-// Pixels, everywhere but quietly: the dithered sky of the hero, carried through the rest of the site.
+// Pixels, quietly: the dithered sky of the hero, carried through the rest of the home page. Not on the case studies.
 //   seams    where one section ends, it crumbles into the next instead of stopping on a line
-//   skies    faint pixel clouds over the garden and at the top of every case study
+//   skies    faint pixel clouds over the garden
 //   arrivals project pictures resolve out of pixels the first time you reach them, and ripple when you point at them
-// One file for every page: <script src=".../js/pixels.js" type="module">. It brings its own styles and only draws what's on screen.
+// It brings its own styles and only draws what's on screen.
 
 const CELL = 4
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -231,27 +231,5 @@ if (!calm) {
     for (const card of document.querySelectorAll(".pj-card")) {
         const media = card.querySelector(".pj-media")
         if (media) dress(card, media)
-    }
-}
-
-/* ------------------------------ case studies ------------------------------ */
-
-// every case study is one .cs page on a blue sky; it's drawn by React, so wait for it to be there
-const root = document.getElementById("root")
-if (root) {
-    const mount = () => {
-        const page = root.querySelector(".cs")
-        if (!page) return false
-        page.style.position = "relative"
-        page.style.isolation = "isolate"
-        const c = canvasIn(page, "left:0;top:0;z-index:-1;opacity:.75")
-        field(c, { color: WHITE, height: () => Math.min(innerHeight, 900) * 0.92, density: sky(0.7), speed: 1.6 })
-        const next = page.querySelector(".cs-next")
-        if (next && !calm) next.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && !next.querySelector(".px-veil") && ripple(next, e))
-        return true
-    }
-    if (!mount()) {
-        const wait = new MutationObserver(() => mount() && wait.disconnect())
-        wait.observe(root, { childList: true, subtree: true })
     }
 }
