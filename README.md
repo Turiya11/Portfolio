@@ -5,7 +5,11 @@ Hand-built portfolio site
 ```
 index.html          the page
 css/styles.css      all styles
-js/hero.js          hero: window, sky by time of day, time bar
+js/brain.js         hero: the stickies (their words are at the top of the file, wall: 1 to 10 pins one to the opening screen; styles in css/brain.css)
+js/pixels.js        the quiet pixels everywhere else: between sections, over the garden, on project pictures, case-study skies
+js/liquid.js        liquid glass that bends what's behind it (Chromium; frosted glass elsewhere)
+js/hero.js          the original hero, kept: window, sky by time of day, time bar.
+                    Preview it with ?hero=window; to bring it back, set data-hero="window" on <main> in index.html
 js/butterflies.js   hoverable butterflies (port of the Framer ButterflyHero)
 js/journey.js       "My design journey" horizontal timeline
 js/about.js         "The archive": hello, what I can do for you, gallery wall (record player and things I like parked)
