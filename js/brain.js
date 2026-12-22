@@ -39,7 +39,7 @@ const THOUGHTS = {
     think: [
         { wall: 3, front: "AI should be kind before it's clever", c: "lilac", pen: "violet", fs: 1.08, back: "What happens when an AI makes a decision you never asked it to make?" },
         { wall: 8, front: "small moments are the whole thing", c: "butter", fs: 1.12, back: "The undo button. The reassuring confirmation. The&nbsp;second&nbsp;chance." },
-        { front: "creativity doesn't live in a screen", c: "sky", fs: 1.08, back: "Clay has no undo button. I think that's good for me." },
+        { front: "ideas start away from the screen", c: "sky", fs: 1.08, back: "Clay and paint teach me to notice small things. Then I bring that back to the screen." },
         { front: "blurry photos look better", photo: "assets/images/about/things/blurry.jpg", alt: "A blurry, golden photo of me pushing my hair back, holding pink flowers", back: "They keep the feeling and lose the details. Fair trade." },
         { front: "pretty packaging is NOT unnecessary", c: "pink", fs: 1.02, back: "I can't explain it. I just want to keep the box." },
         { front: "tiramisu, always", c: "peach", fs: 1.3, back: "Not up for discussion." },
@@ -544,8 +544,6 @@ const sky = (() => {
     const ctx = canvas.getContext("2d")
     const buf = document.createElement("canvas")
     const bctx = buf.getContext("2d", { willReadFrequently: true })
-    const word = document.createElement("canvas")
-    const wctx = word.getContext("2d", { willReadFrequently: true })
     const CELL = 4
     const INK = (255 << 24) | (236 << 16) | (138 << 8) | 122 // #7a8aec, little-endian
     // 8x8 ordered dither: the pattern old screens used to fake a grey
@@ -572,39 +570,22 @@ const sky = (() => {
         small.set(im, c)
         return c
     }
-    let w = 0, h = 0, img, px, lens = null
+    let w = 0, h = 0, img, px
     let rings = []
     let gust = -1e5 // when the last breath went through
-    let show = 0 // how strongly the name bends the sky
     const hand = { x: -99, y: -99, f: 0 }
 
     function size() {
-        w = canvas.width = buf.width = word.width = Math.ceil(W / CELL)
-        h = canvas.height = buf.height = word.height = Math.ceil(H / CELL)
+        w = canvas.width = buf.width = Math.ceil(W / CELL)
+        h = canvas.height = buf.height = Math.ceil(H / CELL)
         canvas.style.width = `${w * CELL}px`
         canvas.style.height = `${h * CELL}px`
         img = ctx.createImageData(w, h)
         px = new Uint32Array(img.data.buffer)
-        // the wordmark's shape, softened, so each letter has a slope the clouds can bend along
-        const f = Math.min(W * 0.27, H * 0.52)
-        const y = H * (compact ? 0.46 : 0.5)
-        // the lettering is a picture, 1440 by 520 for letters 390 tall, with its baseline 330 down
-        const u = f / 390
-        word3.style.width = `${1440 * u}px`
-        word3.style.transform = `translate(${W / 2 - 720 * u}px, ${y - 330 * u}px)`
-        wctx.clearRect(0, 0, w, h)
-        wctx.filter = "blur(2px)" // Safari ignores this; the letters still show, just with a harder bend
-        wctx.font = `800 ${f / CELL}px "Mona Sans", system-ui, sans-serif`
-        wctx.textAlign = "center"
-        wctx.fillText("Turiya", W / 2 / CELL, y / CELL)
-        const d = wctx.getImageData(0, 0, w, h).data
-        lens = new Float32Array(w * h)
-        for (let i = 0; i < lens.length; i++) lens[i] = d[i * 4 + 3] / 255
     }
 
     function render(now) {
         const t = calm ? 40 : now / 1000 // reduced motion: the clouds stay put
-        show += ((state === "hush" || brain.classList.contains("is-waking") ? 1 : 0) - show) * 0.14
         bctx.globalAlpha = 1
         bctx.fillStyle = "#000"
         bctx.fillRect(0, 0, w, h)
@@ -648,18 +629,7 @@ const sky = (() => {
             const ground = smooth(0.8, 0.995, v)
             for (let x = 0; x < w; x++) {
                 const i = y * w + x
-                let from = i
-                let extra = 0
-                if (show > 0.02 && lens[i] > 0.02) {
-                    // inside a letter the sky is bent along the letter's edge and sits a shade deeper
-                    const gx = (lens[i + 2] || 0) - (lens[i - 2] || 0)
-                    const gy = (lens[i + w * 2] || 0) - (lens[i - w * 2] || 0)
-                    const sx = clamp(Math.round(x + gx * 26 * show), 0, w - 1)
-                    const sy = clamp(Math.round(y + gy * 26 * show - 10 * show * lens[i]), 0, h - 1)
-                    from = sy * w + sx
-                    extra = (-0.2 - 0.22 * smooth(0.2, 0.55, v)) * lens[i] * show
-                }
-                let l = base + (src[from * 4] / 255) * 0.62 + extra + ground
+                let l = base + (src[i * 4] / 255) * 0.62 + ground
                 if (hand.f > 0.02) {
                     const dx = x - hand.x
                     const dy = y - hand.y
@@ -678,8 +648,158 @@ const sky = (() => {
         ctx.putImageData(img, 0, 0)
     }
     // something is moving through the sky, so it needs its full pace; otherwise the clouds drift less than a pixel at a time
-    const lively = () => (show > 0.02 && show < 0.98) || hand.f > 0.02 || rings.length > 0 || performance.now() - gust < 1900 || performance.now() - pointer.t < 90
+    const lively = () => hand.f > 0.02 || rings.length > 0 || performance.now() - gust < 1900 || performance.now() - pointer.t < 90
     return { size, render, lively, blow: () => (gust = performance.now()), ring: (x, y) => rings.push({ x: x / CELL, y: y / CELL, t: performance.now() }) }
+})()
+
+/* ------------------------------ the quiet: pixels adrift round the name ------------------------------ */
+
+// Small lavender pixels floating at the edges of the screen, thinning out towards the middle. They drift aside for the
+// pointer, one more breath clears them all, and then a few find their way back
+const dust = (() => {
+    const canvas = $(".brain__soft")
+    const ctx = canvas.getContext("2d")
+    const map = document.createElement("canvas") // how crowded each part of the screen is
+    const mctx = map.getContext("2d", { willReadFrequently: true })
+    const GRID = 8
+    const SHADES = 6
+    const MOST = 0.35 // the strongest a pixel gets
+    const shades = Array.from({ length: SHADES }, () => [])
+    let bits = [], crowd, gw = 0, gh = 0
+    let blown = -1e6 // when they were last blown away
+    let near = 0
+
+    function size() {
+        canvas.width = W
+        canvas.height = H
+        // the lettering is a picture, 1440 by 520 for letters 390 tall, with its baseline 330 down
+        const f = Math.min(W * 0.27, H * 0.52) * 0.88
+        const u = f / 390
+        const y = H * (compact ? 0.45 : 0.475)
+        word3.style.width = `${1440 * u}px`
+        word3.style.transform = `translate(${W / 2 - 720 * u}px, ${y - 330 * u}px)`
+
+        gw = map.width = Math.ceil(W / GRID)
+        gh = map.height = Math.ceil(H / GRID)
+        // loose drifts: a handful of random greys, stretched until they're soft
+        const seed = document.createElement("canvas")
+        seed.width = 14
+        seed.height = 9
+        const sctx = seed.getContext("2d")
+        for (let i = 0; i < 126; i++) {
+            sctx.fillStyle = `rgb(${(Math.random() * 255) | 0},0,0)`
+            sctx.fillRect(i % 14, (i / 14) | 0, 1, 1)
+        }
+        mctx.imageSmoothingQuality = "high"
+        mctx.drawImage(seed, 0, 0, gw, gh)
+        const drifts = mctx.getImageData(0, 0, gw, gh).data
+        // none inside the letters, so the name stays easy to read
+        mctx.clearRect(0, 0, gw, gh)
+        mctx.font = `800 ${f / GRID}px "Mona Sans", system-ui, sans-serif`
+        mctx.textAlign = "center"
+        mctx.lineWidth = 2
+        mctx.fillText("Turiya", W / 2 / GRID, y / GRID)
+        mctx.strokeText("Turiya", W / 2 / GRID, y / GRID)
+        const name = mctx.getImageData(0, 0, gw, gh).data
+        // nor behind the words under it
+        const words = $(".brain__meaning")
+        const wx = words.offsetWidth / 2 + 24
+        const wy = words.offsetHeight / 2 + 16
+        const cy = words.offsetTop + words.offsetHeight / 2
+        crowd = new Float32Array(gw * gh)
+        for (let j = 0; j < gh; j++)
+            for (let i = 0; i < gw; i++) {
+                const k = j * gw + i
+                const x = (i + 0.5) * GRID
+                const yy = (j + 0.5) * GRID
+                const out = Math.hypot((x / W - 0.5) * 2, (yy / H - 0.5) * 2) // 0 in the middle, 1 at the sides, 1.4 in the corners
+                const clear = smooth(0.95, 1.6, Math.hypot((x - W / 2) / wx, (yy - cy) / wy))
+                crowd[k] = smooth(0.5, 1.25, out) * (0.3 + 0.9 * smooth(0.25, 0.75, drifts[k * 4] / 255)) * (1 - name[k * 4 + 3] / 255) * clear * (1 - smooth(0.9, 1, yy / H))
+            }
+
+        // one to a square, a little off its spot. Bigger screens get wider squares, not more pixels
+        const gap = Math.max(9, Math.sqrt((W * H) / 16000))
+        bits = []
+        for (let y = 0; y < H; y += gap)
+            for (let x = -gap; x < W + gap; x += gap) {
+                const z = Math.random() // how close it is: closer ones are bigger, brighter and quicker
+                bits.push({ x: x + rnd(0, gap * 0.6), y: y + rnd(0, gap * 0.6), need: rnd(0.04, 0.95), s: z < 0.25 ? 2 : z < 0.55 ? 3 : 4, a: 0.22 + 0.13 * z, v: 2 + z * 5, p: rnd(0, 6.28), k: rnd(0.75, 1.3), back: Math.random() < 0.24 ? rnd(2400, 9000) : 0, dx: 0, dy: 0 })
+            }
+    }
+
+    function draw(now, dt) {
+        const t = calm ? 0 : now / 1000
+        const age = now - blown
+        const wind = age < 14000 || bits.away
+        for (const s of shades) s.length = 0
+        const hand = !calm && now - pointer.t < 1400 && pointer.y < H
+        near += ((hand ? 1 : 0) - near) * (1 - Math.exp(-dt * 3))
+        const R = compact ? 90 : 150
+        const span = W + 24
+        const out = 1 - Math.exp(-dt * 4.5) // aside in a moment...
+        const home = 1 - Math.exp(-dt * 1.1) // ...and back in its own time
+        for (const b of bits) {
+            let x = ((((b.x + t * b.v) % span) + span) % span) - 12
+            let y = b.y + Math.sin(t * 0.35 + b.p) * 7
+            const c = crowd[clamp((y / GRID) | 0, 0, gh - 1) * gw + clamp((x / GRID) | 0, 0, gw - 1)]
+            let a = clamp((c - b.need) * 14, 0, 1) * b.a
+            if (a < 0.02 && !b.dx && !b.dy) continue
+            let px = 0
+            let py = 0
+            if (near > 0.02) {
+                const ex = x - pointer.x
+                const ey = y - pointer.y
+                const d = Math.hypot(ex, ey)
+                if (d < R && d > 0.1) {
+                    const push = (1 - d / R) ** 2 * R * 0.62 * near
+                    px = (ex / d) * push
+                    py = (ey / d) * push
+                }
+            }
+            const ease = px * px + py * py > b.dx * b.dx + b.dy * b.dy ? out : home
+            b.dx += (px - b.dx) * ease
+            b.dy += (py - b.dy) * ease
+            if (Math.abs(b.dx) + Math.abs(b.dy) < 0.05) b.dx = b.dy = 0
+            if (wind) {
+                // the breath crosses the screen left to right and takes each one as it passes
+                const gone = calm ? age / 1000 : (age - (x / W) * 950 - b.p * 25) / 1000
+                if (b.back && age > b.back) {
+                    const r = smooth(0, 1, (age - b.back) / 4200)
+                    a *= r
+                    x -= calm ? 0 : (1 - r) * 130
+                    y += calm ? 0 : (1 - r) * 26 * Math.sin(b.p)
+                } else if (gone > 1.5) continue
+                else if (gone > 0) {
+                    a *= 1 - gone / 1.5
+                    if (!calm) {
+                        x += 460 * b.k * gone ** 1.7
+                        y += Math.sin(gone * 3.2 + b.p) * 46 * gone - 40 * gone * b.k
+                    }
+                }
+            }
+            const shade = Math.ceil((a / MOST) * SHADES) - 1
+            if (shade >= 0) shades[Math.min(shade, SHADES - 1)].push(Math.round(x + b.dx), Math.round(y + b.dy), b.s)
+        }
+        ctx.clearRect(0, 0, W, H)
+        shades.forEach((s, i) => {
+            ctx.fillStyle = `rgba(169, 165, 237, ${((i + 1) / SHADES) * MOST})`
+            for (let j = 0; j < s.length; j += 3) ctx.fillRect(s[j], s[j + 1], s[j + 2], s[j + 2])
+        })
+    }
+    return {
+        size,
+        draw,
+        blow() {
+            blown = performance.now()
+            bits.away = true
+            for (const b of bits) if (b.back) b.back = rnd(2400, 9000)
+        },
+        gather() {
+            blown = -1e6
+            bits.away = false
+        },
+        busy: () => performance.now() - blown < 3000 || performance.now() - pointer.t < 1500,
+    }
 })()
 
 /* ------------------------------ the folder ------------------------------ */
@@ -733,7 +853,10 @@ function arrange(next) {
             if (n.mode !== "leave") tuck(n)
         } else if (n.mode !== "blow") blowOff(n, 0.1 + (n.x / W) * 0.75) // left to right, the way the breath travels
     }
-    if (next === "hush") return calm || sky.blow()
+    if (next === "hush") {
+        dust.gather()
+        return calm || sky.blow()
+    }
     FORMATION[next](mineToo)
     const fresh = (n) => n.mode === "gone" || n.mode === "blow"
     // new ones come up in order underneath; the ones both screens share slide across on top
@@ -753,7 +876,10 @@ function arrange(next) {
 }
 
 function go(next) {
-    if (next === state && !brain.classList.contains("is-waking")) return
+    if (next === state && !brain.classList.contains("is-waking")) {
+        if (next === "hush") dust.blow() // already quiet: this breath takes the pixels too
+        return
+    }
     wake(true)
     touched()
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === next)))
@@ -806,6 +932,9 @@ function measure() {
 let seen = true
 let last = 0
 let skyAt = 0
+let dustAt = 0
+let quietAt = -1e6
+let loudAt = 0
 let breeze = 0
 let gust = null
 const scrollShift = () => clamp(scrollY / Math.max(1, H), 0, 1)
@@ -866,7 +995,16 @@ function tick(now) {
     bead.style.width = `${Math.max(20, d.w).toFixed(1)}px`
     bead.style.transform = `translateX(${d.x.toFixed(1)}px) scale(${(1 + pull * 0.5).toFixed(3)},${(1 - pull).toFixed(3)})`
 
-    if (now - skyAt > (calm ? 400 : sky.lively() ? 70 : 170) || !skyAt) {
+    // on the quiet screen the dust floats instead of the sky, and each rests while the other is out of sight
+    const quiet = state === "hush" || brain.classList.contains("is-waking")
+    if (quiet) quietAt = now
+    if (now - quietAt < 1500 && (dust.busy() || now - dustAt > (calm ? 400 : 30))) {
+        dust.draw(now, Math.min(0.1, (now - dustAt) / 1000))
+        dustAt = now
+    }
+    if (!quiet) loudAt = now
+    if (quiet && now - loudAt > 1300) light()
+    else if (now - skyAt > (calm ? 400 : sky.lively() ? 70 : 170) || !skyAt) {
         skyAt = now
         sky.render(now)
         light()
@@ -909,6 +1047,7 @@ function start() {
     for (const [kind, list] of Object.entries(THOUGHTS)) for (const t of list) makeNote(t, kind)
     wall()
     sky.size()
+    dust.size()
     glow.x = 0.12
     pointBead(current())
     Object.assign(drop3, { x: drop3.tx, w: drop3.tw })
@@ -939,7 +1078,7 @@ function start() {
     liquid(dock, { bezel: 22, strength: 60, blur: 1 })
 
     // the wordmark's shape is drawn with the real font, so draw it again once that has arrived
-    document.fonts?.load('800 80px "Mona Sans"', "Turiya").then(() => sky.size()).catch(() => {})
+    document.fonts?.load('800 80px "Mona Sans"', "Turiya").then(() => dust.size()).catch(() => {})
     document.fonts?.ready.then(() => {
         pointBead(current())
     })
@@ -957,6 +1096,7 @@ function start() {
         later = setTimeout(() => {
             if (!measure()) return
             sky.size()
+            dust.size()
             wall()
             pointBead(current())
             if (state !== "hush") arrange(state)
