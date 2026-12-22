@@ -3886,7 +3886,30 @@ button {
         transform: scaleY(0.28);
     }
 }
-/* as the next folder slides over, this one sinks back and fades (--cover, about.js) */
+/* well off screen (js/rest.js): not drawn, at the height it had */
+.is-far {
+    content-visibility: auto;
+}
+/* off screen (js/rest.js), or fully covered by the next folder: loops hold still */
+.is-away *,
+.is-away *::before,
+.is-away *::after,
+.ab-folder.is-buried *,
+.ab-folder.is-buried *::before,
+.ab-folder.is-buried *::after {
+    animation-play-state: paused !important;
+}
+/* a layer each for the folder, its shadow, its drawn edge and its tab: without them Safari repaints the lot at every scroll step */
+@media (min-width: 900px) {
+    .ab-folder,
+    .ab-folder::before,
+    .ab-folder__pencil,
+    .ab-tab {
+        will-change: transform;
+    }
+}
+/* as the next folder slides over, this one sinks back and fades: one transition, started by about.js (.is-under).
+   It used to follow the scroll step by step, which made Safari re-plan every layer on the page each time */
 .ab-folder__in {
     position: relative;
     flex: 1;
@@ -3895,10 +3918,13 @@ button {
     min-width: 0;
     padding: 20px clamp(18px, 3vw, 40px) 24px;
     pointer-events: auto;
-    opacity: clamp(0, calc(1.3 - var(--cover, 0) * 1.5), 1);
-    transform: translateY(calc(var(--cover, 0) * -18px)) scale(calc(1 - var(--cover, 0) * 0.025));
     transform-origin: 50% 0;
+    transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
     will-change: transform, opacity; /* its own layer: Safari fades and sinks it without repainting it every frame */
+}
+.ab-folder.is-under .ab-folder__in {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.978);
 }
 /* a covered folder is already at opacity 0. It stays painted (about.js makes it inert instead of hiding it),
    so scrolling back up never waits for Safari to redraw it */

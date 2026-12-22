@@ -113,7 +113,8 @@ function tick(now) {
     const live = fields.filter((f) => f.on)
     if (!live.length || document.hidden) return (running = false)
     requestAnimationFrame(tick)
-    if (now - last < 90) return // slow on purpose: pixels should tick, not slide
+    // slow on purpose: pixels should tick, not slide. Quicker only while the pointer is parting them
+    if (now - last < (now - mouse.t < 200 || live.some((f) => f.dirty || f.near > 0.03) ? 90 : 260)) return
     last = now
     for (const f of live) if (f.dirty || (!calm && (f.speed || f.near > 0.03 || now - mouse.t < 120))) f.draw(calm ? 0 : now)
 }

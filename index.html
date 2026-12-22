@@ -16,8 +16,8 @@
             href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;800&family=Caveat:wght@500;600&display=swap"
         />
         <link rel="stylesheet" href="css/brand.css?v=2" />
-        <link rel="stylesheet" href="css/styles.css?v=115" />
-        <link rel="stylesheet" href="css/brain.css?v=9" />
+        <link rel="stylesheet" href="css/styles.css?v=119" />
+        <link rel="stylesheet" href="css/brain.css?v=13" />
     </head>
     <body>
         <!-- top nav: centred, fixed; a gooey pill follows the hovered tab (port of the Framer Liquid Gooey nav) -->
@@ -142,7 +142,7 @@
             <!-- the brain: a wall of thoughts on stickies (js/brain.js builds it; the words live at the top of that file) -->
             <section class="brain" id="brain" data-state="noise" aria-label="Introduction">
                 <canvas class="brain__sky" aria-hidden="true"></canvas>
-                <svg class="brain__word" aria-hidden="true"><text text-anchor="middle">Turiya</text></svg>
+                <div class="brain__word" aria-hidden="true"><img src="assets/images/turiya-glass-left.webp" alt="" decoding="async" /><img src="assets/images/turiya-glass-right.webp" alt="" decoding="async" /></div>
                 <p class="brain__meaning">
                     <span>pure, unconditioned, infinite consciousness.</span>
                     <em>what's left when the thoughts blow away</em>
@@ -278,7 +278,7 @@
 
         <script type="module">
             // whichever hero is on the page brings its own script (hero.js: the window, brain.js: the stickies)
-            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=13")
+            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=16")
         </script>
         <script src="js/journey.js?v=52" type="module"></script>
         <script src="js/nav.js?v=29" type="module"></script>
@@ -286,9 +286,10 @@
         <script src="js/cursor.js?v=8" type="module"></script>
         <script src="js/garden.js?v=33" type="module"></script>
         <script src="js/work.js?v=36" type="module"></script>
-        <script src="js/about.js?v=48" type="module"></script>
+        <script src="js/about.js?v=52" type="module"></script>
         <script src="js/team.js?v=26" type="module"></script>
         <!-- after work.js, about.js and garden.js: it decorates what they build -->
-        <script src="js/pixels.js?v=2" type="module"></script>
+        <script src="js/pixels.js?v=3" type="module"></script>
+        <script src="js/rest.js?v=2" type="module"></script>
     </body>
 </html>

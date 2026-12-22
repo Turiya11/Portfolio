@@ -357,21 +357,28 @@ function outline(W, H, x, w, t = TAB_H, r = 26) {
 
 // the pencil line: the outline, wobbled once here. It used to be an SVG noise filter, which Safari
 // re-rendered every time a folder started to slide, so the scroll stalled and flickered
+// It measures hundreds of points along the outline, so it works in short turns and never holds up a frame
 function wobble(path, d, seed) {
-    path.setAttribute("d", d)
     const L = path.getTotalLength()
     const n = Math.max(60, Math.round(L / 6))
     // whole numbers of waves around the outline, so the line meets itself where it closes
     const a = Math.max(3, Math.round(L / 110)), b = Math.max(5, Math.round(L / 43))
     const pts = []
-    for (let k = 0; k < n; k++) {
-        const t = (k / n) * Math.PI * 2
-        const p = path.getPointAtLength((k / n) * L)
-        const x = p.x + 0.9 * Math.sin(a * t + seed * 1.3) + 0.35 * Math.sin(b * t + seed * 2.1)
-        const y = p.y + 0.9 * Math.cos(a * t + seed * 0.7) + 0.35 * Math.sin(b * t + 1 + seed)
-        pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`)
+    let k = 0
+    const turn = () => {
+        if (path.getAttribute("d") !== d) return // laid out again meanwhile
+        const until = performance.now() + 5
+        for (; k < n && performance.now() < until; k++) {
+            const t = (k / n) * Math.PI * 2
+            const p = path.getPointAtLength((k / n) * L)
+            const x = p.x + 0.9 * Math.sin(a * t + seed * 1.3) + 0.35 * Math.sin(b * t + seed * 2.1)
+            const y = p.y + 0.9 * Math.cos(a * t + seed * 0.7) + 0.35 * Math.sin(b * t + 1 + seed)
+            pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`)
+        }
+        if (k < n) path.later = setTimeout(turn, 16)
+        else path.setAttribute("d", `M${pts.join("L")}Z`)
     }
-    path.setAttribute("d", `M${pts.join("L")}Z`)
+    turn()
 }
 
 function layoutDrawer() {
@@ -396,7 +403,11 @@ function layoutDrawer() {
         svg.setAttribute("height", H)
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`)
         svg.querySelector(".ab-edge").setAttribute("d", d)
-        wobble(svg.querySelector(".ab-ink"), d, i)
+        // the hand-drawn line takes a while to work out, so it's done once the page has settled, a folder at a time
+        const ink = svg.querySelector(".ab-ink")
+        ink.setAttribute("d", d)
+        clearTimeout(ink.later)
+        ink.later = setTimeout(() => wobble(ink, d, i), 900 + i * 120)
         anchors[i].style.scrollMarginTop = `${STICK}px` // a tab always lands on the top of its folder
     })
     onScroll()
@@ -417,13 +428,13 @@ function onScroll() {
         const next = folders[i + 1]
         const stop = next ? parseFloat(next.style.getPropertyValue("--stick")) : 0
         const cover = next ? clamp(1 - (next.getBoundingClientRect().top - stop) / (vh - stop), 0, 1) : 0
-        // only write what changed, so a still folder never gets restyled
-        const c = cover.toFixed(3)
-        if (f.style.getPropertyValue("--cover") !== c) f.style.setProperty("--cover", c)
+        const under = cover > 0.76
+        if (f.classList.contains("is-under") !== under) f.classList.toggle("is-under", under)
+        const inner = f.querySelector(".ab-folder__in")
         const buried = cover >= 1
         if (f.classList.contains("is-buried") !== buried) {
             f.classList.toggle("is-buried", buried)
-            f.querySelector(".ab-folder__in").inert = buried // out of reach for keyboards and screen readers, but still painted
+            inner.inert = buried // out of reach for keyboards and screen readers, but still painted
         }
         if (r.top < vh * 0.72) f.classList.add("is-in")
     })

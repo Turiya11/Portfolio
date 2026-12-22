@@ -3,7 +3,7 @@
 //   who / work / think   a glass folder with the question on its tab, and its answers inside. Same motion as the folders in the case studies
 //   hush    one breath and every note blows away. What's left is the name: turiya, the quiet under the thoughts
 // Notes are plain DOM moved by small springs; the sky is live-dithered clouds on a tiny canvas.
-import { liquid } from "./liquid.js?v=1"
+import { liquid } from "./liquid.js?v=2"
 
 /* ------------------------------ the words (edit here) ------------------------------ */
 
@@ -17,7 +17,7 @@ const P = { ink: "#1d1932", violet: "#5a46c6", blue: "#2c55c9" }
 // front: what's scribbled on it. back: what it says when you flip it. art: a doodle from ART below. fs: size of the writing
 const THOUGHTS = {
     who: [
-        { wall: 1, front: "me, probably overthinking", photo: "assets/images/about/turiya.webp", at: "50% 0%", alt: "Turiya, smiling, in a pink sleeveless top", back: "<b>Hi!</b>Product designer, painter, chai person.", me: true },
+        { wall: 1, front: "me, probably overthinking", photo: "assets/images/about/turiya.webp", at: "50% 0%", alt: "Turiya, smiling, in a pink sleeveless top", back: "<b>Hi!</b>Product designer, artist, chai person.", me: true },
         { wall: 4, front: "Turiya means what?", c: "lilac", pen: "violet", fs: 1.2, back: "Pure, unconditioned, infinite consciousness. No pressure." },
         { wall: 7, front: "runs on chai", art: "cup", c: "butter", back: "This whole site was created with love and chai." },
         { front: "design student, almost done!", c: "sky", fs: 1.08, back: "B.Des in User Experience Design, MIT-WPU, Pune. Class of 2027." },
@@ -32,7 +32,7 @@ const THOUGHTS = {
         { col: 1, front: "who looks after the mother?", art: "heart", c: "pink", fs: 0.95, back: "<b>Lumi</b>Gentle support after birth, for her and her family.", link: ["open it", "work/lumi/"] },
         { col: 1, front: "draw a thing. now play fetch with it.", c: "lime", fs: 1.02, back: "<b>Doodleverse</b>A VR world for kids, drawn with their fingertips.", link: ["open it", "work/doodleverse/"] },
         { col: 2, wall: 2, front: "data, but make it kind", art: "eye", c: "peach", back: "<b>KG Hub</b>At Encora. Biomedical data, 5 concepts, tested with 6 users.", link: ["open it", "work/encora/"] },
-        { col: 2, front: "clinic + lab, same page please", art: "tooth", c: "white", fs: 0.95, back: "<b>Dentigo</b>Restorations, supplies and messages in one clear flow.", link: ["open it", "work/dentigo/"] },
+        { col: 2, front: "clinic + lab, same page please", art: "tooth", c: "white", fs: 0.91, back: "<b>Dentigo</b>Restorations, supplies and messages in one clear flow.", link: ["open it", "work/dentigo/"] },
     ],
     think: [
         { wall: 3, front: "AI should be kind before it's clever", c: "lilac", pen: "violet", fs: 1.08, back: "Ethical, inclusive, accessible. Made for real people." },
@@ -72,6 +72,7 @@ const $ = (s) => brain.querySelector(s)
 const layer = $(".brain__notes")
 const slab = $(".slab")
 const folder = $(".folder")
+const word3 = $(".brain__word")
 const dock = $(".dock")
 
 let W = 0, H = 0, S = 160, compact = false
@@ -91,7 +92,7 @@ function makeNote(t, kind) {
         x: 0, y: 0, r: 0, s: 1, vx: 0, vy: 0, vr: 0, vs: 0,
         tx: 0, ty: 0, tr: 0, ts: 1,
         lift: 0, vl: 0, flip: 0, vf: 0, flipped: false,
-        k: rnd(70, 125), mode: "gone", wait: 0, asleep: false, grow: 1, o: 1, soft: false,
+        k: rnd(70, 125), mode: "gone", wait: 0, asleep: false, grow: 1, base: 1, flat: false, o: 1, soft: false,
     }
     el.innerHTML = `<span class="bn__shadow"></span><div class="bn__card">
         <button class="bn__face bn__face--front" type="button" aria-expanded="false"${t.alt ? ` aria-label="${esc(t.front)}. ${esc(t.alt)}"` : ""}>
@@ -122,11 +123,17 @@ function makeNote(t, kind) {
 
 /* ------------------------------ where everything goes ------------------------------ */
 
+// lay a note out at the size it will rest at, so its writing is drawn sharp instead of being stretched
+const fit = (n) => {
+    n.base = n.ts * n.grow
+    n.el.style.setProperty("--s", `${(S * n.base).toFixed(1)}px`)
+}
 const aim = (n, x, y, r, s, wait = 0) => {
     n.tx = x
     n.ty = y
     n.tr = r
     n.ts = s
+    fit(n)
     n.wait = wait
     n.asleep = false
 }
@@ -304,7 +311,7 @@ function step(n, dt, now) {
         }
         n.vx += ((n.tx - n.x) * k - n.vx * c) * dt
         n.vy += ((n.ty - n.y) * k - n.vy * c) * dt
-        const tr = n === held ? clamp(n.vx * 0.035, -28, 28) : n.flipped ? n.tr * 0.3 : n.tr
+        const tr = n === held ? clamp(n.vx * 0.035, -28, 28) : n.flipped ? 0 : n.tr // held up straight to be read
         n.vr += ((tr - n.r) * 90 - n.vr * (soft ? 19 : 11)) * dt
         const ts = n.ts * n.grow * (n === held ? 1.08 : 1)
         n.vs += (soft ? (ts - n.s) * 105 - n.vs * 20.5 : (ts - n.s) * 190 - n.vs * 15) * dt
@@ -332,8 +339,8 @@ function step(n, dt, now) {
 
 function paint(n) {
     if (n.mode === "gone") return
-    n.el.style.transform = `translate(${n.x.toFixed(2)}px,${(n.y - n.drift).toFixed(2)}px) rotate(${n.r.toFixed(2)}deg) scale(${n.s.toFixed(4)})`
-    n.card.style.transform = `perspective(${(S * 4.5) | 0}px) rotateX(${n.lift.toFixed(2)}deg) rotateY(${n.flip.toFixed(2)}deg)`
+    n.el.style.transform = `translate(${n.x.toFixed(2)}px,${(n.y - n.drift).toFixed(2)}px) rotate(${n.r.toFixed(2)}deg) scale(${(n.s / n.base).toFixed(4)})`
+    n.card.style.transform = `perspective(${(S * n.base * 4.5) | 0}px) rotateX(${n.lift.toFixed(2)}deg) rotateY(${n.flip.toFixed(2)}deg)`
     // only the side facing us is drawn (not left to backface-visibility, which browsers treat differently)
     const turned = n.flip > 90
     if (n.back && turned !== n.turned) {
@@ -364,6 +371,7 @@ function flip(n, on) {
     if (on && open && open !== n) flip(open, false)
     n.flipped = on
     n.asleep = false
+    n.el.classList.toggle("is-open", on)
     kick(n, 260)
     n.back.inert = !on
     n.front.inert = on
@@ -372,8 +380,9 @@ function flip(n, on) {
         open = n
         toFront(n)
         // grow until it's comfortable to read, without leaving the screen
-        const want = Math.max(1, (compact ? 215 : 235) / (S * n.ts))
+        const want = Math.max(1, (compact ? 248 : 272) / (S * n.ts))
         n.grow = want
+        fit(n)
         n.before = [n.tx, n.ty]
         const half = (S * n.ts * want) / 2 + 10
         n.tx = clamp(n.tx, half, W - half)
@@ -381,10 +390,12 @@ function flip(n, on) {
     } else {
         if (open === n) open = null
         n.grow = 1
+        fit(n)
         if (n.before) [n.tx, n.ty] = n.before
         n.before = null
         setTimeout(() => n !== held && !n.flipped && toWall(n), 260)
     }
+    brain.classList.toggle("has-open", !!open)
 }
 
 // keyboard: focus moves to the side that's coming round, once it has come round far enough to be there
@@ -534,15 +545,28 @@ const sky = (() => {
     // which cloud, where it starts (share of the width), how high, how wide, how fast
     const CLOUDS = [[3, 0.02, 0.5, 0.62, 5], [1, 0.62, 0.62, 0.66, 4], [4, 0.36, 0.26, 0.44, 7], [2, 0.86, 0.2, 0.36, 9], [5, 0.16, 0.12, 0.3, 11], [3, 0.5, 0.86, 0.9, 3]]
     const art = CLOUDS.map(([i]) => {
-        const im = new Image()
+        const im = new Image() // one each, as they're drawn at different sizes
         im.src = `assets/images/cloud-${i}.webp`
         return im
     })
     const wisps = new Image()
     wisps.src = "assets/images/garden-clouds.webp"
+    // the clouds at the size they're drawn, made once: shrinking the originals every time was most of the work
+    const small = new Map()
+    function shrunk(im, cw, ch) {
+        const had = small.get(im)
+        if (had && had.width === cw && had.height === ch) return had
+        if (!im.complete || !im.naturalWidth) return null
+        const c = document.createElement("canvas")
+        c.width = cw
+        c.height = ch
+        c.getContext("2d", { willReadFrequently: true }).drawImage(im, 0, 0, cw, ch)
+        small.set(im, c)
+        return c
+    }
     let w = 0, h = 0, img, px, lens = null
     let rings = []
-    let gust = 0 // when the last breath went through
+    let gust = -1e5 // when the last breath went through
     let show = 0 // how strongly the name bends the sky
     const hand = { x: -99, y: -99, f: 0 }
 
@@ -556,11 +580,10 @@ const sky = (() => {
         // the wordmark's shape, softened, so each letter has a slope the clouds can bend along
         const f = Math.min(W * 0.27, H * 0.52)
         const y = H * (compact ? 0.46 : 0.5)
-        const text = $(".brain__word text")
-        text.setAttribute("x", W / 2)
-        text.setAttribute("y", y)
-        text.setAttribute("font-size", f)
-        cutGlass(f)
+        // the lettering is a picture, 1440 by 520 for letters 390 tall, with its baseline 330 down
+        const u = f / 390
+        word3.style.width = `${1440 * u}px`
+        word3.style.transform = `translate(${W / 2 - 720 * u}px, ${y - 330 * u}px)`
         wctx.clearRect(0, 0, w, h)
         wctx.filter = "blur(2px)" // Safari ignores this; the letters still show, just with a harder bend
         wctx.font = `800 ${f / CELL}px "Mona Sans", system-ui, sans-serif`
@@ -580,19 +603,22 @@ const sky = (() => {
         const wide = Math.max(w, h * 1.1)
         CLOUDS.forEach(([, x0, y, size, speed], i) => {
             const im = art[i]
-            if (!im.complete || !im.naturalWidth) return
-            const cw = wide * size * 1.25
+            const cw = Math.round(wide * size * 1.25)
+            const ch = Math.round(cw * 0.47)
+            const pic = shrunk(im, cw, ch)
+            if (!pic) return
             const span = w + cw
             const x = ((x0 * w + (t * speed) / CELL + cw) % span) - cw
             bctx.globalAlpha = 0.74
-            bctx.drawImage(im, x, y * h - cw * 0.24, cw, cw * 0.47)
+            bctx.drawImage(pic, Math.round(x), Math.round(y * h - cw * 0.24))
         })
-        if (wisps.complete && wisps.naturalWidth) {
+        const ww = Math.round(wide * 1.3)
+        const haze = shrunk(wisps, ww, h)
+        if (haze) {
             bctx.globalAlpha = 0.62
-            const ww = wide * 1.3
-            const x = -((t * 1.6) % ww)
-            bctx.drawImage(wisps, x, 0, ww, h)
-            bctx.drawImage(wisps, x + ww, 0, ww, h)
+            const x = -Math.round((t * 1.6) % ww)
+            bctx.drawImage(haze, x, 0)
+            bctx.drawImage(haze, x + ww, 0)
         }
         const src = bctx.getImageData(0, 0, w, h).data
         hand.f *= 0.93
@@ -605,7 +631,7 @@ const sky = (() => {
         const live = rings.map((r) => ({ x: r.x, y: r.y, r: ((now - r.t) / 1300) * 95, a: 0.5 * (1 - (now - r.t) / 1300) }))
         // the breath: a front of clear air sweeping left to right, ragged at its edge
         const g = (now - gust) / 1000
-        const front = gust && g < 1.8 ? (g / 1.1) * (w + 60) - 30 : -1e4
+        const front = g < 1.8 ? (g / 1.1) * (w + 60) - 30 : -1e4
         for (let y = 0; y < h; y++) {
             const v = y / h
             const lead = front + Math.sin(y * 0.11) * 13 + Math.sin(y * 0.037 + 2) * 22
@@ -643,7 +669,9 @@ const sky = (() => {
         }
         ctx.putImageData(img, 0, 0)
     }
-    return { size, render, blow: () => (gust = performance.now()), ring: (x, y) => rings.push({ x: x / CELL, y: y / CELL, t: performance.now() }) }
+    // something is moving through the sky, so it needs its full pace; otherwise the clouds drift less than a pixel at a time
+    const lively = () => (show > 0.02 && show < 0.98) || hand.f > 0.02 || rings.length > 0 || performance.now() - gust < 1900 || performance.now() - pointer.t < 90
+    return { size, render, lively, blow: () => (gust = performance.now()), ring: (x, y) => rings.push({ x: x / CELL, y: y / CELL, t: performance.now() }) }
 })()
 
 /* ------------------------------ the folder ------------------------------ */
@@ -813,6 +841,11 @@ function tick(now) {
         paint(n)
         n.asleep = still(n)
         if (n.asleep) n.soft = false
+        // at rest it leaves 3D altogether: flat paper has the sharpest writing
+        if (n.asleep !== n.flat) {
+            n.flat = n.asleep
+            n.el.classList.toggle("is-flat", n.flat)
+        }
     }
 
     // the bead in the dock
@@ -825,46 +858,24 @@ function tick(now) {
     bead.style.width = `${Math.max(20, d.w).toFixed(1)}px`
     bead.style.transform = `translateX(${d.x.toFixed(1)}px) scale(${(1 + pull * 0.5).toFixed(3)},${(1 - pull).toFixed(3)})`
 
-    if (now - skyAt > (calm ? 400 : 70) || !skyAt) {
+    if (now - skyAt > (calm ? 400 : sky.lively() ? 70 : 170) || !skyAt) {
         skyAt = now
         sky.render(now)
         light()
     }
 }
 
-// the light on the glass letters follows the pointer
-const lamp = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-lamp.setAttribute("width", 0)
-lamp.setAttribute("height", 0)
-lamp.style.position = "absolute"
-// u is one "unit" of glass: the bevel, rim and shadow all scale with the letters
-const cutGlass = (f) => {
-    const u = f / 390
-    lamp.innerHTML = `<filter id="glass-type" x="-5%" y="-10%" width="110%" height="130%" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="${8 * u}" result="soft"/>
-    <feComponentTransfer in="SourceGraphic" result="tint"><feFuncA type="linear" slope=".26"/></feComponentTransfer>
-    <feSpecularLighting in="soft" surfaceScale="${15 * u}" specularConstant="1.15" specularExponent="22" lighting-color="#fff" result="spec"><fePointLight x="300" y="100" z="${300 * u}"/></feSpecularLighting>
-    <feComposite in="spec" in2="SourceAlpha" operator="in" result="shine"/>
-    <feOffset in="soft" dy="${-13 * u}" result="up"/><feComposite in="SourceAlpha" in2="up" operator="out" result="under"/>
-    <feFlood flood-color="#4a36b8" flood-opacity=".62"/><feComposite in2="under" operator="in" result="belly"/>
-    <feMorphology in="SourceAlpha" operator="erode" radius="${Math.max(0.8, 2 * u)}" result="thin"/><feComposite in="SourceAlpha" in2="thin" operator="out" result="edge"/>
-    <feFlood flood-color="#fff" flood-opacity=".85"/><feComposite in2="edge" operator="in" result="rim"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="${15 * u}"/><feOffset dy="${22 * u}"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="out" result="far"/>
-    <feFlood flood-color="#34267c"/><feComposite in2="far" operator="in" result="cast"/>
-    <feMerge><feMergeNode in="cast"/><feMergeNode in="tint"/><feMergeNode in="belly"/><feMergeNode in="shine"/><feMergeNode in="rim"/></feMerge>
-</filter>`
-}
-cutGlass(390)
-brain.append(lamp)
-const glow = { x: 0, y: 0 }
+// The glass letters are two finished pictures, lit from the left and from the right; fading between them lets the light
+// follow the pointer. (They were an SVG lighting filter, which Safari recalculated on the processor, 14 times a second.)
+const glow = { x: 0, now: -1 }
 function light() {
     if (state !== "hush" && !brain.classList.contains("is-waking")) return
-    const on = pointer.t > 0
-    glow.x += ((on ? pointer.x : W * 0.3) - glow.x) * 0.22
-    glow.y += ((on ? pointer.y : H * 0.16) - glow.y) * 0.22
-    const bulb = lamp.querySelector("fePointLight")
-    bulb.setAttribute("x", glow.x.toFixed(0))
-    bulb.setAttribute("y", glow.y.toFixed(0))
+    glow.x += ((pointer.t > 0 ? clamp(pointer.x / W, 0, 1) : 0.12) - glow.x) * 0.22
+    const v = Math.round(glow.x * 40) / 40
+    if (v === glow.now) return
+    glow.now = v
+    word3.children[0].style.opacity = 1 - v
+    word3.children[1].style.opacity = v
 }
 
 /* ------------------------------ waking up ------------------------------ */
@@ -890,7 +901,7 @@ function start() {
     for (const [kind, list] of Object.entries(THOUGHTS)) for (const t of list) makeNote(t, kind)
     wall()
     sky.size()
-    glow.x = W * 0.3
+    glow.x = 0.12
     pointBead(current())
     Object.assign(drop3, { x: drop3.tx, w: drop3.tw })
 

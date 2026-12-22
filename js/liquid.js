@@ -48,12 +48,20 @@ function drawMap(w, h, radius, bezel) {
 
 export function liquid(el, { bezel = 26, strength = 70, blur = 1.5 } = {}) {
     // the highlight on the rim follows the light, which is wherever the pointer is
+    // (turned in steps, at most once every 60ms and only while the pane shows: each turn repaints the whole pane)
+    let turn = null
+    let soon = 0
     addEventListener(
         "pointermove",
         (e) => {
-            const r = el.getBoundingClientRect()
-            if (r.bottom < 0 || r.top > innerHeight) return
-            el.style.setProperty("--light", `${Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) + Math.PI / 2}rad`)
+            if (soon) return
+            soon = setTimeout(() => {
+                soon = 0
+                if (el.inert || scrollY > innerHeight) return
+                const r = el.getBoundingClientRect()
+                const step = Math.round(((Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) + Math.PI / 2) * 180) / Math.PI / 8) * 8
+                if (step !== turn) el.style.setProperty("--light", `${(turn = step)}deg`)
+            }, 60)
         },
         { passive: true }
     )

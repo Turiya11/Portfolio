@@ -8,6 +8,7 @@ css/styles.css      all styles
 js/brain.js         hero: the stickies (their words are at the top of the file, wall: 1 to 10 pins one to the opening screen; styles in css/brain.css)
 js/pixels.js        the quiet pixels everywhere else: between sections, over the garden, on project pictures, case-study skies
 js/liquid.js        liquid glass that bends what's behind it (Chromium; frosted glass elsewhere)
+js/rest.js          rests sections that are off screen (loops pause; far ones are not drawn)
 js/hero.js          the original hero, kept: window, sky by time of day, time bar.
                     Preview it with ?hero=window; to bring it back, set data-hero="window" on <main> in index.html
 js/butterflies.js   hoverable butterflies (port of the Framer ButterflyHero)

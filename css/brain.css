@@ -51,6 +51,11 @@
     color: var(--pen, var(--ink));
     touch-action: pan-y;
     pointer-events: none;
+    will-change: transform; /* its own layer: moving a note never repaints the ones around it */
+}
+/* the one being read is drawn straight onto the page, as sharp as it gets */
+.bn.is-flat.is-open {
+    will-change: auto;
 }
 .bn.is-gone {
     visibility: hidden;
@@ -98,6 +103,29 @@
     transform: rotateY(180deg);
     align-content: center;
     gap: 6%;
+    color: var(--ink);
+}
+/* at rest: no 3D, so the writing is drawn straight onto the page */
+.bn.is-flat .bn__card {
+    transform: none !important;
+    transform-style: flat;
+}
+.bn.is-flat .bn__face--back {
+    transform: none;
+}
+.bn.is-flat.is-open .bn__tape {
+    rotate: 3deg; /* seen from behind */
+}
+/* while one is being read, the others step back */
+.bn__card,
+.bn__shadow {
+    transition: opacity 0.3s ease;
+}
+.brain.has-open .bn:not(.is-open) .bn__card {
+    opacity: 0.4;
+}
+.brain.has-open .bn:not(.is-open) .bn__shadow {
+    opacity: 0.12 !important;
 }
 /* the light that catches the sheet as it lifts */
 .bn__curl {
@@ -116,15 +144,15 @@
 }
 .bn__more {
     display: block;
-    font-size: calc(var(--s) * 0.108);
-    font-weight: 500;
+    font-size: calc(var(--s) * 0.11);
+    font-weight: 600;
     line-height: 1.08;
-    text-wrap: pretty;
+    text-wrap: balance;
 }
 .bn__more b {
     display: block;
     margin-bottom: 0.12em;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 1.25em;
 }
 .bn__link {
@@ -522,18 +550,24 @@
 
 .brain__word {
     position: absolute;
+    left: 0;
+    top: 0;
+    aspect-ratio: 1440 / 520;
+    transform-origin: 0 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.9s ease, visibility 0.9s;
+    pointer-events: none;
+}
+.brain__word img {
+    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    opacity: 0;
-    transition: opacity 0.9s ease;
-    pointer-events: none;
+    max-width: none;
 }
-.brain__word text {
-    font-family: var(--sans);
-    font-weight: 800;
-    fill: #a996fa;
-    filter: url(#glass-type);
+.brain__word img + img {
+    opacity: 0.12;
 }
 .brain__meaning {
     position: absolute;
@@ -575,6 +609,7 @@
 .brain[data-state="hush"] .brain__word,
 .brain.is-waking .brain__word {
     opacity: 1;
+    visibility: visible;
 }
 .brain[data-state="hush"] .brain__meaning {
     opacity: 1;
@@ -632,20 +667,26 @@
 }
 /* the coloured sheet inside, blurred by the glass in front of it */
 .folder__glow {
-    inset: 7% 5% 9%;
-    border-radius: 40px;
-    filter: blur(46px);
+    /* soft by gradient, not by a blur filter: the same look for a fraction of the work */
+    inset: 0;
+    border-radius: 30px;
+    background:
+        radial-gradient(50% 72% at 27% 46%, var(--g1) 34%, transparent),
+        radial-gradient(50% 72% at 75% 54%, var(--g2) 34%, transparent);
     opacity: 0;
     transition: opacity 0.6s ease;
 }
 .folder__glow[data-for="who"] {
-    background: linear-gradient(120deg, #ffd6e0, #c9b8ff);
+    --g1: #ffd6e0;
+    --g2: #c9b8ff;
 }
 .folder__glow[data-for="work"] {
-    background: linear-gradient(120deg, #fff1a6, #ffc9a4);
+    --g1: #fff1a6;
+    --g2: #ffc9a4;
 }
 .folder__glow[data-for="think"] {
-    background: linear-gradient(120deg, #d3e8ff, #b9e6dc);
+    --g1: #d3e8ff;
+    --g2: #b9e6dc;
 }
 .folder[data-at="who"] .folder__glow[data-for="who"],
 .folder[data-at="work"] .folder__glow[data-for="work"],
