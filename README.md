@@ -12,7 +12,8 @@ js/liquid.js        liquid glass that bends what's behind it (Chromium; frosted 
 js/rest.js          rests sections that are off screen (loops pause; far ones are not drawn)
 js/hero.js          the original hero, kept: window, sky by time of day, time bar.
                     Preview it with ?hero=window; to bring it back, set data-hero="window" on <main> in index.html
-js/butterflies.js   hoverable butterflies (port of the Framer ButterflyHero)
+js/butterflies.js   the glowing dots with a card, and the hoverable butterflies they stand in for (port of the Framer ButterflyHero)
+js/pixel-butterfly.js  the pixel butterflies on the timeline and in About
 js/journey.js       "My design journey" horizontal timeline
 js/about.js         "The archive": hello, what do I think (its notes are in js/thoughts.js), what I can do for you, gallery wall (record player and things I like parked)
 js/team.js          the jigsaw in the archive's "team" folder; it flips over to me behind my MacBook, with glass cards coming out of it (content at the top)

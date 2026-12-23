@@ -1,7 +1,7 @@
 // "About": the archive. A filing drawer you scroll through: each glass folder slides up over the last,
 // and the older tabs stay in a row at the top so you can flip back.
 // Edit the content below. `photo`, `image` and `cover` are image paths or links.
-import { butterflyArt } from "./butterflies.js?v=4"
+import { pixelButterfly } from "./pixel-butterfly.js?v=2"
 import { outline, wobble } from "./pencil.js?v=1"
 import { THINK } from "./thoughts.js?v=4" // the notes in "What do I think?" are written there
 
@@ -344,7 +344,7 @@ function render() {
         <div class="ab-lightbox__body"></div>
       </dialog>`
     // a butterfly has settled on the middle frame
-    root.querySelector(".ab-piece:nth-of-type(3) .ab-piece__wire").insertAdjacentHTML("afterend", `<span class="ab-perch" aria-hidden="true">${butterflyArt(30, 20, { flap: 2.6 })}</span>`)
+    root.querySelector(".ab-piece:nth-of-type(3) .ab-piece__wire").insertAdjacentHTML("afterend", `<span class="ab-perch" aria-hidden="true">${pixelButterfly(38, { flap: 2.4, lean: 1 })}</span>`)
 }
 
 render()

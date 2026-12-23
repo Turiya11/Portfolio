@@ -1,7 +1,7 @@
 // "My design journey": one screen, pinned while you scroll; the track slides sideways,
 // a line draws itself, glass cards rise as the pen passes, and a sunset wipes in for 2026.
 // Port of the Framer JourneyTimeline. Edit the content below.
-import { butterflyArt } from "./butterflies.js?v=4"
+import { pixelButterfly } from "./pixel-butterfly.js?v=2"
 
 const CONTENT = {
     eyebrow: "2023 → 2026",
@@ -212,10 +212,9 @@ function render() {
           <div class="jt-drawn"><svg width="${T}" height="${vh}" aria-hidden="true"><path class="jt-glow" d="${d}"/><path class="jt-ink" d="${d}"/></svg></div>
           <div class="jt-tip" aria-hidden="true"><i></i><b></b></div>
           <div class="jt-flock" aria-hidden="true">
-            <svg width="0" height="0" style="position:absolute"><defs>${FLOCK.map((c, j) => `<radialGradient id="jt-bf-${j}" cx="1" cy="0.5" r="1"><stop offset="0%" style="stop-color:color-mix(in srgb, ${c} 42%, white)"/><stop offset="45%" stop-color="${c}"/><stop offset="100%" stop-color="${c}"/></radialGradient>`).join("")}</defs></svg>
             ${FLOCK.map((c, j) => {
                 const w = (40 - j * 4) * kk
-                return `<span style="width:${w}px;height:${w * 0.75}px">${butterflyArt(w, 0, { gradId: `jt-bf-${j}`, flap: 1.1 + j * 0.17 })}</span>`
+                return `<span style="width:${w}px;height:${w * 0.75}px">${pixelButterfly(w * 1.15, { color: c, flap: 0.8 + j * 0.13 })}</span>`
             }).join("")}
           </div>
           <header class="jt-intro" style="left:${x0}px;top:${vh * 0.11}px;width:${introW}px">
@@ -258,7 +257,7 @@ function render() {
         dots: [...root.querySelectorAll(".jt-progress i")],
         year: root.querySelector(".jt-progress__year"),
         flock: root.querySelector(".jt-flock"),
-        birds: [...root.querySelectorAll(".jt-flock > span")].map((el) => ({ el, tilt: el.querySelector(".bf__tilt") })),
+        birds: [...root.querySelectorAll(".jt-flock > span")].map((el) => ({ el, art: el.firstElementChild })),
     }
     flock.st = []
     flock.last = 0
@@ -321,7 +320,7 @@ function fitCards() {
 }
 
 // the flock: each butterfly chases a point near the pen tip, bobbing above / below the line
-// and turning with its motion (same maths as the Framer DesignerTimeline)
+// and leaning into its motion (same maths as the Framer DesignerTimeline)
 const flock = { st: [], last: 0, raf: 0, tipX: 0 }
 function flutter(now) {
     const dt = Math.min(0.05, (now - flock.last) / 1000)
@@ -335,15 +334,17 @@ function flutter(now) {
         const ph = j * 2.1
         const side = j % 2 === 0 ? -1 : 1
         const tx = flock.tipX - lag + Math.sin(t * 0.8 + ph) * 24 * kk
-        const s = (flock.st[j] ||= { x: tx, y: yFn(tx) + side * 44 * kk, h: 0 })
-        const px = s.x, py = s.y
+        const s = (flock.st[j] ||= { x: tx, y: yFn(tx) + side * 44 * kk, v: 0, lean: 0 })
+        const px = s.x
         s.x += (tx - s.x) * (snap ? 1 : Math.min(1, dt * 2.4))
         const ty = yFn(s.x) + side * (44 + 22 * Math.sin(t * 1.1 + ph * 1.7)) * kk + 14 * Math.sin(t * 2.3 + ph) * kk
         s.y += (ty - s.y) * (snap ? 1 : Math.min(1, dt * 3))
-        const head = clamp(Math.atan2(s.y - py, Math.abs(s.x - px) + 0.35), -0.9, 0.9)
-        s.h += (head - s.h) * (snap ? 1 : Math.min(1, dt * 3))
-        b.el.style.transform = `translate3d(${(s.x - w / 2).toFixed(1)}px,${(s.y - w * 0.375).toFixed(1)}px,0)`
-        b.tilt.style.transform = `rotateZ(${(s.h * 57.3 + 90).toFixed(1)}deg) rotateX(24deg)`
+        // it leans the way it's flying, and stays on whole pixels of the screen
+        s.v += snap ? -s.v : ((s.x - px) / Math.max(dt, 0.004) - s.v) * Math.min(1, dt * 5)
+        const lean = Math.abs(s.v) > (s.lean ? 14 : 26) * kk ? Math.sign(s.v) : 0
+        if (lean !== s.lean) b.art.style.setProperty("--lean", (s.lean = lean))
+        const on = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio
+        b.el.style.transform = `translate3d(${on(s.x - w / 2)}px,${on(s.y - w * 0.375)}px,0)`
     })
     flock.raf = reduced ? 0 : requestAnimationFrame(flutter)
 }
