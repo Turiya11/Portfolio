@@ -1,7 +1,7 @@
 // Me, in pixels. The drawing is 227 x 379 squares, in parts (assets/images/turiya-parts.webp), and it's put together here:
 // every square lands on whole pixels of the screen, so it's as sharp as the screen can be.
 //
-// Point at me (or tap): I hop, push my sunglasses up, look at the pointer and wink. The tea steams, the star spins.
+// Point at me (or tap): I hop, push my sunglasses up, look at the pointer and smile. The tea steams, the star spins.
 // Everything moves in whole squares, 24 times a second, the way old games did it.
 
 const COLS = 227, ROWS = 379
@@ -64,7 +64,7 @@ export function pixelMe(canvas, { calm = false, onScale = () => {} } = {}) {
         pen.drawImage(sheet, sx, sy, w, h, 0, 0, w, h)
         pen.restore()
     }
-    // p: hop (up), dip (how far the knees give), lift (the glasses), mug, look [x, y], shut [left, right], smile, spin, t, bits
+    // p: hop (up), dip (how far the knees give), lift (the glasses), mug, look [x, y], shut (the eyes), smile, spin, t, bits
     function compose(p) {
         pen.clearRect(0, 0, COLS, ROWS)
         const top = p.dip - p.hop
@@ -84,7 +84,7 @@ export function pixelMe(canvas, { calm = false, onScale = () => {} } = {}) {
 
         if (p.lift > 0) {
             EYES.forEach((cx, k) => {
-                if (p.shut[k]) return part("shut", 0, top, cx - 11, 127, !!k)
+                if (p.shut) return part("shut", 0, top, cx - 11, 127, !!k)
                 const [wx, wy, ww, wh] = PARTS.white, [ix, iy, iw, ih] = PARTS.iris
                 ink.globalCompositeOperation = "source-over"
                 ink.clearRect(0, 0, ww, wh)
@@ -99,7 +99,7 @@ export function pixelMe(canvas, { calm = false, onScale = () => {} } = {}) {
         part("glasses", 0, top - p.lift)
         for (const [name, x, y] of p.bits) part(name, 0, 0, x - (PARTS[name][2] >> 1), y - (PARTS[name][3] >> 1))
     }
-    const REST = { hop: 0, dip: 0, lift: 0, mug: 0, look: [0, 0], shut: [0, 0], smile: false, spin: 0, tour: [0, 0], t: 0, bits: [] }
+    const REST = { hop: 0, dip: 0, lift: 0, mug: 0, look: [0, 0], shut: false, smile: false, spin: 0, tour: [0, 0], t: 0, bits: [] }
 
     function show() {
         const { width: w, height: h } = canvas
@@ -186,10 +186,9 @@ export function pixelMe(canvas, { calm = false, onScale = () => {} } = {}) {
         const breath = t > 0.8 && on ? Math.sin((t - 0.8) * 5.2) : 0
         const dip = h < 0.12 ? 2 : h > 0.52 && h < 0.62 ? 2 : breath > 0.35 ? 1 : 0
 
-        // a wink soon, then a blink now and then, and another wink
-        const beat = t % 5
-        const wink = beat > 1.05 && beat < 1.5
-        const blink = beat > 3.4 && beat < 3.52
+        // a blink now and then, always both eyes
+        const beat = t % 4
+        const blink = beat > 2.4 && beat < 2.52
         const spin = clamp((now - spinAt) / 900, 0, 1)
 
         if (on && now > nextHeart) {
@@ -215,7 +214,7 @@ export function pixelMe(canvas, { calm = false, onScale = () => {} } = {}) {
             lift: Math.round(lift),
             mug: on && t > 0.8 ? (breath > 0 ? -2 : breath > -0.6 ? -1 : 0) : 0,
             look,
-            shut: [blink, blink || wink],
+            shut: blink,
             smile: on && h > 0.3,
             spin: spin * spin * (3 - 2 * spin) * 3,
             tour: [0, 1].map((i) => Math.round(from[i] + (to[i] - from[i]) * go)),

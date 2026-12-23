@@ -5,7 +5,7 @@
 // Visitors can write a sticky too: it goes up on their board, is kept in their own browser, and a copy goes to
 // the same private sheet as the garden's notes (js/notes.js).
 // Notes are plain DOM moved by small springs; the sky is clouds of lavender pixels (js/watercolour.js).
-import { pixelMe, TALL } from "./pixel-me.js?v=2"
+import { pixelMe, TALL } from "./pixel-me.js?v=3"
 import { liquid } from "./liquid.js?v=2"
 import { watercolour } from "./watercolour.js?v=13"
 import { sendNote } from "./notes.js?v=1"
