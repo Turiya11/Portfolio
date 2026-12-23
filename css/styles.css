@@ -4281,13 +4281,14 @@ button {
     right: 5px;
     font-size: var(--t-small);
 }
-/* the same glass cards as the hero (.bn in brain.css): they flip where they are, then open to reading size */
+/* the same stickies as the hero (.bn in brain.css), in its colour for thoughts: they flip where they are, then open to reading size */
 .ab-th {
-    --closed: calc(var(--note) * 1.1);
+    --paper-c: #ffe98a;
+    --closed: calc(var(--note) * 0.99);
     --open: 300px;
     position: relative;
     width: var(--closed);
-    height: calc(var(--closed) * 0.78);
+    height: var(--closed);
     padding: 0;
     border: 0;
     background: none;
@@ -4298,12 +4299,13 @@ button {
     transition: rotate 0.45s ease, translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s ease;
 }
 .ab-th--print {
-    --closed: var(--note);
-    height: var(--closed);
+    --paper-c: #fffefb;
+    --closed: calc(var(--note) * 0.94);
+    height: calc(var(--closed) * 1.12);
 }
 .ab-th__card {
     --cw: var(--closed);
-    --ratio: 0.78; /* registered in brain.css, so it glides */
+    --ratio: 1; /* registered in brain.css, so it glides */
     position: absolute;
     left: calc((100% - var(--cw)) / 2);
     top: calc((100% - var(--cw) * var(--ratio)) / 2);
@@ -4312,7 +4314,7 @@ button {
     transition: transform 0.45s cubic-bezier(0.4, 0.1, 0.3, 1), --cw 0.35s cubic-bezier(0.3, 1.2, 0.4, 1), --ratio 0.35s ease, translate 0.35s ease;
 }
 .ab-th--print .ab-th__card {
-    --ratio: 1;
+    --ratio: 1.12;
 }
 /* 3D only while a card is turned: at rest they're flat, which costs the scroll nothing */
 .ab-th.is-3d {
@@ -4349,7 +4351,7 @@ button {
 }
 .ab-th.is-read .ab-th__card {
     --cw: var(--open);
-    --ratio: 0.78;
+    --ratio: 0.8;
     translate: var(--dx, 0) var(--dy, 0);
 }
 .ab-think__cell:has(.is-3d) {
@@ -4366,21 +4368,20 @@ button {
     inset: 0;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: flex-start;
-    gap: calc(var(--cw) * 0.02);
-    padding: calc(var(--cw) * 0.085) calc(var(--cw) * 0.05) calc(var(--cw) * 0.09) calc(var(--cw) * 0.09);
+    gap: calc(var(--cw) * 0.05);
+    padding: calc(var(--cw) * 0.17) calc(var(--cw) * 0.07) calc(var(--cw) * 0.06) calc(var(--cw) * 0.1);
     overflow: hidden;
-    border: 1.5px solid rgba(255, 255, 255, 0.95);
-    border-radius: calc(var(--cw) * 0.055);
-    background:
-        linear-gradient(180deg, rgba(70, 50, 150, 0.06) 0, rgba(70, 50, 150, 0) 20%),
-        linear-gradient(155deg, #fdfcff 8%, color-mix(in srgb, var(--paper-c) 80%, #fdfcff) 100%);
+    border-radius: 2px;
+    background: linear-gradient(177deg, var(--paper-c) 12%, color-mix(in srgb, var(--paper-c) 76%, #fff) 100%);
     text-align: left;
-    box-shadow: 0 12px 20px -9px rgba(70, 54, 150, 0.4);
+    box-shadow: 0 13px 16px -8px rgba(52, 44, 96, 0.42), 0 1px 2px rgba(52, 44, 96, 0.1);
+    transform-origin: 50% 0;
 }
 .ab-th__face--back {
     transform: rotateY(180deg);
+    transform-origin: 50% 50%;
     justify-content: center;
     gap: calc(var(--cw) * 0.028);
     padding: calc(var(--cw) * 0.085);
@@ -4397,9 +4398,9 @@ button {
     font-size: calc(var(--cw) * 0.09);
 }
 .ab-th__words {
-    font-size: calc(var(--cw) * 0.096);
+    font-size: calc(var(--cw) * 0.103);
     font-weight: 600;
-    line-height: 1.16;
+    line-height: 1.17;
     letter-spacing: -0.02em;
     text-wrap: balance;
 }
@@ -4412,12 +4413,11 @@ button {
 }
 .ab-th--print img {
     position: absolute;
-    inset: 5.5% 5.5% 18%;
-    width: 89%;
-    height: 76.5%;
+    inset: 6% 6% 17%;
+    width: 88%;
+    height: 77%;
     object-fit: cover;
     object-position: 50% 30%;
-    border-radius: calc(var(--cw) * 0.045);
 }
 .ab-th--print .ab-th__words {
     position: absolute;
@@ -4437,9 +4437,53 @@ button {
     outline: 3px solid var(--accent);
     outline-offset: -5px;
 }
+/* the pin stays in the wall while the note turns, and rides along when it opens */
+.ab-th__pin {
+    --pin-size: clamp(11px, var(--closed) * 0.1, 17px);
+    position: absolute;
+    left: calc(50% + var(--pin, 0) * 100% - var(--pin-size) / 2);
+    top: calc(var(--pin-size) * 0.12);
+    width: var(--pin-size);
+    height: var(--pin-size);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #c9bcff 0 9%, #8069dc 34%, #5a45b3 68%, #43328f);
+    box-shadow: 2px 5px 5px -1px rgba(35, 24, 90, 0.42);
+    transition: translate 0.35s ease;
+}
+.ab-th.is-read .ab-th__pin {
+    translate: calc(var(--dx, 0px) + var(--pin, 0) * (var(--open) - var(--closed))) calc(var(--dy, 0px) - (var(--open) * 0.8 - var(--tall, var(--closed))) / 2);
+}
+.ab-th--print {
+    --tall: calc(var(--closed) * 1.12);
+}
+/* the thread between them (js/about.js strings it): its shadow, and the strand */
+.ab-yarn {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: rgba(112, 94, 200, 0.5);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+.ab-yarn path:first-child {
+    stroke: rgba(52, 38, 120, 0.07);
+}
+.ab-think.has-open .ab-yarn {
+    opacity: 0.35;
+}
 @media (hover: hover) {
-    .ab-th:not(.is-open):hover {
-        translate: 0 -5px;
+    /* it hangs from its pin, so only the free end lifts */
+    .ab-th:not(.is-3d) .ab-th__face {
+        transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    .ab-th:not(.is-3d):hover .ab-th__face {
+        transform: perspective(600px) rotateX(16deg);
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5940,6 +5984,11 @@ button.ab-day {
     .ab-think__cell {
         padding: 34px 0 20px;
         border-top: 1px solid rgba(29, 25, 50, 0.2);
+    }
+    /* on the left, out of the thread's way */
+    .ab-think__cell .ab-hello__no {
+        right: auto;
+        left: 5px;
     }
     .ab-think__cell:nth-of-type(odd) {
         border-right: 1px solid rgba(29, 25, 50, 0.2);

@@ -4,6 +4,7 @@
 // sprouts into a flower. The flower stays in the visitor's own browser, and the note goes to a private
 // Google Sheet once the form's data-notes-url is set (see the README).
 import { mountButterflies } from "./butterflies.js?v=4"
+import { notesUrl, sendNote } from "./notes.js?v=1"
 
 const root = document.getElementById("garden")
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -139,21 +140,7 @@ const clearBtn = form.querySelector(".gf-clear")
 const hint = root.querySelector(".gf-empty")
 
 // only promise to read notes once they actually reach the sheet
-if (form.dataset.notesUrl) form.querySelector("label").textContent += " I read every note."
-
-async function sendNote(note, name) {
-    const url = form.dataset.notesUrl
-    if (!url) return true
-    try {
-        const res = await fetch(url, {
-            method: "POST",
-            body: new URLSearchParams({ note, name, website: form.elements.website.value }),
-        })
-        return (await res.json()).ok === true
-    } catch {
-        return false
-    }
-}
+if (notesUrl()) form.querySelector("label").textContent += " I read every note."
 
 let blooms = []
 try {
@@ -281,7 +268,7 @@ form.addEventListener("submit", (e) => {
     note.value = ""
     sync()
     say("Seed sown. Thank you for the thought.", true)
-    sendNote(b.msg, b.name).then((sent) => {
+    sendNote(b.msg, b.name, form.elements.website.value).then((sent) => {
         if (!sent) say("Your flower grew, but the note didn't reach me. Try the mail link below.", true, 8000)
     })
     setTimeout(() => el.classList.add("is-open"), reduced ? 150 : 2700)

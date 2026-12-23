@@ -16,6 +16,7 @@ js/journey.js       "My design journey" horizontal timeline
 js/about.js         "The archive": hello, what do I think (its notes are in js/thoughts.js), what I can do for you, gallery wall (record player and things I like parked)
 js/team.js          the jigsaw in the archive's "team" folder; it flips over to me behind my MacBook, with glass cards coming out of it (content at the top)
 js/garden.js        the garden footer (port of the Framer GardenFooter)
+js/notes.js         sends visitors' notes (garden form, brainboard stickies) to the private Google Sheet
 js/eyes.js          googly-eyes cursor
 work/<project>/     case-study pages (built, see below)
 assets/images/      illustration, cloud and star images

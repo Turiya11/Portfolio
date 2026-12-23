@@ -1,40 +1,57 @@
-// The brain: a hero made of thoughts on small glass cards, the ones from the timeline, that behave like stickies.
-//   noise   hello: the headline on a slab of liquid glass, what I'm working on in a cluster under it, and a few thoughts
-//           pinned around the two
+// The brain: a hero made of thoughts on stickies, like a board in Miro after a long workshop.
+//   noise   the brainboard: the headline on a slab of liquid glass, a heap of stickies for what I'm working on under it, and
+//           the rest of my head pinned around the two. One thread runs through all the pins
 //   hush    one breath and every note blows away. What's left is the name: turiya, the quiet under the thoughts
+// Visitors can write a sticky too: it goes up on their board, is kept in their own browser, and a copy goes to
+// the same private sheet as the garden's notes (js/notes.js).
 // Notes are plain DOM moved by small springs; the sky is clouds of lavender pixels (js/watercolour.js).
 import { liquid } from "./liquid.js?v=2"
-import { watercolour } from "./watercolour.js?v=7"
-import { C, THINK } from "./thoughts.js?v=2" // colours, and the notes shared with the archive
+import { watercolour } from "./watercolour.js?v=11"
+import { detour, route, thread } from "./thread.js?v=2"
+import { sendNote } from "./notes.js?v=1"
+import { THINK } from "./thoughts.js?v=4" // the notes shared with the archive
 
 /* ------------------------------ the words (edit here) ------------------------------ */
 
-// wall: pinned around the headline, in this spot (1 to 10, see SPOTS). A note that has no room on a small screen stays away
-// kick: the handwritten line on top. front: the title. back: what it says when you flip it. art: a doodle from ART below.
-// c: the colour it's tinted with
+// one colour for each cluster
+const PAPER = {
+    work: "#bdd2fb", // what I'm working on
+    me: "#ffc4d8",
+    think: "#ffe98a",
+    made: "#c6ebb2", // case studies
+    yours: "#ffcb98", // written by a visitor
+    sign: "#fffefb",
+}
+
+// wall: pinned around the headline, in this spot (1 to 11, see SPOTS). A note that has no room on a small screen stays away
+// group: the cluster it belongs to, which gives it its colour
+// kick: the handwritten line on top. front: the title. back: what it says when you flip it. art: a doodle from ART below
 const THOUGHTS = {
-    // the cluster under the headline: questions and interests, not a list of projects. Phones show the first six
+    // the heap under the headline: questions and interests, not a list of projects. Phones show the first six
     work: [
-        { kick: "AI agents", front: "what if my user isn't a person?", c: "butter", back: "If an agent browses, books and buys for you, who am I designing the screen for?" },
-        { kick: "Memory", front: "can technology remember for us?", art: "eye", c: "sky", back: "If something remembers everything for me, do I still get to forget?" },
-        { kick: "In between", front: "somewhere between physical & digital", c: "lilac", back: "I'd like to pick up something digital and feel its edges. What would it weigh?" },
-        { kick: "The internet", front: "make the internet feel human", art: "heart", c: "pink", back: "I like websites with fingerprints on them. Odd colours, strange ideas, someone's actual voice." },
-        { kick: "Feelings into art", front: "what colour is a quiet evening?", art: "sun", c: "peach", back: "Some things don't fit into words. I try a brush instead." },
-        { kick: "Creative coding", front: "can code be a paintbrush?", art: "cup", c: "white", back: "I make pictures by writing code. The lavender pixels behind these cards are one of them." },
-        { kick: "for now", front: "this page is still blank", c: "lime", back: "Not everything needs to be an idea yet. I'm leaving some room." },
+        { kick: "AI agents", front: "what if my user isn't a person?", back: "If an agent browses, books and buys for you, who am I designing the screen for?" },
+        { kick: "Memory", front: "can technology remember for us?", art: "eye", back: "If something remembers everything for me, do I still get to forget?" },
+        { kick: "The internet", front: "make the internet feel human", art: "heart", back: "I like websites with fingerprints on them. Odd colours, strange ideas, someone's actual voice." },
+        { kick: "Feelings into art", front: "what colour is a quiet evening?", art: "sun", back: "Some things don't fit into words. I try a brush instead." },
+        { kick: "In between", front: "somewhere between physical & digital", back: "I'd like to pick up something digital and feel its edges. What would it weigh?" },
+        { kick: "Creative coding", front: "can code be a paintbrush?", art: "cup", back: "I make pictures by writing code. The lavender pixels behind these stickies are one of them." },
+        { kick: "for now", front: "this page is still blank", back: "Not everything needs to be an idea yet. I'm leaving some room." },
     ],
-    // pinned around them
+    // pinned around it
     hello: [
-        { wall: 1, front: "me, probably overthinking", photo: "assets/images/about/turiya.webp", at: "50% 0%", alt: "Turiya, smiling, in a pink sleeveless top", back: "<b>Hi!</b>Product designer, artist, chai person. Yes, I overthought this note too.", me: true },
-        { wall: 4, kick: "my name", front: "what does Turiya mean?", c: "lilac", back: "Pure, unconditioned, infinite consciousness." },
-        { wall: 7, kick: "always", front: "runs on chai", art: "cup", c: "butter", back: "This whole site was made on chai. You can probably tell." },
-        { wall: 10, front: "I paint, too", photo: "assets/images/about/paintings/reading.webp", at: "50% 22%", alt: "My painting of a girl reading a yellow book", back: "Paintings, sketches, ink. All by me, no user testing.", link: ["@slyyarts", "https://www.instagram.com/slyyarts/"] },
-        { wall: 5, kick: "3TFlow", front: "2000+ screens. breathe.", c: "butter", back: "Somewhere between tickets and SLAs, I started thinking in systems.", link: ["open it", "work/3tflow/"] },
-        { wall: 9, kick: "AI Co-Pilot", front: "what if the car knew you were tired?", art: "wheel", c: "sky", back: "And if it did, how should it tell you without startling you?", link: ["open it", "work/copilot/"] },
-        { wall: 2, kick: "KG Hub", front: "data, but make it kind", art: "eye", c: "peach", back: "How much information can someone understand in a single glance?", link: ["open it", "work/encora/"] },
-        ...THINK.filter((t) => t.wall).map((t) => ({ ...t, kick: "I think" })),
+        { wall: 3, group: "sign", sign: true, front: "what the inside of my brain looks like", art: "tangle", back: "Loud, colourful, and somehow all connected. Pull on any thread." },
+        { wall: 1, group: "me", front: "me, probably overthinking", photo: "assets/images/about/turiya.webp", at: "50% 0%", alt: "Turiya, smiling, in a pink sleeveless top", back: "<b>Hi!</b>Product designer, artist, chai person. Yes, I overthought this note too." },
+        { wall: 4, group: "me", kick: "my name", front: "what does Turiya mean?", back: "It literally means “the fourth”: a calm, pure awareness beyond being awake, dreaming or in deep sleep." },
+        { wall: 7, group: "me", kick: "always", front: "runs on chai", art: "cup", back: "This whole site was made on chai. You can probably tell." },
+        { wall: 8, group: "me", front: "I paint, too", photo: "assets/images/about/paintings/reading.webp", at: "50% 22%", alt: "My painting of a girl reading a yellow book", back: "Paintings, sketches, ink. All by me, no user testing.", link: ["@slyyarts", "https://www.instagram.com/slyyarts/"] },
+        { wall: 5, group: "made", kick: "3TFlow", front: "2000+ screens. breathe.", back: "Somewhere between tickets and SLAs, I started thinking in systems.", link: ["open it", "work/3tflow/"] },
+        { wall: 9, group: "made", kick: "AI Co-Pilot", front: "what if the car knew you were tired?", art: "wheel", back: "And if it did, how should it tell you without startling you?", link: ["open it", "work/copilot/"] },
+        { wall: 2, group: "made", kick: "KG Hub", front: "data, but make it kind", art: "eye", back: "How much information can someone understand in a single glance?", link: ["open it", "work/encora/"] },
+        ...THINK.filter((t) => t.wall).map((t) => ({ ...t, group: "think", kick: "I think" })),
     ],
 }
+// what's on the back of a visitor's own sticky
+const YOURS = { kick: "you", back: "Pinned by you. Only you can see it up here, and Turiya gets a copy.", off: "take it down" }
 // doodles, drawn in with a pen when their note lands
 const ART = {
     eye: "M4 31C16 12 44 12 56 31 44 48 16 48 4 31z|M39 31a9 9 0 1 0-18 0 9 9 0 1 0 18 0z|M31 28v4|M12 15l-4-6|M30 11V4|M48 15l4-6",
@@ -43,6 +60,7 @@ const ART = {
     sun: "M41 30a11 11 0 1 0-22 0 11 11 0 1 0 22 0z|M30 5v7|M30 48v7|M5 30h7|M48 30h7|M12 12l5 5|M43 43l5 5|M48 12l-5 5|M17 43l-5 5",
     pin: "M30 55C14 38 11 31 11 23a19 19 0 0 1 38 0c0 8-3 15-19 32z|M37 23a7 7 0 1 0-14 0 7 7 0 1 0 14 0z",
     wheel: "M55 30a25 25 0 1 0-50 0 25 25 0 1 0 50 0z|M36 32a6 6 0 1 0-12 0 6 6 0 1 0 12 0z|M24 30L6 26|M36 30l18-4|M30 38v17",
+    tangle: "M4 34C2 14 22 4 32 12S34 42 20 40 8 20 24 16 58 18 54 34 34 56 22 50 10 28 28 26 50 34 42 44 20 44 26 32 46 8 56 18",
     tooth: "M30 12C20 4 7 9 9 24c1 9 6 12 7 24 1 9 8 8 9-2 1-9 9-9 10 0 1 10 8 11 9 2 1-12 6-15 7-24C53 9 40 4 30 12z",
 }
 const draw = (k) => `<svg class="bn__art" viewBox="0 0 60 60" aria-hidden="true">${ART[k].split("|").map((d) => `<path pathLength="1" d="${d}"/>`).join("")}</svg>`
@@ -59,35 +77,37 @@ const $ = (s) => brain.querySelector(s)
 const layer = $(".brain__notes")
 const slab = $(".slab")
 const ask = $(".brain__ask")
-const word3 = $(".brain__word")
+const ways = $(".brain__ways")
 const dock = $(".dock")
+const pad = $(".pad")
 
 let W = 0, H = 0, S = 160, compact = false
 let state = "noise"
-let top = 1 // z-index counter for notes under the glass
+let top = 1 // z-index counter: whatever was touched last is on top
 const pointer = { x: -999, y: -999, vx: 0, vy: 0, t: 0 }
 
 /* ------------------------------ making notes ------------------------------ */
 
 const notes = []
-const CARD = 0.78 // how tall a card is for its width; prints are square
+const READ = 0.8 // how tall a note is for its width while it's being read. On the wall they're square
+const PRINT = 1.12
 
 function makeNote(t, kind) {
     const el = document.createElement("div")
-    el.className = `bn${t.photo ? " bn--print" : ""}`
+    el.className = `bn${t.photo ? " bn--print" : ""}${t.sign ? " bn--sign" : ""}${kind === "yours" ? " bn--yours" : ""}${t.front.length > 44 ? " is-long" : t.front.length < 22 ? " is-short" : ""}`
     const n = {
         el, t, kind,
         x: 0, y: 0, r: 0, s: 1, vx: 0, vy: 0, vr: 0, vs: 0,
         tx: 0, ty: 0, tr: 0, ts: 1,
         lift: 0, vl: 0, flip: 0, vf: 0, flipped: false,
-        k: rnd(70, 125), mode: "gone", wait: 0, asleep: false, grow: 1, base: 1, ratio: t.photo ? 1 : CARD, flat: false, o: 1, soft: false,
+        k: rnd(70, 125), mode: "gone", wait: 0, asleep: false, grow: 1, base: 1, ratio: t.photo ? PRINT : 1, z: 0, pin: 0, drift: 0, flat: false, o: 1, soft: false,
     }
     el.innerHTML = `<span class="bn__shadow"></span><div class="bn__card">
         <button class="bn__face bn__face--front" type="button" aria-expanded="false"${t.alt ? ` aria-label="${esc(t.front)}. ${esc(t.alt)}"` : ""}>
           ${t.kick ? `<span class="bn__kick">${esc(t.kick)}</span>` : ""}<span class="bn__words">${esc(t.front)}</span>${t.art ? draw(t.art) : ""}<span class="bn__curl"></span>
         </button>
-        <div class="bn__face bn__face--back" tabindex="-1" inert>${t.kick ? `<span class="bn__kick">${esc(t.kick)}</span>` : ""}<span class="bn__more">${t.back}</span>${t.link ? `<a class="bn__link" href="${esc(t.link[1])}"${/^http/.test(t.link[1]) ? ' target="_blank" rel="noopener"' : ""} draggable="false">${esc(t.link[0])} →</a>` : ""}</div>
-      </div>`
+        <div class="bn__face bn__face--back" tabindex="-1" inert>${t.kick ? `<span class="bn__kick">${esc(t.kick)}</span>` : ""}<span class="bn__more">${t.back}</span>${t.link ? `<a class="bn__link" href="${esc(t.link[1])}"${/^http/.test(t.link[1]) ? ' target="_blank" rel="noopener"' : ""} draggable="false">${esc(t.link[0])} →</a>` : ""}${t.off ? `<button class="bn__link bn__off" type="button">${esc(t.off)}</button>` : ""}</div>
+      </div><i class="bn__pin"></i>`
     if (t.photo) {
         el.style.setProperty("--img", `url("${new URL(t.photo, document.baseURI)}")`)
         if (t.at) el.style.setProperty("--at", t.at)
@@ -97,7 +117,8 @@ function makeNote(t, kind) {
     n.back = el.querySelector(".bn__face--back")
     n.shadow = el.querySelector(".bn__shadow")
     n.curl = el.querySelector(".bn__curl")
-    el.style.setProperty("--paper-c", C[t.c] || C.white)
+    el.style.setProperty("--paper-c", PAPER[t.group || kind])
+    if (kind === "yours") el.dataset.clarityMask = "true" // a visitor's words stay out of the site's recordings
     el.classList.add("is-gone")
     layer.append(el)
     notes.push(n)
@@ -111,7 +132,7 @@ function makeNote(t, kind) {
 const fit = (n) => {
     n.base = n.ts * n.grow
     n.el.style.setProperty("--s", `${(S * n.base).toFixed(1)}px`)
-    n.el.style.setProperty("--ratio", (n.wide ? CARD : n.ratio).toFixed(3))
+    n.el.style.setProperty("--ratio", (n.wide ? READ : n.ratio).toFixed(3))
 }
 const aim = (n, x, y, r, s, wait = 0) => {
     n.tx = x
@@ -123,80 +144,154 @@ const aim = (n, x, y, r, s, wait = 0) => {
     n.asleep = false
 }
 
-// the wall around the headline: hand-placed. x and y are shares of the screen, then a tilt
-const SPOTS = [[0.085, 0.24, -3], [0.915, 0.235, 2.5], [0.19, 0.45, 1.5], [0.81, 0.44, -2], [0.078, 0.645, 2], [0.922, 0.635, -1.5], [0.222, 0.155, -1.5], [0.778, 0.16, 2.5], [0.19, 0.825, -2.5], [0.805, 0.815, 3]]
-// phones and upright tablets: a row of three over the headline and, where there's room, another under the cluster.
+// the wall around the headline: hand-placed, a cluster in each corner. x and y are shares of the screen, then a tilt and a size
+const SPOTS = [
+    [0.078, 0.21, -5], [0.925, 0.6, 6], [0.193, 0.655, -4, 1.08], [0.205, 0.17, 4], [0.8, 0.585, -5], [0.795, 0.17, -4],
+    [0.2, 0.41, -6], [0.07, 0.465, 5], [0.845, 0.815, 3], [0.922, 0.205, 5], [0.84, 0.385, -2.5],
+]
+// most pins are in the middle of the top edge. These are nearer a corner, so the thread leaves without crossing the words
+const CORNER = { 1: 0.38, 2: -0.38, 7: -0.3, 8: 0.38, 10: -0.38 }
+// phones and upright tablets: a row of three over the headline and, where there's room, another under the heap.
 // x is a share of the screen, y a nudge in notes
-const ROWS = [[[0.18, 0, -3], [0.82, -0.03, 2], [0.5, 0.04, -1]], [[0.18, -0.02, 2], [0.82, -0.04, -2], [0.5, 0.04, 1]]]
-// how the cluster can be stacked: notes in each row
-const STACKS = { narrow: [[2, 2, 2]], low: [[3, 3]], wide: [[4, 3], [7]] }
-// a small, fixed untidiness: a tilt, and a nudge up or down in pixels
-const LOOSE = [[-1.3, 1], [0.9, -2], [-0.7, 1], [1.2, -1], [1, 1], [-1.1, -1], [0.8, 1]]
+const ROWS = [[[0.175, 0, -4], [0.825, -0.02, 4], [0.5, 0.05, -2]], [[0.18, -0.02, 3], [0.82, -0.04, -4], [0.5, 0.04, 2]]]
+// the heap isn't stacked neatly: for each note a tilt, and a nudge across and down in pixels
+const LOOSE = [[-5, -5, 5], [3.5, 3, -7], [-2.5, -3, 7], [6, 6, -3], [4.5, -7, 4], [-5.5, 4, 1], [3, 8, 6]]
+const SLOTS = 3 // on phones a visitor's stickies take the place of these last notes in the heap
+const MOST = 8 // and this many fit on a big screen
+
+let blocks = [] // what has to stay clear, as [x, y, half width, half height]
 
 // The middle column is worked out first: the glass, the question, and its notes as big as they can be. Whatever is pinned
 // around them has to keep clear, and a note that can't isn't put up
 function wall() {
     const upright = compact || H > W
-    const roof = compact ? 70 : 80
-    const floor = H - (compact ? 84 : 96)
-    const gap = compact ? 14 : 20 // glass to question
-    const head = ask.offsetHeight + (compact ? 8 : 10)
+    const phone = compact
+    const roof = phone ? 70 : 80
+    const floor = H - (phone ? 84 : 92)
+    const gap = phone ? 14 : 18 // glass to question
+    const head = ask.offsetHeight + 9
     const glass = slab.offsetHeight
     const room = floor - roof - glass - gap - head
-    const phone = compact
-    const g = phone ? 9 : 13 // between two cards
-    const most = compact ? 190 : upright ? S * 1.1 : Math.max(S * 1.04, 128)
-    const [size, rows] = STACKS[!phone ? "wide" : W < 600 ? "narrow" : "low"]
-        .map((rows) => {
-            const across = (rows.length === 1 && !upright ? W * 0.72 : W - 28 + g) / rows[0] - g
-            return [Math.min(most, across, phone ? 999 : (room / rows.length - g) / CARD), rows]
-        })
-        .sort((a, b) => b[0] - a[0] || b[1].length - a[1].length)[0]
-    const high = phone ? clamp(room / rows.length - g, 66, 88) : size * CARD
-    const tall = glass + gap + head + (high + g) * rows.length - g
-    const row = S * 1.16 // a row of three, with air
+    const g = phone ? 9 : 3 // between two notes
+    const most = phone ? 190 : upright ? S * 1.1 : Math.max(S * 1.02, 128)
+    let rows, size, high, pitch
+    if (phone) {
+        rows = W < 600 ? [2, 2, 2] : [3, 3]
+        size = Math.min(most, (W - 28 + g) / rows[0] - g)
+        high = clamp(room / rows.length - g, 66, 88)
+        pitch = high + g
+    } else {
+        // two rows that overlap where the paper is empty; on a low screen, one
+        const two = Math.min(most, (W - 28) / 4 - g, room / 1.8)
+        const one = Math.min(most, (W * (upright ? 0.95 : 0.72)) / 7 - g, room)
+        rows = two >= 112 || two >= one ? [4, 3] : [7]
+        size = high = Math.max(84, rows.length === 2 ? two : one)
+        pitch = Math.min(size * 1.05, Math.max(size * 0.78, room - size))
+    }
+    const heap = high + pitch * (rows.length - 1)
+    const tall = glass + gap + head + heap
+    const row = S * 1.2 // a row of three, with air
     const spare = floor - roof - tall
     const over = upright && spare >= row
     const under = upright && spare >= row * 2
-    const y = roof + (spare - (over ? row : 0) - (under ? row : 0)) / 2 + (over ? row : 0)
+    const y = roof + Math.max(0, spare - (over ? row : 0) - (under ? row : 0)) / 2 + (over ? row : 0)
     const wide = (size + g) * rows[0] - g
 
     brain.style.setProperty("--slab-y", `${(y + glass / 2).toFixed(1)}px`)
     brain.style.setProperty("--ask-y", `${(y + glass + gap).toFixed(1)}px`)
     brain.style.setProperty("--ask-w", `${wide.toFixed(1)}px`)
 
-    const at = [] // where each note of the cluster goes
+    const at = [] // where each note of the heap goes
     rows.forEach((n, i) => {
         for (let k = 0; k < n; k++) {
-            const [tilt, nudge] = LOOSE[at.length]
-            at.push([W / 2 + (k - (n - 1) / 2) * (size + g), y + glass + gap + head + i * (high + g) + high / 2 + nudge, phone ? tilt * 0.6 : tilt, size / S])
+            const [tilt, dx, dy] = LOOSE[at.length]
+            const loose = phone ? 0.3 : 1
+            at.push([W / 2 + (k - (n - 1) / 2) * (size + g) + dx * loose, y + glass + gap + head + i * pitch + high / 2 + dy * loose, tilt * loose, size / S])
         }
     })
-    const middle = [
+    const aside = phone ? 0 : pad.querySelector(".pad__hint").offsetWidth + 22 // "your turn", next to the pad
+    const tip = phone ? 0 : Math.max(0, ways.offsetLeft + ways.offsetWidth - W / 2 - 160)
+    blocks = [
         [W / 2, y + glass / 2, slab.offsetWidth / 2, glass / 2],
-        [W / 2, y + (tall + glass + gap) / 2, wide / 2, (tall - glass - gap) / 2],
+        [W / 2, y + (tall + glass + gap) / 2, wide / 2 + 6, (tall - glass - gap) / 2],
         [W / 2, 0, 250, 70], // the nav
-        [W / 2, H, 150, 88], // the dock
+        [W / 2 + tip / 2, H, 160 + tip / 2, 88], // the dock, and the hint beside it
+        [pad.offsetLeft + (pad.offsetWidth + aside) / 2, pad.offsetTop + pad.offsetHeight / 2, (pad.offsetWidth + aside) / 2, pad.offsetHeight / 2],
     ]
-    const clear = (n, [nx, ny]) => ny + S * n.ratio * 0.55 < H && middle.every(([x, y, w, h]) => Math.abs(nx - x) > w + S * 0.55 || Math.abs(ny - y) > h + S * n.ratio * 0.55)
+    // too close to the middle: it moves out to the side, if enough of it stays on the screen
+    const beside = (n, [nx, ny, tilt, s = 1]) => {
+        const w = S * s * 0.53
+        const h = S * s * n.ratio * 0.53
+        if (ny + h > H) return null
+        for (const [x, y, bw, bh] of blocks) {
+            if (Math.abs(nx - x) > bw + w || Math.abs(ny - y) > bh + h) continue
+            nx = nx < x ? x - bw - w : x + bw + w
+        }
+        return nx < w * 0.8 || nx > W - w * 0.8 || blocks.some(([x, y, bw, bh]) => Math.abs(nx - x) < bw + w - 1 && Math.abs(ny - y) < bh + h) ? null : [nx, ny, tilt, s]
+    }
+    const yours = notes.filter((n) => n.kind === "yours")
+    const slots = phone ? yours.slice(-SLOTS).map((n, i) => [n, at.length - 1 - i]) : []
     let next = 0
     for (const n of notes) {
+        n.el.classList.toggle("is-wide", phone && (n.kind === "work" || n.kind === "yours"))
+        if (phone) n.pin = n.kind === "hello" ? (n.t.wall === 2 ? 0.38 : 0) : 0.41
+        else if (upright) n.pin = n.t.wall === 2 || n === notes[0] ? 0.38 : 0
+        else n.pin = CORNER[n.t.wall] || 0
+        n.el.style.setProperty("--pin", n.pin)
+        if (n.kind === "yours") continue
         if (n.kind === "work") {
-            n.home = at[next++] || null
+            n.z = 300 + next
+            n.home = at[next] && !slots.some(([, k]) => k === next) ? at[next] : null
             n.ratio = high / size
-            n.el.classList.toggle("is-wide", phone)
+            next++
             continue
         }
         const i = n.t.wall - 1
+        n.z = 10 + n.t.wall
         if (upright) {
             const spot = ROWS[(i / 3) | 0]?.[i % 3]
             const line = i < 3 ? over && y - row / 2 : under && y + tall + row / 2 + 4
             n.home = spot && line ? [spot[0] * W, line + spot[1] * S, spot[2], 1] : null
-        } else {
-            const spot = [SPOTS[i][0] * W, SPOTS[i][1] * H, SPOTS[i][2], 1]
-            n.home = clear(n, spot) ? spot : null
-        }
+        } else n.home = beside(n, [SPOTS[i][0] * W, SPOTS[i][1] * H, ...SPOTS[i].slice(2)])
     }
+    for (const n of yours) {
+        n.home = null
+        n.ratio = phone ? high / size : 1
+    }
+    yours.forEach((n, i) => {
+        n.z = 500 + i
+        if (phone) {
+            const slot = slots.find(([m]) => m === n)
+            n.home = slot ? at[slot[1]] : null
+        } else if (i >= yours.length - MOST) n.home = space(n)
+    })
+    string()
+}
+
+// a visitor's sticky goes wherever it hides the least
+function space(n) {
+    const s = 0.88
+    const half = (S * s) / 2
+    const others = notes.filter((o) => o !== n && o.home)
+    let best = null, least = Infinity
+    for (let y = half + 12; y < H - half - 8; y += 14)
+        for (let x = half + 10; x < W - half - 10; x += 14) {
+            if (blocks.some(([bx, by, bw, bh]) => Math.abs(x - bx) < bw + half + 4 && Math.abs(y - by) < bh + half + 4)) continue
+            let bad = Math.hypot(x - W / 2, y - H * 0.4) * 0.6
+            for (const o of others) {
+                const oh = (S * o.home[3]) / 2
+                const ox = Math.min(x + half, o.home[0] + oh) - Math.max(x - half, o.home[0] - oh)
+                const oy = Math.min(y + half, o.home[1] + oh * o.ratio) - Math.max(y - half, o.home[1] - oh * o.ratio)
+                if (ox <= 0 || oy <= 0) continue
+                bad += ox * oy * (o.kind === "yours" ? 0.7 : 1)
+                // over the words is worse, and over the pin worst of all
+                const wy = Math.min(y + half, o.home[1] + oh * 0.3) - Math.max(y - half, o.home[1] - oh * o.ratio)
+                if (wy > 0) bad += ox * wy * 2
+            }
+            if (bad < least) (least = bad), (best = [x, y])
+        }
+    const i = notes.indexOf(n)
+    return best && [...best, [-4, 5, -6, 3][i % 4], s]
 }
 
 /* ------------------------------ springs, gravity and a bit of wind ------------------------------ */
@@ -342,7 +437,7 @@ let grab = null
 let open = null // the flipped one
 
 const toFront = (n) => (n.el.style.zIndex = 2001 + (++top % 900))
-const toWall = (n) => (n.el.style.zIndex = 1 + (++top % 900))
+const toWall = (n) => (n.el.style.zIndex = n.z) // back to its place in the heap
 
 // open: big enough to read comfortably, without leaving the screen
 function widen(n) {
@@ -353,7 +448,7 @@ function widen(n) {
     if (n !== held) n.before = [n.tx, n.ty]
     const half = (S * n.ts * n.grow) / 2 + 10
     n.tx = clamp(n.tx, half, W - half)
-    n.ty = clamp(n.ty, half * CARD + 66, H - half * CARD - 84)
+    n.ty = clamp(n.ty, half * READ + 66, H - half * READ - 84)
 }
 
 function flip(n, on) {
@@ -389,7 +484,7 @@ function flip(n, on) {
 
 // keyboard: focus moves to the side that's coming round, once it has come round far enough to be there
 function follow(n) {
-    setTimeout(() => (n.flipped ? n.back.querySelector("a") || n.back : n.front).focus({ preventScroll: true }), n.flipped ? 360 : 700)
+    setTimeout(() => (n.flipped ? n.back.querySelector("a, .bn__off") || n.back : n.front).focus({ preventScroll: true }), n.flipped ? 360 : 700)
 }
 
 // a breath of wind takes it. cling: how long it holds on, in seconds
@@ -436,6 +531,7 @@ function hold(n) {
             return
         }
         if (e.target.closest("a")) return
+        if (e.target.closest(".bn__off")) return takeDown(n)
         touched()
         const byKey = e.detail === 0
         flip(n, !n.flipped)
@@ -466,6 +562,7 @@ addEventListener("pointermove", (e) => {
             n.dragged = true
             n.before = null
             n.el.classList.add("is-held")
+            brain.classList.add("is-dragging")
             toFront(n)
             touched()
             try {
@@ -501,11 +598,13 @@ function release(e) {
     if (!moved) return
     held = null
     n.el.classList.remove("is-held")
+    brain.classList.remove("is-dragging")
     // it keeps some of the throw, then sticks
     n.tx = clamp(n.x + n.vx * 0.13, S * 0.3, W - S * 0.3)
     n.ty = clamp(n.y + n.vy * 0.13, S * 0.4, H - S * 0.3)
     n.tr = clamp(n.r * 0.5 + rnd(-4, 4), -16, 16)
     if (state === "noise") n.home = [n.tx, n.ty, n.tr, n.ts]
+    n.z = 600 + (++top % 300) // dropped on top of the others
     setTimeout(() => {
         if (n === held || n.mode !== "spring") return
         if (!n.flipped) toWall(n)
@@ -518,21 +617,207 @@ function release(e) {
 addEventListener("pointerup", release)
 addEventListener("pointercancel", release)
 
+/* ------------------------------ the thread: one piece, through every pin ------------------------------ */
+
+const yarn = thread($(".brain__thread"))
+const line = { order: [], far: 0 } // the notes in the order it runs, and how many gaps are strung
+const strung = () => state === "noise" && !brain.classList.contains("is-waking")
+
+// the pin sits near the top edge, wherever the note is and however it hangs
+function pinOf(n) {
+    const w = S * n.s
+    const x = n.pin * w
+    const y = w * (n.wide ? READ : n.ratio) * -0.5 + pinDrop(n) * n.s / n.base
+    const a = (n.r * Math.PI) / 180
+    return [n.x + x * Math.cos(a) - y * Math.sin(a), n.y - (n.drift || 0) + x * Math.sin(a) + y * Math.cos(a)]
+}
+const PIN = () => clamp(S * 0.1, 11, 17) // how big the head is (the same sum is in brain.css)
+const pinDrop = () => PIN() * 0.62
+
+// work out the way round, from where everything will hang
+const knot = (n) => {
+    const [x, y, r, s] = n.home
+    const [px, py] = pinOf({ x, y, r, s, base: s, ratio: n.ratio, pin: n.pin })
+    const w = S * s
+    const h = w * n.ratio
+    return { x: px, y: py, box: n.t.photo ? [x - w * 0.42, y - h * 0.4, x + w * 0.42, y + h * 0.32] : [x - w * 0.42, y - h * 0.36, x + w * (compact ? 0.3 : 0.4), y + h * 0.24] }
+}
+const glassBox = () => blocks.slice(0, 1).map(([x, y, w, h]) => [x - w, y - h, x + w, y + h])
+function string() {
+    const up = notes.filter((n) => n.home)
+    line.order = route(up.map(knot), glassBox()).map((i) => up[i])
+}
+
+function restring(dt) {
+    if (state !== "noise") return
+    const gaps = line.order.length - 1
+    if (calm) line.far = gaps
+    else if (strung() && line.far < gaps) line.far = Math.min(gaps, line.far + dt * (gaps - line.far < 1.01 ? 2.6 : 9))
+    line.far = Math.min(line.far, gaps)
+    yarn.draw(line.order.map((n) => (n.mode === "spring" && n.wait <= 0 ? pinOf(n) : null)), Math.max(0, line.far), PIN() / 2)
+}
+
+/* ------------------------------ your turn: a pad of blank stickies ------------------------------ */
+
+const STORE = "brainboard:yours"
+const form = pad.querySelector(".pad__form")
+const field = form.querySelector("textarea")
+const stack = pad.querySelector(".pad__stack")
+const news = $(".brain__news")
+
+const saved = () => {
+    try {
+        return JSON.parse(localStorage.getItem(STORE) || "[]").filter((t) => typeof t === "string" && t.trim()).map((t) => t.slice(0, field.maxLength)).slice(-MOST)
+    } catch {
+        return []
+    }
+}
+const save = () => {
+    try {
+        localStorage.setItem(STORE, JSON.stringify(notes.filter((n) => n.kind === "yours" && !n.leaving).map((n) => n.t.front)))
+    } catch {} // private windows: it stays up until the page is closed
+}
+// read out to screen readers; shown to everyone only when something went wrong
+let hush3 = 0
+function tell(text, show = false) {
+    news.textContent = text
+    news.classList.toggle("sr-only", !show)
+    clearTimeout(hush3)
+    if (show) hush3 = setTimeout(() => news.classList.add("sr-only"), 8000)
+}
+const yourNote = (front) => makeNote({ ...YOURS, front }, "yours")
+
+function write(on, refocus = true) {
+    if (on === !form.hidden) return
+    if (on && open) flip(open, false)
+    form.hidden = !on
+    pad.classList.toggle("is-writing", on)
+    stack.setAttribute("aria-expanded", String(on))
+    if (on) {
+        touched()
+        field.focus({ preventScroll: !compact })
+    } else if (refocus) stack.focus({ preventScroll: true })
+    count()
+}
+const count = () => {
+    const left = field.maxLength - field.value.length
+    form.querySelector(".pad__left").innerHTML = left <= 20 ? left : "I read<br />these too"
+    form.querySelector(".pad__pin").disabled = !field.value.trim()
+}
+
+function pinUp() {
+    const text = field.value.replace(/\s+/g, " ").trim()
+    if (!text) return
+    const from = form.getBoundingClientRect()
+    const box = brain.getBoundingClientRect()
+    field.value = ""
+    write(false)
+    const n = yourNote(text)
+    const mine = notes.filter((o) => o.kind === "yours" && !o.leaving)
+    if (mine.length > MOST) takeDown(mine[0], true)
+    if (compact) {
+        // the heap makes room for it
+        wall()
+        for (const o of notes) {
+            if (o === n) continue
+            o.el.inert = !o.home
+            if (o.home) aim(o, ...o.home)
+            else if (o.mode === "spring") tuck(o)
+        }
+    } else {
+        n.z = 600 + (++top % 300)
+        n.home = space(n)
+        line.order.splice(detour([...line.order, n].map(knot), glassBox()), 0, n)
+    }
+    line.far = line.order.length - 1 // it's on the thread already, and pulls it along
+    aim(n, ...n.home)
+    const s = from.width / S
+    Object.assign(n, { mode: "spring", x: from.left - box.left + from.width / 2, y: from.top - box.top + from.height / 2, r: -2, s, k: 62, o: 1 })
+    if (calm) Object.assign(n, { x: n.tx, y: n.ty, r: n.tr, s: n.ts })
+    n.el.inert = false
+    n.el.classList.remove("is-gone")
+    toFront(n)
+    if (!calm) kick(n, 260)
+    setTimeout(() => {
+        if (n === held || n.flipped || n.mode !== "spring") return
+        toWall(n)
+        n.vs -= 1.6
+        stick(n)
+        thud(n.x, n.y, 0.9)
+        sky.ring(n.x, n.y)
+    }, calm ? 0 : 620)
+    save()
+    tell(`Pinned to the board: ${text}`)
+    sendNote(text, "(brainboard sticky)").then((sent) => !sent && tell("It's up on your board, but it didn't reach me. The garden at the bottom of the page has my email.", true))
+}
+
+function takeDown(n, quiet) {
+    if (n.leaving) return
+    n.leaving = true
+    tuck(n)
+    n.home = null
+    n.el.inert = true
+    line.order = line.order.filter((o) => o !== n)
+    save()
+    setTimeout(() => {
+        notes.splice(notes.indexOf(n), 1)
+        n.el.remove()
+        if (compact && !quiet && state === "noise") {
+            wall()
+            arrange(state) // the note it had replaced comes back
+        }
+    }, 600)
+    if (quiet) return
+    tell("Taken down")
+    stack.focus({ preventScroll: true })
+}
+
+stack.addEventListener("click", () => write(form.hidden))
+field.addEventListener("input", count)
+field.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return
+    e.preventDefault()
+    pinUp()
+})
+form.addEventListener("submit", (e) => {
+    e.preventDefault()
+    pinUp()
+})
+
 /* ------------------------------ the sky: a watercolour in pixels ------------------------------ */
 
 const sky = watercolour($(".brain__sky"))
+const FACE = '"Mona Sans", system-ui, sans-serif'
+brain.classList.toggle("no-sky", !!sky.plain)
 function skySize() {
-    // the lettering is a picture, 1440 by 520 for letters 390 tall, with its baseline 330 down
-    const f = Math.min(W * 0.27, H * 0.52) * 0.88
-    const u = f / 390
-    const y = H * (compact ? 0.45 : 0.475)
-    word3.style.width = `${1440 * u}px`
-    word3.style.transform = `translate(${W / 2 - 720 * u}px, ${y - 330 * u}px)`
-    const words = $(".brain__meaning")
+    yarn.size(W, H)
+    // in the very middle, unless what it means needs the room: then it moves up, and gets smaller if it must.
+    // For letters 390 tall the top of the T is 284 over the baseline and the tail of the y 80 under it
+    const [over, entry] = $(".brain__meaning").children
+    const gap = clamp(H * 0.042, 22, 44)
+    const roof = (compact ? 84 : 76) + over.offsetHeight + gap
+    // the card is as wide as the letters. A wider card is less tall, which leaves more for the letters: twice round settles it
+    const pen = document.createElement("canvas").getContext("2d")
+    pen.font = `800 390px ${FACE}`
+    pen.textAlign = "center"
+    const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = pen.measureText("Turiya")
+    let u = Math.min(W * 0.27, H * 0.52) * 0.88 / 390
+    for (let i = 0; i < 3; i++) {
+        entry.style.width = `${Math.round(Math.max((left + right) * u, Math.min(560, W - 40)))}px`
+        const floor = H - 108 - entry.offsetHeight - gap
+        u = Math.min(W * 0.27 * 0.88, H * 0.52 * 0.88, ((floor - roof) * 390) / 364) / 390
+    }
+    const floor = H - 108 - entry.offsetHeight - gap
+    const y = clamp(H / 2 - 182 * u, roof, floor - 364 * u) + 284 * u
+    brain.style.setProperty("--word-top", `${(y - 284 * u - gap).toFixed(1)}px`)
+    brain.style.setProperty("--word-end", `${(y + 80 * u + gap).toFixed(1)}px`)
+    // the clouds leave the handwriting alone. The entry lies on a card of its own pixels
+    const rooms = [{ x: W / 2, y: y - 284 * u - gap - over.offsetHeight / 2, rx: over.offsetWidth / 2 + 24, ry: over.offsetHeight / 2 + 18 }]
     sky.size({
         W, H,
-        name: { size: f, y, font: '"Mona Sans", system-ui, sans-serif' },
-        room: { x: W / 2, y: words.offsetTop + words.offsetHeight / 2, rx: words.offsetWidth / 2 + 24, ry: words.offsetHeight / 2 + 14 },
+        name: { size: 390 * u, x: W / 2 + ((left - right) / 2) * u, y, font: FACE },
+        card: { x: (W - entry.offsetWidth) / 2, y: y + 80 * u + gap, w: entry.offsetWidth, h: entry.offsetHeight },
+        rooms,
     })
 }
 
@@ -549,11 +834,13 @@ const current = () => buttons.find((b) => b.dataset.go === state)
 
 function arrange(next) {
     if (open) flip(open, false)
+    write(false, false)
+    if (state === "hush" && next !== "hush") line.far = -5 // strung again once they're back
     held = grab = null
     state = next
     brain.dataset.state = next
     gust = null
-    slab.inert = next !== "noise"
+    slab.inert = pad.inert = next !== "noise"
     const mine = next === "noise" ? notes.filter((n) => n.home) : []
     for (const n of notes) {
         n.before = null
@@ -568,6 +855,7 @@ function arrange(next) {
         } else if (n.mode !== "blow") blowOff(n, 0.1 + (n.x / W) * 0.75) // left to right, the way the breath travels
     }
     sky.gather()
+    sky.spell(next === "hush")
     if (next === "hush") return
     mine.forEach((n, i) => aim(n, ...n.home, i * 0.03))
     const fresh = (n) => n.mode === "gone" || n.mode === "blow"
@@ -588,7 +876,11 @@ function arrange(next) {
 
 function go(next) {
     if (next === state && !brain.classList.contains("is-waking")) {
-        if (next === "hush") sky.blow() // already quiet: this breath takes the pixels too
+        if (next === "hush") {
+            // already quiet: this breath takes the pixels too, and the name is spelt again
+            sky.blow()
+            sky.spell(true)
+        }
         return
     }
     wake(true)
@@ -606,7 +898,8 @@ dock.addEventListener("pointerleave", () => pointBead(buttons.find((b) => b.getA
 $(".slab__name").addEventListener("click", () => go("hush"))
 addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || scrollY > H * 0.6 || document.querySelector("dialog[open]")) return
-    if (open) {
+    if (!form.hidden) write(false)
+    else if (open) {
         const n = open
         flip(n, false)
         follow(n)
@@ -614,7 +907,8 @@ addEventListener("keydown", (e) => {
 })
 // a click on nothing puts the open one back; on open sky it sends out a ripple
 brain.addEventListener("click", (e) => {
-    if (e.target.closest(".bn, .dock, .slab")) return
+    if (e.target.closest(".bn, .dock, .slab, .pad")) return
+    if (!form.hidden && !field.value.trim()) write(false, false)
     if (open) flip(open, false)
     const box = brain.getBoundingClientRect()
     sky.ring(e.clientX - box.left, e.clientY - box.top)
@@ -634,6 +928,7 @@ function measure() {
     compact = W <= 800
     S = compact ? clamp(Math.min(W * 0.295, H * 0.15), 88, 150) : H > W ? clamp(W * 0.16, 110, 170) : clamp(Math.min(W * 0.108, H * 0.195), 116, 220)
     brain.style.setProperty("--s", `${S.toFixed(1)}px`)
+    brain.style.setProperty("--board-s", `${S.toFixed(1)}px`)
     return true
 }
 
@@ -644,6 +939,7 @@ let last = 0
 let skyAt = 0
 let breeze = 0
 let gust = null
+let defined = false // is the dictionary entry up
 const scrollShift = () => clamp(scrollY / Math.max(1, H), 0, 1)
 
 function tick(now) {
@@ -692,6 +988,8 @@ function tick(now) {
         }
     }
 
+    restring(dt)
+
     // the bead in the dock
     const d = drop3
     d.vx += ((d.tx - d.x) * 260 - d.vx * 21) * dt
@@ -705,26 +1003,14 @@ function tick(now) {
     // full pace while something is moving through it; otherwise it drifts less than a pixel at a time. Every frame of it
     // also has to come through the glass on top, so it rests more when there is more glass
     const quiet = state === "hush" || brain.classList.contains("is-waking")
+    const spelt = state === "hush" && sky.spelt()
+    if (spelt !== defined) brain.classList.toggle("is-spelt", (defined = spelt)) // what it means comes after it
     const hand = pointer.t > 0 && now - pointer.t < 1400 && pointer.y < H
     const rest = calm ? 400 : sky.moving() ? 0 : quiet ? (hand ? 0 : 30) : hand ? 45 : 130
     if (now - skyAt >= rest || !skyAt) {
-        sky.draw(now, skyAt ? Math.min(0.15, (now - skyAt) / 1000) : 0.016, { pointer: { x: pointer.x, y: pointer.y, on: hand }, name: quiet, still: calm })
+        sky.draw(now, skyAt ? Math.min(0.15, (now - skyAt) / 1000) : 0.016, { pointer: { x: pointer.x, y: pointer.y, on: hand }, still: calm })
         skyAt = now
-        light()
     }
-}
-
-// The glass letters are two finished pictures, lit from the left and from the right; fading between them lets the light
-// follow the pointer. (They were an SVG lighting filter, which Safari recalculated on the processor, 14 times a second.)
-const glow = { x: 0, now: -1 }
-function light() {
-    if (state !== "hush" && !brain.classList.contains("is-waking")) return
-    glow.x += ((pointer.t > 0 ? clamp(pointer.x / W, 0, 1) : 0.12) - glow.x) * 0.22
-    const v = Math.round(glow.x * 40) / 40
-    if (v === glow.now) return
-    glow.now = v
-    word3.children[0].style.opacity = 1 - v
-    word3.children[1].style.opacity = v
 }
 
 /* ------------------------------ waking up ------------------------------ */
@@ -735,6 +1021,7 @@ function wake(now = false) {
     if (!brain.classList.contains("is-waking")) return
     clearTimeout(waking)
     brain.classList.remove("is-waking")
+    sky.spell(false) // the name goes back into the clouds
     if (now)
         for (const n of notes)
             if (n.mode === "slap") {
@@ -747,9 +1034,9 @@ function wake(now = false) {
 function start() {
     measure()
     for (const [kind, list] of Object.entries(THOUGHTS)) for (const t of list) makeNote(t, kind)
+    saved().forEach(yourNote)
     wall()
     skySize()
-    glow.x = 0.12
     pointBead(current())
     Object.assign(drop3, { x: drop3.tx, w: drop3.tw })
 
@@ -766,6 +1053,7 @@ function start() {
         }
         brain.classList.remove("is-waking")
     } else {
+        sky.spell(true, true)
         // a clear head, then one thought, and another, a little quicker each time
         order.forEach((n, i) => {
             aim(n, ...n.home)

@@ -3,7 +3,7 @@
 //             Three sheets of them, each drifting at its own pace
 //   pointer   the pixels right under it step aside, and drift back
 //   the wind  one breath takes every pixel off to the right; a few find their way back
-//   the glass while the name is showing, whatever is behind its letters is bent by them
+//   the name  pixels lift out of the clouds and settle into the letters, left to right, then into the card under them.. The pointer parts them like the rest
 // The composition is worked out once per screen size, here; the moving is all done on the graphics chip.
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -17,6 +17,9 @@ const dither = (i, j) => B[(j & 7) * 8 + (i & 7)]
 
 // one lavender, and the same a little deeper, twice
 const TONES = [[200, 193, 246], [182, 174, 240], [163, 153, 230]]
+const INK = [[186, 178, 241], [168, 158, 233], [147, 135, 222]] // the pixels in the name, top to bottom
+const CARD = [[255, 254, 255], [244, 241, 254]] // the card's paper, and its darker dots
+const SPELT = 3.4 // seconds until the last pixel is in its place
 const REACH = 74 // how far around the pointer the pixels step aside
 const REACH_PHONE = 52
 
@@ -78,39 +81,44 @@ void main() {
     gl_PointSize = size;
     gl_Position = c.a < .01 ? vec4(2., 2., 0., 1.) : vec4(q.x / R.x * 2. - 1., 1. - q.y / R.y * 2., 0., 1.);
 }`
-const DOT = `precision mediump float; varying vec4 c; void main() { gl_FragColor = c; }`
-const FULL = `attribute vec2 a; varying vec2 v; void main() { v = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }`
-// the letters as a thick lens: flat in the middle, steep at the rim, with the colours parting a little where it's steepest
-const GLASS = `
-precision highp float;
-varying vec2 v;
-uniform sampler2D paint, lens;
-uniform vec2 R;
-uniform float show, deep;
+// the pixels of the name: from a cloud (a.zw) to their place in a letter (a.xy)
+const SPELL = `
+attribute vec4 a;
+attribute vec4 ca;
+attribute vec2 s;
+uniform vec2 R, hand;
+uniform float t, size, reach, wide;
+varying vec4 c;
 void main() {
-    vec4 here = texture2D(paint, v);
-    vec2 f = vec2(v.x, 1. - v.y);
-    vec2 l = texture2D(lens, f).rg;
-    float in_ = l.r * show;
-    if (in_ < .004) { gl_FragColor = here; return; }
-    vec2 e = 3. / R;
-    vec2 n = vec2(texture2D(lens, f + vec2(e.x, 0.)).g - texture2D(lens, f - vec2(e.x, 0.)).g, texture2D(lens, f - vec2(0., e.y)).g - texture2D(lens, f + vec2(0., e.y)).g);
-    vec2 bend = n * deep / R;
-    vec4 r = texture2D(paint, v + bend * .86), g = texture2D(paint, v + bend), b = texture2D(paint, v + bend * 1.14);
-    float al = max(g.a, max(r.a, b.a));
-    vec3 c = vec3(r.r + al - r.a, g.g + al - g.a, b.b + al - b.a);
-    gl_FragColor = mix(here, vec4(c, al), in_);
+    float k = clamp((t - .3 - a.x / R.x * .62 - s.y * .5) / (1. + .28 * s.x), 0., 1.);
+    float e = k * k * k * (k * (k * 6. - 15.) + 10.);
+    vec2 way = a.xy - a.zw;
+    // each on its own curve, and a little restless until it lands
+    vec2 q = a.zw + way * e + vec2(-way.y, way.x) * sin(e * 3.1416) * (s.x - .5) * .55;
+    q += vec2(sin(t * 3. + s.x * 40.), cos(t * 2.6 + s.y * 40.)) * 9. * (1. - e);
+    vec2 d = q - hand;
+    float l = length(d) + .001;
+    q += d / l * pow(max(0., 1. - l / wide), 2.) * wide * .5 * reach;
+    q = floor(q + .25) + // a hair over, or rounding opens cracks in the letters
+        mod(size, 2.) * .5;
+    c = vec4(mix(vec3(.69, .65, .94), ca.rgb, smoothstep(.55, 1., e)), ca.a) * smoothstep(0., .14, k); // cloud-coloured until it lands
+    c.rgb *= ca.a;
+    gl_PointSize = size;
+    gl_Position = c.a < .01 ? vec4(2., 2., 0., 1.) : vec4(q.x / R.x * 2. - 1., 1. - q.y / R.y * 2., 0., 1.);
 }`
-
+const DOT = `precision mediump float; varying vec4 c; void main() { gl_FragColor = c; }`
 export function watercolour(canvas) {
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, premultipliedAlpha: true })
-    if (!gl) return { size() {}, draw() {}, ring() {}, blow() {}, gather() {}, moving: () => false } // the name and the notes don't need it
+    if (!gl) return { plain: true, size() {}, draw() {}, ring() {}, blow() {}, gather() {}, spell() {}, spelt: () => true, moving: () => false } // the name and the notes don't need it
     let W = 1, H = 1, count = 0
-    let P, G, dots, sheet, lens, target, frame
+    let N, grains, letter = 0, many = 0, grain = 5 // the pixels: how many are in the name, how many with the card, how big
+    let alone = false // just the name, without the card
+    let spelling = false
+    let told = 0 // how far into the spelling, in seconds
+    let P, dots
     let gone = -1 // seconds since the wind took them; -1 when it hasn't
     let home = 0 // and how far they have all come back
     let calling = false
-    let show = 0
     let reach = 0
     const hand = { x: 0, y: 0 }
     const look = { x: 0, y: 0 }
@@ -140,23 +148,11 @@ export function watercolour(canvas) {
         const at = (n) => slots[n]
         return { p, u, at }
     }
-    const picture = (filter) => {
-        const t = gl.createTexture()
-        gl.bindTexture(gl.TEXTURE_2D, t)
-        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter)
-        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
-        return t
-    }
     function setup() {
         P = program(MOVE, DOT)
-        G = program(FULL, GLASS)
+        N = program(SPELL, DOT)
         dots = gl.createBuffer()
-        sheet = gl.createBuffer()
-        gl.bindBuffer(gl.ARRAY_BUFFER, sheet)
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-        target = picture(gl.NEAREST)
-        lens = picture(gl.LINEAR)
-        frame = gl.createFramebuffer()
+        grains = gl.createBuffer()
         gl.enable(gl.BLEND)
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     }
@@ -197,85 +193,109 @@ export function watercolour(canvas) {
         return out
     }
 
-    // what the letters look like to the light: where they are, and how thick
-    function letters({ size, y, font }) {
-        const w = Math.ceil(W / 2), h = Math.ceil(H / 2)
+    // the name in black on nothing, at half the size: enough to tell which pixels are in it
+    function letters({ size, x: mid, y, font }) {
         const c = document.createElement("canvas")
-        c.width = w
-        c.height = h
+        c.width = Math.ceil(W / 2)
+        c.height = Math.ceil(H / 2)
         const x = c.getContext("2d", { willReadFrequently: true })
         x.font = `800 ${size / 2}px ${font}`
         x.textAlign = "center"
-        x.fillText("Turiya", w / 2, y / 2)
-        const img = x.getImageData(0, 0, w, h)
-        let on = new Float32Array(w * h)
-        for (let i = 0; i < on.length; i++) on[i] = img.data[i * 4 + 3] / 255
-        const crisp = on
-        // three quick box blurs come out as one soft one
-        const r = Math.max(2, Math.round(size / 58))
-        const pass = (src, across) => {
-            const dst = new Float32Array(src.length)
-            const [n, m, step, row] = across ? [w, h, 1, w] : [h, w, w, 1]
-            for (let q = 0; q < m; q++) {
-                let sum = 0
-                for (let i = -r; i < n; i++) {
-                    if (i + r < n) sum += src[q * row + (i + r) * step]
-                    if (i - r - 1 >= 0) sum -= src[q * row + (i - r - 1) * step]
-                    if (i >= 0) dst[q * row + i * step] = sum / (2 * r + 1)
-                }
-            }
-            return dst
-        }
-        for (let i = 0; i < 3; i++) on = pass(pass(on, true), false)
-        for (let i = 0; i < on.length; i++) {
-            img.data[i * 4] = crisp[i] * 255
-            img.data[i * 4 + 1] = on[i] * 255
-            img.data[i * 4 + 3] = 255
-        }
-        return img
+        x.fillText("Turiya", mid / 2, y / 2)
+        return x.getImageData(0, 0, c.width, c.height)
     }
 
-    // room: { x, y, rx, ry }, the patch the words need kept clear
+    // the name and the card under it on one grid of pixels, each with a pixel of the clouds to come from
+    function spellOut(img, { size }, card, A) {
+        const g = (grain = Math.max(3, Math.round(size / 66)))
+        const name = []
+        const paper = []
+        for (let j = 0, y = g / 2; y < H; j++, y += g)
+            for (let i = 0, x = g / 2; x < W; i++, x += g) {
+                if (img.data[((y >> 1) * img.width + (x >> 1)) * 4 + 3] > 127) name.push([x, y, i, j])
+                else {
+                    const c = sheet(x, y, i, j, g, card)
+                    if (c) paper.push([x, y, c])
+                }
+            }
+        letter = name.length
+        many = letter + paper.length
+        if (!many) return
+        const top = letter ? name[0][1] : 0, tall = letter ? name[letter - 1][1] - top || 1 : 1
+        const { f, u8 } = packed(many)
+        const put = (n, x, y, colour) => {
+            const from = A.length ? Math.floor((Math.random() * A.length) / 8) * 8 : -1
+            f.set([x, y, from < 0 ? Math.random() * W : A[from], from < 0 ? Math.random() * H : A[from + 1]], n * 7)
+            u8.set([...colour, 255], n * 28 + 16)
+        }
+        name.forEach(([x, y, i, j], n) => put(n, x, y, mix(INK, ((y - top) / tall) * 2.1, i, j)))
+        paper.forEach(([x, y, c], n) => {
+            put(letter + n, x, y, c)
+            f[(letter + n) * 7 + 6] += 1.6 // the card starts a little after the name
+        })
+        gl.bindBuffer(gl.ARRAY_BUFFER, grains)
+        gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW)
+    }
+    // which colour the card has here, if any: paper with stepped corners, a line around it, and a shadow in dots
+    function sheet(x, y, i, j, g, { x: l, y: t, w, h }) {
+        const inside = (px, py, by) => {
+            const r = g * 4 - by
+            const dx = Math.max(l + by + r - px, px - (l + w - by - r), 0)
+            const dy = Math.max(t + by + r - py, py - (t + h - by - r), 0)
+            return Math.hypot(dx, dy) <= r
+        }
+        if (inside(x, y, 0)) return inside(x, y, g) ? ((y - t) / h) ** 2 * 0.55 > dither(i, j) ? CARD[1] : CARD[0] : INK[0]
+        return inside(x, y - g * 2, 0) && (i + j) % 2 ? TONES[0] : null
+    }
+    // seven numbers a pixel: four for where, one for its colour (four bytes), two dice
+    function packed(n) {
+        const f = new Float32Array(n * 7)
+        for (let i = 0; i < n; i++) (f[i * 7 + 5] = Math.random()), (f[i * 7 + 6] = Math.random())
+        return { f, u8: new Uint8Array(f.buffer) }
+    }
+    function load(prog, buffer) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+        for (const [n, parts, type, norm, off] of [["a", 4, gl.FLOAT, false, 0], ["ca", 4, gl.UNSIGNED_BYTE, true, 16], ["s", 2, gl.FLOAT, false, 20]]) {
+            const at = prog.at(n)
+            gl.enableVertexAttribArray(at)
+            gl.vertexAttribPointer(at, parts, type, norm, 28, off)
+        }
+    }
+
+    // rooms: [{ x, y, rx, ry }], the patches the words need kept clear
     function size(o) {
         last = o
         W = canvas.width = o.W
         H = canvas.height = o.H
         const k = Math.max(1, Math.sqrt((W * H) / 1.7e6)) // a bigger screen gets bigger pixels, not more of them
-        const away = (x, y) => smooth(0.8, 1.55, Math.hypot((x - o.room.x) / o.room.rx, (y - o.room.y) / o.room.ry))
+        const away = (x, y) => Math.min(...o.rooms.map((r) => smooth(0.8, 1.55, Math.hypot((x - r.x) / r.rx, (y - r.y) / r.ry))))
         const A = clouds(k, away)
         count = A.length / 8
-        const f = new Float32Array(count * 7) // x, y, size, near, colour (four bytes), dice
-        const u8 = new Uint8Array(f.buffer)
+        const { f, u8 } = packed(count) // x, y, size, near
         for (let i = 0; i < count; i++) {
             for (let n = 0; n < 4; n++) {
                 f[i * 7 + n] = A[i * 8 + n]
                 u8[i * 28 + 16 + n] = A[i * 8 + 4 + n]
             }
-            f[i * 7 + 5] = Math.random()
-            f[i * 7 + 6] = Math.random()
         }
         gl.bindBuffer(gl.ARRAY_BUFFER, dots)
         gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW)
-        gl.bindTexture(gl.TEXTURE_2D, target)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-        gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0)
-        gl.bindTexture(gl.TEXTURE_2D, lens)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, letters(o.name))
+        spellOut(letters(o.name), o.name, o.card, A)
     }
 
     /* ------------------------------ a frame ------------------------------ */
 
     const ease = (dt, rate) => 1 - Math.exp(-dt * rate)
-    // pointer: { x, y, on }. name: is the name showing. still: no motion, just the picture
-    function draw(now, dt, { pointer, name, still }) {
+    // pointer: { x, y, on }. still: no motion, just the picture
+    function draw(now, dt, { pointer, still }) {
         if (!count || gl.isContextLost()) return
         if (gone >= 0) gone += dt
         if (calling) {
             home = still ? 1 : Math.min(1, home + dt / 1.6)
             if (home === 1) (gone = -1), (home = 0), (calling = false)
         }
-        show += ((name ? 1 : 0) - show) * (still ? 1 : ease(dt, 5))
+        // back the way it came, only quicker, when the thoughts return
+        told = spelling ? (still ? SPELT : Math.min(SPELT, told + dt)) : still ? 0 : Math.max(0, told - dt * 3)
         const on = pointer.on && !still
         reach += ((on ? 1 : 0) - reach) * ease(dt, on ? 3 : 1.2)
         if (on) {
@@ -289,8 +309,6 @@ export function watercolour(canvas) {
 
         gl.viewport(0, 0, W, H)
         gl.clearColor(0, 0, 0, 0)
-        const glass = show > 0.01
-        gl.bindFramebuffer(gl.FRAMEBUFFER, glass ? frame : null)
         gl.clear(gl.COLOR_BUFFER_BIT)
         gl.useProgram(P.p)
         gl.uniform2f(P.u.R, W, H)
@@ -304,32 +322,18 @@ export function watercolour(canvas) {
         const r3 = new Float32Array(9)
         rings.slice(-3).forEach((r, i) => r3.set([r.x, r.y, (now - r.t) / 1200], i * 3))
         gl.uniform3fv(P.u.ring, r3)
-        gl.bindBuffer(gl.ARRAY_BUFFER, dots)
-        for (const [n, many, type, norm, off] of [["a", 4, gl.FLOAT, false, 0], ["ca", 4, gl.UNSIGNED_BYTE, true, 16], ["s", 2, gl.FLOAT, false, 20]]) {
-            const at = P.at(n)
-            gl.enableVertexAttribArray(at)
-            gl.vertexAttribPointer(at, many, type, norm, 28, off)
-        }
+        load(P, dots)
         gl.drawArrays(gl.POINTS, 0, count)
-        if (!glass) return
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        gl.clear(gl.COLOR_BUFFER_BIT)
-        gl.useProgram(G.p)
-        gl.activeTexture(gl.TEXTURE1)
-        gl.bindTexture(gl.TEXTURE_2D, lens)
-        gl.activeTexture(gl.TEXTURE0)
-        gl.bindTexture(gl.TEXTURE_2D, target)
-        gl.uniform1i(G.u.paint, 0)
-        gl.uniform1i(G.u.lens, 1)
-        gl.uniform2f(G.u.R, W, H)
-        gl.uniform1f(G.u.show, show)
-        gl.uniform1f(G.u.deep, last.name.size * 0.42)
-        gl.bindBuffer(gl.ARRAY_BUFFER, sheet)
-        for (let i = 0; i < 3; i++) gl.disableVertexAttribArray(i)
-        const at = G.at("a")
-        gl.enableVertexAttribArray(at)
-        gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
-        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        if (!many || told <= 0) return
+        gl.useProgram(N.p)
+        gl.uniform2f(N.u.R, W, H)
+        gl.uniform2f(N.u.hand, hand.x, hand.y)
+        gl.uniform1f(N.u.t, told)
+        gl.uniform1f(N.u.size, grain)
+        gl.uniform1f(N.u.wide, W <= 800 ? REACH_PHONE : REACH)
+        gl.uniform1f(N.u.reach, reach)
+        load(N, grains)
+        gl.drawArrays(gl.POINTS, 0, alone ? letter : many)
     }
 
     return {
@@ -341,10 +345,16 @@ export function watercolour(canvas) {
             gone = home = 0
             calling = false
         },
+        // the pixels arrange themselves into the name, from nothing (true), or let go of it again. ready: they're already there, and it's only the name
+        spell(on, ready) {
+            spelling = on
+            if (on) (told = ready ? SPELT : 0), (alone = !!ready)
+        },
+        spelt: () => spelling && told >= SPELT,
         // everyone back
         gather() {
             calling = gone >= 0
         },
-        moving: () => (gone >= 0 && gone < 3) || calling || rings.length > 0 || (reach > 0.02 && reach < 0.98) || (show > 0.01 && show < 0.99),
+        moving: () => (gone >= 0 && gone < 3) || calling || (spelling ? told < SPELT : told > 0) || rings.length > 0 || (reach > 0.02 && reach < 0.98),
     }
 }
