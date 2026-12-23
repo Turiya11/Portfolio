@@ -1,8 +1,8 @@
 /* ------------------------------------------------------------------
    The brain: a hero made of thoughts on stickies (js/brain.js).
    Everything is scoped under .brain so the rest of the page can't feel it.
-   Stacking inside the section: sky, doodles 0, notes 1+, the thread 950, the question 1900, the pad 1950, slab 2000,
-   a held note 2001+ (the thread comes along, 2990), dock 3000
+   Stacking inside the section: sky, notes 1+, the portrait 1000, the question 1900, the pad 1950, slab 2000,
+   a held note 2001+ dock 3000
 ------------------------------------------------------------------- */
 
 /* a number that can glide: a note changes shape as it turns over */
@@ -44,7 +44,7 @@
     left: 0;
     top: 0;
     --h: calc(var(--s) * var(--ratio));
-    --u: max(var(--s), min(128px, var(--s) * 1.05)); /* what the writing is sized by */
+    --u: max(var(--s), min(128px, var(--s) * 1.2)); /* what the writing is sized by */
     width: var(--s);
     height: var(--h);
     margin: calc(var(--h) / -2) 0 0 calc(var(--s) / -2);
@@ -264,6 +264,9 @@
 }
 
 /* what a visitor wrote, in handwriting */
+.bn--yours:not(.is-wide) {
+    --u: calc(var(--s) * 1.05);
+}
 .bn--yours .bn__face--front .bn__words {
     max-width: 100%;
     font-family: var(--hand);
@@ -307,7 +310,7 @@
 }
 .bn--sign .bn__face--front .bn__words {
     font-family: var(--hand);
-    font-size: calc(var(--u) * 0.15);
+    font-size: calc(var(--u) * 0.142);
     line-height: 0.92;
     letter-spacing: 0;
     color: var(--accent);
@@ -315,7 +318,7 @@
 .bn--sign .bn__art {
     right: calc(var(--u) * 0.08);
     bottom: calc(var(--u) * 0.05);
-    width: calc(var(--u) * 0.27);
+    width: calc(var(--u) * 0.21);
     color: var(--ink);
 }
 .bn--sign .bn__art path {
@@ -343,94 +346,38 @@
     color: var(--accent);
 }
 
-/* ------------------------------ the thread, and some scribbles ------------------------------ */
+/* ------------------------------ me, in pixels ------------------------------ */
 
-.brain__thread {
+/* built from the sky's pixels first; once they've landed the drawing fades in over them. js/brain.js says where,
+   js/pixel-me.js draws it */
+.brain__me {
     position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 950;
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-}
-.brain.is-dragging .brain__thread {
-    z-index: 2990;
-}
-.brain.has-open .brain__thread {
-    opacity: 0.35;
-}
-.brain:not([data-state="noise"]) .brain__thread {
+    z-index: 1000;
+    display: block;
     opacity: 0;
-    transition-duration: 0.12s;
-}
-.brain__doodles {
-    position: absolute;
-    inset: 0;
     pointer-events: none;
-    transition: opacity 0.6s ease;
+    transition: opacity 0.1s ease;
 }
-.brain:not([data-state="noise"]) .brain__doodles,
-.brain.is-waking .brain__doodles {
-    opacity: 0;
-}
-@media (orientation: portrait) {
-    .brain__doodles {
-        display: none;
-    }
-}
-.doodle {
-    position: absolute;
-    overflow: visible;
-    height: auto;
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-.doodle .is-solid {
-    fill: var(--ink);
-    stroke-width: 3;
-}
-.doodle--loops {
-    left: 24.5%;
-    top: 3.5%;
-    width: calc(var(--s) * 0.78);
-}
-.doodle--hearts {
-    left: 74.2%;
-    top: 34%;
-    width: calc(var(--s) * 0.38);
-    rotate: 8deg;
-}
-.doodle--rings {
-    left: calc(20% - var(--s) * 0.93);
-    top: calc(41% - var(--s) * 0.62);
-    width: calc(var(--s) * 1.86);
-    stroke-width: 2;
-}
-.doodle--star {
-    left: 95.4%;
-    top: 78%;
-    width: calc(var(--s) * 0.3);
-    stroke-width: 4;
+.brain__me.is-here {
+    opacity: 1;
+    transition-duration: 0.3s;
 }
 
 /* ------------------------------ your turn: a pad of blank stickies ------------------------------ */
 
 .pad {
     --paper-c: #ffcb98;
-    --w: calc(var(--s) * 0.74);
+    --w: clamp(100px, var(--s) * 0.88, 140px);
     position: absolute;
-    left: 5%;
-    bottom: 34px;
+    left: 5%; /* on big screens js/brain.js puts it under the headline */
+    top: calc(100% - 34px - var(--w));
     z-index: 1950;
     width: var(--w);
     height: var(--w);
     transition: opacity 0.45s ease, visibility 0.45s;
 }
 .brain:not([data-state="noise"]) .pad,
-.brain.is-waking .pad {
+.brain:is(.is-waking, .is-forming) .pad {
     opacity: 0;
     visibility: hidden;
 }
@@ -532,6 +479,11 @@
     rotate: -2deg;
     transform-origin: 20% 90%;
     animation: pad-up 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.pad.opens-down .pad__form {
+    top: 0;
+    bottom: auto;
+    transform-origin: 20% 10%;
 }
 .pad__form[hidden] {
     display: none;
@@ -649,10 +601,10 @@
     --rim: 16px;
     position: absolute;
     left: 50%;
-    top: var(--slab-y, 32%); /* brain.js: the glass and the cluster under it share the height */
+    top: 32%; /* brain.js places it beside the portrait, or under it */
     z-index: 2000;
     width: max-content;
-    max-width: calc(100% - 32px);
+    max-width: min(100% - 28px, var(--side-w, 100%));
     translate: -50% -50%;
     transition:
         opacity 0.45s ease,
@@ -668,26 +620,26 @@
     border-radius: calc(var(--r) - var(--rim));
     box-shadow: 0 0 16px 8px rgba(250, 248, 255, 0.5);
 }
-.brain:not([data-state="noise"]) .slab,
-.brain.is-waking .slab {
+.brain:not([data-state="noise"]) :is(.slab, .stint),
+.brain:is(.is-waking, .is-forming) :is(.slab, .stint) {
     opacity: 0;
     visibility: hidden;
 }
-.brain.is-waking .slab {
+.brain.is-waking :is(.slab, .stint) {
     scale: 0.86;
 }
-.brain:not([data-state="noise"]) .slab {
+.brain:not([data-state="noise"]) :is(.slab, .stint) {
     translate: -50% calc(-50% + 16px);
     scale: 0.985;
     transition: opacity 0.16s ease, translate 0.35s ease, scale 0.35s ease, visibility 0.16s;
 }
 /* the first paint is already asleep: nothing fades out on arrival */
-.brain:not(.is-ready) :is(.slab, .dock, .pad, .brain__ask, .brain__doodles) {
+.brain:not(.is-ready) :is(.slab, .stint, .dock, .pad, .brain__ask) {
     transition: none;
 }
 .slab__copy {
     position: relative;
-    padding: 28px 40px 30px;
+    padding: 26px 36px 28px;
 }
 .slab__hello {
     margin: 0;
@@ -716,7 +668,7 @@
 }
 .slab__title {
     margin: 6px 0 0;
-    font-size: clamp(30px, min(3.1vw, 5.2vh), 54px);
+    font-size: clamp(26px, min((var(--side-w) - 74px) / 10.4, 4.9vh), 54px);
     font-weight: 600;
     letter-spacing: var(--ls-display);
     line-height: 1.12;
@@ -760,35 +712,48 @@
 .brain[data-state="noise"]:not(.is-waking) .slab__human path {
     stroke-dashoffset: 0;
 }
-/* where I've worked: three logos on small tiles, then the line that names them */
-.slab__work {
+/* where I've worked: three logos on small tiles, then the line that names them. The same glass, only thicker */
+.stint {
+    --r: 24px;
+    position: absolute;
+    left: 50%;
+    top: 60%;
+    z-index: 2000;
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin: 18px 0 0;
+    gap: 16px;
+    box-sizing: border-box;
+    width: var(--card-w, max-content); /* as wide as the headline */
+    max-width: calc(100% - 28px);
+    padding: 16px 36px; /* and its words start where the headline does */
+    translate: -50% -50%;
+    background: rgba(250, 248, 255, 0.86);
+    transition:
+        opacity 0.45s ease 0.2s,
+        translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) 0.2s,
+        scale 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s,
+        visibility 0.45s 0.2s;
 }
-.slab__logos {
-    --gap: 18px;
+.stint__logos {
     display: flex;
     flex: none;
-    gap: var(--gap);
-    /* the thin rules between the logos */
-    background: linear-gradient(rgba(29, 25, 50, 0.16), rgba(29, 25, 50, 0.16)) no-repeat calc(32px + var(--gap) / 2) 50% / 1px 22px, linear-gradient(rgba(29, 25, 50, 0.16), rgba(29, 25, 50, 0.16)) no-repeat calc(64px + var(--gap) * 1.5) 50% / 1px 22px;
+    gap: 8px;
 }
-.slab__logos img {
+.stint__logos img {
     display: block;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     background: #fff;
     box-shadow: 0 0 0 1px rgba(29, 25, 50, 0.08), 0 4px 10px -6px rgba(29, 25, 50, 0.35);
 }
-.slab__work p {
+.stint p {
     margin: 0;
     font-size: var(--t-small);
     line-height: 1.35;
+    white-space: nowrap;
 }
-.slab__work b {
+.stint b {
     display: block;
     font-weight: 600;
 }
@@ -909,7 +874,7 @@
 .brain__ask {
     position: absolute;
     left: 50%;
-    top: var(--ask-y, 60%);
+    top: 60%;
     z-index: 1900;
     display: flex;
     width: var(--ask-w, 560px);
@@ -923,6 +888,9 @@
     color: var(--accent);
     pointer-events: none;
     transition: opacity 0.5s ease;
+}
+.brain__ask[hidden] {
+    display: none;
 }
 /* what you can do with them: beside the dock, on the other side from the pad */
 .brain__ways {
@@ -949,7 +917,7 @@
     opacity: 0;
 }
 .brain:not([data-state="noise"]) .brain__ask,
-.brain.is-waking .brain__ask {
+.brain:is(.is-waking, .is-forming) .brain__ask {
     opacity: 0;
 }
 
@@ -1098,46 +1066,44 @@
     .slab {
         --r: 28px;
         --rim: 12px;
-        width: min(100% - 28px, 440px);
+        width: 100%;
     }
     .slab__copy {
-        padding: 20px 24px 22px;
+        padding: 16px 24px 18px;
     }
     .slab__title {
+        margin-top: 3px;
         font-size: clamp(21px, 7.2vw, 36px);
-        line-height: 1.08;
+        line-height: 1.06;
     }
-    /* sized so the line stays on two rows and the glass keeps clear of the notes */
-    .slab__work {
-        gap: 10px;
-        margin-top: 14px;
+    .stint {
+        --r: 18px;
+        gap: 11px;
+        padding: 10px 24px;
     }
-    .slab__work p {
+    .stint p {
         font-size: clamp(12.5px, 3.6vw, 14px);
-        white-space: nowrap;
+        line-height: 1.25;
     }
-    .slab__logos {
-        --gap: 4px;
-        background: none;
+    .stint__logos {
+        gap: 5px;
     }
-    .slab__logos img {
-        width: min(7.2vw, 30px);
-        height: min(7.2vw, 30px);
+    .stint__logos img {
+        width: 28px;
+        height: 28px;
         border-radius: 8px;
     }
     .dock {
         bottom: 18px;
     }
-    .brain__doodles,
     .pad__hint,
     .pad__top span {
         display: none;
     }
     .pad {
         --w: 50px;
-        left: auto;
-        right: 20px;
-        bottom: 23px;
+        left: calc(100% - 70px);
+        top: calc(100% - 73px);
     }
     .pad__top b {
         font-size: 30px;
@@ -1188,5 +1154,42 @@
 @media (min-width: 801px) and (orientation: portrait) {
     .slab__title {
         font-size: min(5vw, 50px);
+    }
+}
+/* a small tablet on its side: less glass around the words */
+@media (min-width: 801px) and (max-width: 1120px) and (orientation: landscape) {
+    .slab__copy {
+        padding: 20px 24px 22px;
+    }
+    .slab__title {
+        font-size: clamp(20px, (var(--side-w) - 50px) / 10.4, 34px);
+    }
+    .stint {
+        gap: 12px;
+        padding: 14px 8px 14px 24px;
+    }
+    .stint__logos {
+        gap: 5px;
+    }
+    .stint__logos img {
+        width: 28px;
+        height: 28px;
+    }
+    .stint p {
+        font-size: clamp(12.5px, (var(--card-w) - 142px) / 12.9, 15px);
+    }
+}
+@media (min-width: 801px) and (max-width: 880px) and (orientation: landscape) {
+    .stint {
+        gap: 9px;
+        padding-inline: 20px 6px;
+    }
+    .stint__logos {
+        gap: 4px;
+    }
+    .stint__logos img {
+        width: 23px;
+        height: 23px;
+        border-radius: 6px;
     }
 }

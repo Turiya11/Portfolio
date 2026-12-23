@@ -15,9 +15,10 @@
             rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;800&family=Caveat:wght@500;600&display=swap"
         />
+        <link rel="preload" as="image" href="assets/images/turiya-parts.webp?v=2" type="image/webp" />
         <link rel="stylesheet" href="css/brand.css?v=2" />
         <link rel="stylesheet" href="css/styles.css?v=133" />
-        <link rel="stylesheet" href="css/brain.css?v=42" />
+        <link rel="stylesheet" href="css/brain.css?v=46" />
     </head>
     <body>
         <!-- top nav: centred, fixed; a gooey pill follows the hovered tab (port of the Framer Liquid Gooey nav) -->
@@ -154,14 +155,9 @@
                         </ol>
                     </div>
                 </div>
-                <div class="brain__doodles" aria-hidden="true">
-                    <svg class="doodle doodle--loops" viewBox="0 0 230 190"><path d="M6 14C0 60 40 74 58 44S40-6 28 26s26 74 66 50 26-62 4-44-6 74 42 62 66-52 44-58-62 40-62 84 34 60 44 46" /></svg>
-                    <svg class="doodle doodle--hearts" viewBox="0 0 90 66"><path class="is-solid" d="M14 30C4 22 0 14 4 8s10-4 13 2c2-7 10-9 14-3s-3 16-17 23z" /><path class="is-solid" d="M56 62C40 50 32 38 38 28s18-7 21 4c4-11 18-14 24-4s-5 24-27 34z" /></svg>
-                    <svg class="doodle doodle--rings" viewBox="0 0 380 270"><ellipse cx="190" cy="135" rx="182" ry="112" transform="rotate(9 190 135)" /><ellipse cx="186" cy="138" rx="176" ry="118" transform="rotate(-4 186 138)" /></svg>
-                    <svg class="doodle doodle--star" viewBox="0 0 80 80"><path d="M40 6c3 22 9 29 33 33-23 5-29 11-33 35-4-23-11-30-33-35 23-4 30-11 33-33z" /></svg>
-                </div>
                 <div class="brain__notes"></div>
-                <canvas class="brain__thread" aria-hidden="true"></canvas>
+                <!-- me, in pixels: the first thing on the board. The sky's pixels build it (js/watercolour.js), then js/pixel-me.js takes over -->
+                <canvas class="brain__me" width="227" height="379" role="img" aria-label="Turiya in pixel art: sunglasses on, a laptop in one hand and a mug of chai in the other"></canvas>
 
                 <div class="slab lg">
                     <span class="lg__lens" aria-hidden="true"></span><span class="lg__frost" aria-hidden="true"></span><span class="lg__shine" aria-hidden="true"></span>
@@ -171,15 +167,18 @@
                             a&nbsp;<span class="hl">Product Designer</span>
                             <span class="slab__line">making digital experiences feel <span class="slab__human">human<svg viewBox="0 0 184 19" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" transform="translate(4 5)" d="M0 8C0 8 10.698 0 22.776 0C34.855 0 35.373 8 48.314 8C61.255 8 61.082 0 74.541 0C88 0 88 8 102.149 8C116.298 8 116.816 0 131.137 0C145.459 0 148.22 8 159.435 8C170.651 8 176 0 176 0" /></svg></span>.</span>
                         </h1>
-                        <div class="slab__work">
-                            <span class="slab__logos" aria-hidden="true">
-                                <img src="assets/images/logos/ssk.png" alt="" width="40" height="40" />
-                                <img src="assets/images/logos/iacs.png" alt="" width="40" height="40" />
-                                <img src="assets/images/logos/encora.png" alt="" width="40" height="40" />
-                            </span>
-                            <p><b>2 years of work experience</b> at&nbsp;SSK, IACS and Encora</p>
-                        </div>
                     </div>
+                </div>
+
+                <!-- where I've worked -->
+                <div class="stint lg">
+                    <span class="lg__shine" aria-hidden="true"></span>
+                    <span class="stint__logos" aria-hidden="true">
+                        <img src="assets/images/logos/ssk.png" alt="" width="40" height="40" />
+                        <img src="assets/images/logos/iacs.png" alt="" width="40" height="40" />
+                        <img src="assets/images/logos/encora.png" alt="" width="40" height="40" />
+                    </span>
+                    <p><b>2 years of work experience</b> at&nbsp;SSK, IACS and Encora</p>
                 </div>
 
                 <p class="brain__ask">what am I working on?</p>
@@ -305,7 +304,7 @@
 
         <script type="module">
             // whichever hero is on the page brings its own script (hero.js: the window, brain.js: the stickies)
-            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=52")
+            import(document.getElementById("hero") ? "./js/hero.js?v=38" : "./js/brain.js?v=58")
         </script>
         <script src="js/journey.js?v=54" type="module"></script>
         <script src="js/nav.js?v=29" type="module"></script>

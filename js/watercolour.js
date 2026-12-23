@@ -3,7 +3,9 @@
 //             Three sheets of them, each drifting at its own pace
 //   pointer   the pixels right under it step aside, and drift back
 //   the wind  one breath takes every pixel off to the right; a few find their way back
-//   the name  pixels lift out of the clouds and settle into the letters, left to right, then into the card under them.. The pointer parts them like the rest
+//   the name  pixels lift out of the clouds and settle into the letters, left to right, then into the card under them. The pointer parts them like the rest
+//   me        the clouds' own pixels leave their places, from every side of the screen, and come together as the portrait.
+//             Once it's there the drawing itself takes over (js/brain.js), and the clouds slowly fill up again
 // The composition is worked out once per screen size, here; the moving is all done on the graphics chip.
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -20,6 +22,10 @@ const TONES = [[200, 193, 246], [182, 174, 240], [163, 153, 230]]
 const INK = [[186, 178, 241], [168, 158, 233], [147, 135, 222]] // the pixels in the name, top to bottom
 const CARD = [[255, 254, 255], [244, 241, 254]] // the card's paper, and its darker dots
 const SPELT = 3.4 // seconds until the last pixel is in its place
+const SHOWN = 1.95 // and the portrait
+// the three sheets of clouds, far to near: size of a square, size of the pixel in it, how near, how strong, how big the clouds are
+const SHEETS = [[5, 3, 0.15, 0.6, 2.5, 0.02], [5, 5, 0.5, 0.6, 1.9, -0.02], [6, 6, 1, 0.72, 1.35, -0.1]]
+const NEAR = SHEETS.map((s) => s[2])
 const REACH = 74 // how far around the pointer the pixels step aside
 const REACH_PHONE = 52
 
@@ -43,7 +49,7 @@ attribute vec4 a;         // x, y, size, how near
 attribute vec4 ca;        // its colour
 attribute vec2 s;         // two dice, so no two pixels move alike
 uniform vec2 R, look, hand;
-uniform float t, reach, wide, gone, home;
+uniform float t, reach, wide, gone, home, lent;
 uniform vec3 ring[3];
 varying vec4 c;
 void main() {
@@ -76,10 +82,37 @@ void main() {
     }
     float size = a.z;
     q = floor(q) + mod(size, 2.) * .5;
+    if (s.x > 1.) al *= lent; // away: it's part of the portrait
     c = ca * al;
     c.rgb *= ca.a;
     gl_PointSize = size;
     gl_Position = c.a < .01 ? vec4(2., 2., 0., 1.) : vec4(q.x / R.x * 2. - 1., 1. - q.y / R.y * 2., 0., 1.);
+}`
+// the pixels of the portrait. Each starts as one of the clouds' own: same place, same size, same colour, same drift
+const GATHER = `
+attribute vec4 a;         // its place in the portrait, its place in the clouds
+attribute vec4 ca;
+attribute vec3 s;         // two dice, and which sheet of clouds it's from
+uniform vec2 R, look;
+uniform vec4 box;         // the portrait: middle, half width, half height
+uniform vec3 sheets[3];   // of each sheet: how near, how big its pixels are, how strong
+uniform float t, now, size;
+varying vec4 c;
+void main() {
+    vec3 sheet = s.z < .5 ? sheets[0] : s.z < 1.5 ? sheets[1] : sheets[2];
+    float w = sheet.x;
+    vec2 from = a.zw + vec2(sin(now * .06 + w * 5.) * (12. + 44. * w), sin(a.z * .005 + now * .2 + w * 4.) * (3. + 7. * w)) + look * w * -16.;
+    // from the ground up
+    float k = clamp((t - .3 - (box.y + box.w - a.y) / box.w * .12 - s.y * .34) / (.95 + .12 * s.x), 0., 1.);
+    float e = k * k * k * (k * (k * 6. - 15.) + 10.);
+    vec2 way = a.xy - from;
+    vec2 q = from + way * e + vec2(-way.y, way.x) * sin(e * 3.1416) * (.16 + (s.x - .5) * .3); // all turning the same way as they come in
+    float big = floor(mix(sheet.y, size, e) + .5);
+    q = floor(q + .25) + mod(big, 2.) * .5;
+    float al = mix(sheet.z, 1., smoothstep(0., .5, e));
+    c = vec4(mix(vec3(.714, .682, .941), ca.rgb, smoothstep(.45, .95, e)) * al, al);
+    gl_PointSize = big;
+    gl_Position = vec4(q.x / R.x * 2. - 1., 1. - q.y / R.y * 2., 0., 1.);
 }`
 // the pixels of the name: from a cloud (a.zw) to their place in a letter (a.xy)
 const SPELL = `
@@ -109,13 +142,20 @@ void main() {
 const DOT = `precision mediump float; varying vec4 c; void main() { gl_FragColor = c; }`
 export function watercolour(canvas) {
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, premultipliedAlpha: true })
-    if (!gl) return { plain: true, size() {}, draw() {}, ring() {}, blow() {}, gather() {}, spell() {}, spelt: () => true, moving: () => false } // the name and the notes don't need it
+    if (!gl) return { plain: true, size() {}, draw() {}, ring() {}, blow() {}, gather() {}, spell() {}, spelt: () => true, portrait() {}, show() {}, shown: () => true, moving: () => false } // the name and the notes don't need it
     let W = 1, H = 1, count = 0
     let N, grains, letter = 0, many = 0, grain = 5 // the pixels: how many are in the name, how many with the card, how big
-    let alone = false // just the name, without the card
+    let face, faces = 0, bit = 4 // the portrait: its pixels, how many, how big
+    let showing = false
+    let up = 0 // how far into the portrait, in seconds
+    let lent = 1 // the clouds' pixels that are in it: 0 while they're away
+    let sheets = new Float32Array(9)
+    let box = [0, 0, 1, 1]
+    let sky = new Float32Array(0) // the clouds, as the graphics chip has them
+    let from = [] // the clouds' own pixels, for the others to come from
     let spelling = false
     let told = 0 // how far into the spelling, in seconds
-    let P, dots
+    let P, G, dots
     let gone = -1 // seconds since the wind took them; -1 when it hasn't
     let home = 0 // and how far they have all come back
     let calling = false
@@ -123,6 +163,7 @@ export function watercolour(canvas) {
     const hand = { x: 0, y: 0 }
     const look = { x: 0, y: 0 }
     let rings = []
+    let drawn = null // the same for the portrait
     let last = null // what size() was given, to paint it again if the graphics chip loses it
 
     function program(vs, fs) {
@@ -151,8 +192,10 @@ export function watercolour(canvas) {
     function setup() {
         P = program(MOVE, DOT)
         N = program(SPELL, DOT)
+        G = program(GATHER, DOT)
         dots = gl.createBuffer()
         grains = gl.createBuffer()
+        face = gl.createBuffer()
         gl.enable(gl.BLEND)
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     }
@@ -161,6 +204,7 @@ export function watercolour(canvas) {
     canvas.addEventListener("webglcontextrestored", () => {
         setup()
         if (last) size(last)
+        if (drawn) portrait(drawn)
     })
 
     /* ------------------------------ the composition ------------------------------ */
@@ -171,9 +215,9 @@ export function watercolour(canvas) {
     function clouds(k, away) {
         const out = []
         const a = W / H
-        // far to near: size of a square, size of the pixel in it, how strong, how big the clouds are
-        for (const [cell, dot, near, alpha, scale, more] of [[5, 3, 0.15, 0.6, 2.5, 0.02], [5, 5, 0.5, 0.6, 1.9, -0.02], [6, 6, 1, 0.72, 1.35, -0.1]]) {
+        SHEETS.forEach(([cell, dot, near, alpha, scale, more], n) => {
             const c = Math.round(cell * k) // whole numbers, so neighbours meet without a seam
+            sheets.set([near, Math.max(2, Math.round((c * dot) / cell)), alpha], n * 3)
             const z = near * 40
             const m = 60 // past the edges, so drifting never shows where a sheet ends
             for (let j = 0, y = -m; y < H + m * 0.4; j++, y += c)
@@ -189,7 +233,7 @@ export function watercolour(canvas) {
                     const deep = d * 1.5 + noise(u * 1.15 + z * 2 + w1, v * 1.5 + 20 + w2) * 1.3 - 0.75
                     out.push(x, y, Math.max(2, Math.round((c * dot) / cell)), near, ...mix(TONES, deep, i, j), alpha * 255)
                 }
-        }
+        })
         return out
     }
 
@@ -206,7 +250,7 @@ export function watercolour(canvas) {
     }
 
     // the name and the card under it on one grid of pixels, each with a pixel of the clouds to come from
-    function spellOut(img, { size }, card, A) {
+    function spellOut(img, { size }, card) {
         const g = (grain = Math.max(3, Math.round(size / 66)))
         const name = []
         const paper = []
@@ -224,8 +268,7 @@ export function watercolour(canvas) {
         const top = letter ? name[0][1] : 0, tall = letter ? name[letter - 1][1] - top || 1 : 1
         const { f, u8 } = packed(many)
         const put = (n, x, y, colour) => {
-            const from = A.length ? Math.floor((Math.random() * A.length) / 8) * 8 : -1
-            f.set([x, y, from < 0 ? Math.random() * W : A[from], from < 0 ? Math.random() * H : A[from + 1]], n * 7)
+            f.set([x, y, ...origin()], n * 7)
             u8.set([...colour, 255], n * 28 + 16)
         }
         name.forEach(([x, y, i, j], n) => put(n, x, y, mix(INK, ((y - top) / tall) * 2.1, i, j)))
@@ -235,6 +278,50 @@ export function watercolour(canvas) {
         })
         gl.bindBuffer(gl.ARRAY_BUFFER, grains)
         gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW)
+    }
+    // somewhere in the clouds
+    const origin = () => {
+        const k = Math.floor((Math.random() * from.length) / 8) * 8
+        return from.length ? [from[k], from[k + 1]] : [Math.random() * W, Math.random() * H]
+    }
+    // the portrait on a grid of its own. img: the drawing, already loaded. x, y, w, h: where it stands
+    function portrait(o) {
+        drawn = o
+        const { img, x, y, w, h } = o
+        const g = (bit = Math.max(3, Math.round(h / 126))) // about as big as the pixels in the drawing
+        const c = document.createElement("canvas")
+        c.width = Math.max(1, Math.round(w / g))
+        c.height = Math.max(1, Math.round(h / g))
+        const pen = c.getContext("2d", { willReadFrequently: true })
+        pen.imageSmoothingQuality = "high"
+        pen.drawImage(img, 0, 0, c.width, c.height)
+        const { data } = pen.getImageData(0, 0, c.width, c.height)
+        const on = []
+        for (let k = 0; k < data.length; k += 4) if (data[k + 3] > 127) on.push(k)
+        faces = on.length
+        box = [x + w / 2, y + h / 2, w / 2, h / 2]
+        // everyone in it is one of the clouds' pixels, picked at random; if there aren't enough, some go twice
+        const deck = Array.from({ length: count }, (_, i) => i)
+        for (let i = 0; i < Math.min(faces, count); i++) {
+            const k = i + Math.floor(Math.random() * (count - i))
+            ;[deck[i], deck[k]] = [deck[k], deck[i]]
+        }
+        const f = new Float32Array(faces * 8), u8 = new Uint8Array(f.buffer)
+        for (let i = 0; i < count; i++) sky[i * 7 + 5] %= 1
+        on.forEach((k, n) => {
+            const i = (k / 4) % c.width, j = Math.floor(k / 4 / c.width)
+            const o = count ? deck[n % count] * 7 : 0
+            if (count) sky[o + 5] = (sky[o + 5] % 1) + 1.0001 // marked as lent
+            f.set([x + (i + 0.5) * g, y + (j + 0.5) * g, sky[o] || 0, sky[o + 1] || 0], n * 8)
+            u8.set([data[k], data[k + 1], data[k + 2], 255], n * 32 + 16)
+            f[n * 8 + 5] = Math.random()
+            f[n * 8 + 6] = Math.random()
+            f[n * 8 + 7] = NEAR.indexOf(NEAR.find((v) => Math.abs(v - sky[o + 3]) < 0.01))
+        })
+        gl.bindBuffer(gl.ARRAY_BUFFER, face)
+        gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW)
+        gl.bindBuffer(gl.ARRAY_BUFFER, dots)
+        gl.bufferData(gl.ARRAY_BUFFER, sky, gl.STATIC_DRAW)
     }
     // which colour the card has here, if any: paper with stepped corners, a line around it, and a shadow in dots
     function sheet(x, y, i, j, g, { x: l, y: t, w, h }) {
@@ -253,12 +340,13 @@ export function watercolour(canvas) {
         for (let i = 0; i < n; i++) (f[i * 7 + 5] = Math.random()), (f[i * 7 + 6] = Math.random())
         return { f, u8: new Uint8Array(f.buffer) }
     }
-    function load(prog, buffer) {
+    function load(prog, buffer, dice = 2) {
+        const stride = 20 + dice * 4
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-        for (const [n, parts, type, norm, off] of [["a", 4, gl.FLOAT, false, 0], ["ca", 4, gl.UNSIGNED_BYTE, true, 16], ["s", 2, gl.FLOAT, false, 20]]) {
+        for (const [n, parts, type, norm, off] of [["a", 4, gl.FLOAT, false, 0], ["ca", 4, gl.UNSIGNED_BYTE, true, 16], ["s", dice, gl.FLOAT, false, 20]]) {
             const at = prog.at(n)
             gl.enableVertexAttribArray(at)
-            gl.vertexAttribPointer(at, parts, type, norm, 28, off)
+            gl.vertexAttribPointer(at, parts, type, norm, stride, off)
         }
     }
 
@@ -269,7 +357,7 @@ export function watercolour(canvas) {
         H = canvas.height = o.H
         const k = Math.max(1, Math.sqrt((W * H) / 1.7e6)) // a bigger screen gets bigger pixels, not more of them
         const away = (x, y) => Math.min(...o.rooms.map((r) => smooth(0.8, 1.55, Math.hypot((x - r.x) / r.rx, (y - r.y) / r.ry))))
-        const A = clouds(k, away)
+        const A = (from = clouds(k, away))
         count = A.length / 8
         const { f, u8 } = packed(count) // x, y, size, near
         for (let i = 0; i < count; i++) {
@@ -278,9 +366,10 @@ export function watercolour(canvas) {
                 u8[i * 28 + 16 + n] = A[i * 8 + 4 + n]
             }
         }
+        sky = f
         gl.bindBuffer(gl.ARRAY_BUFFER, dots)
         gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW)
-        spellOut(letters(o.name), o.name, o.card, A)
+        spellOut(letters(o.name), o.name, o.card)
     }
 
     /* ------------------------------ a frame ------------------------------ */
@@ -296,6 +385,9 @@ export function watercolour(canvas) {
         }
         // back the way it came, only quicker, when the thoughts return
         told = spelling ? (still ? SPELT : Math.min(SPELT, told + dt)) : still ? 0 : Math.max(0, told - dt * 3)
+        // the portrait stays a moment under the drawing, so one can fade into the other
+        up = showing ? (still ? SHOWN + 3 : Math.min(SHOWN + 3, up + dt)) : still ? 0 : Math.max(0, Math.min(SHOWN, up) - dt * 1.7)
+        lent = !faces || still ? 1 : showing && up < SHOWN + 0.4 ? 0 : up <= 0 ? 1 : Math.min(1, lent + dt / 2.4)
         const on = pointer.on && !still
         reach += ((on ? 1 : 0) - reach) * ease(dt, on ? 3 : 1.2)
         if (on) {
@@ -316,6 +408,7 @@ export function watercolour(canvas) {
         gl.uniform2f(P.u.hand, hand.x, hand.y)
         gl.uniform1f(P.u.t, still ? 0 : (now / 1000) % 6000)
         gl.uniform1f(P.u.gone, gone < 0 ? -1 : still ? 60 : gone)
+        gl.uniform1f(P.u.lent, lent)
         gl.uniform1f(P.u.home, home * home * (3 - 2 * home))
         gl.uniform1f(P.u.wide, W <= 800 ? REACH_PHONE : REACH)
         gl.uniform1f(P.u.reach, reach)
@@ -324,16 +417,29 @@ export function watercolour(canvas) {
         gl.uniform3fv(P.u.ring, r3)
         load(P, dots)
         gl.drawArrays(gl.POINTS, 0, count)
-        if (!many || told <= 0) return
+        if (many && told > 0) settle(grains, many, told, grain, reach)
+        if (!faces || up <= 0 || up >= SHOWN + 0.4) return
+        gl.useProgram(G.p)
+        gl.uniform2f(G.u.R, W, H)
+        gl.uniform2f(G.u.look, look.x, look.y)
+        gl.uniform4f(G.u.box, ...box)
+        gl.uniform3fv(G.u.sheets, sheets)
+        gl.uniform1f(G.u.t, up)
+        gl.uniform1f(G.u.now, (now / 1000) % 6000)
+        gl.uniform1f(G.u.size, bit)
+        load(G, face, 3)
+        gl.drawArrays(gl.POINTS, 0, faces)
+    }
+    function settle(buffer, n, t, size, reach) {
         gl.useProgram(N.p)
         gl.uniform2f(N.u.R, W, H)
         gl.uniform2f(N.u.hand, hand.x, hand.y)
-        gl.uniform1f(N.u.t, told)
-        gl.uniform1f(N.u.size, grain)
+        gl.uniform1f(N.u.t, t)
+        gl.uniform1f(N.u.size, size)
         gl.uniform1f(N.u.wide, W <= 800 ? REACH_PHONE : REACH)
         gl.uniform1f(N.u.reach, reach)
-        load(N, grains)
-        gl.drawArrays(gl.POINTS, 0, alone ? letter : many)
+        load(N, buffer)
+        gl.drawArrays(gl.POINTS, 0, n)
     }
 
     return {
@@ -345,16 +451,23 @@ export function watercolour(canvas) {
             gone = home = 0
             calling = false
         },
-        // the pixels arrange themselves into the name, from nothing (true), or let go of it again. ready: they're already there, and it's only the name
-        spell(on, ready) {
+        // the pixels arrange themselves into the name, from nothing (true), or let go of it again
+        spell(on) {
             spelling = on
-            if (on) (told = ready ? SPELT : 0), (alone = !!ready)
+            if (on) told = 0
         },
         spelt: () => spelling && told >= SPELT,
+        portrait,
+        // the same for the portrait. ready: it's already there
+        show(on, ready) {
+            showing = on
+            if (on && ready) up = SHOWN + 3
+        },
+        shown: () => showing && (up >= SHOWN || !faces),
         // everyone back
         gather() {
             calling = gone >= 0
         },
-        moving: () => (gone >= 0 && gone < 3) || calling || (spelling ? told < SPELT : told > 0) || rings.length > 0 || (reach > 0.02 && reach < 0.98),
+        moving: () => (gone >= 0 && gone < 3) || calling || (spelling ? told < SPELT : told > 0) || (showing ? up < SHOWN + 3 : up > 0) || rings.length > 0 || (reach > 0.02 && reach < 0.98),
     }
 }

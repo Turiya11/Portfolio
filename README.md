@@ -6,6 +6,7 @@ Hand-built portfolio site
 index.html          the page
 css/styles.css      all styles
 js/brain.js         hero: the stickies (their words are at the top of the file, work = the cluster under the headline, wall: 1 to 10 = pinned around it; styles in css/brain.css)
+js/pixel-me.js      hero: me in pixels, drawn square by square, and what I do when someone points at me (parts: assets/images/turiya-parts.webp)
 js/pixels.js        the quiet pixels everywhere else: between sections, over the garden, on project pictures, case-study skies
 js/liquid.js        liquid glass that bends what's behind it (Chromium; frosted glass elsewhere)
 js/rest.js          rests sections that are off screen (loops pause; far ones are not drawn)
