@@ -26,28 +26,29 @@ const PAPER = {
 // id: what BOARD below calls it
 // flank: its turn beside the portrait on phones and upright tablets, one on the left, one on the right, and so on
 // group: the cluster it belongs to, which gives it its colour
+// parked: kept here but not on the board; take the word out to bring the note back (and give it a place in BOARD)
 // kick: the handwritten line on top. front: the title. back: what it says when you flip it. art: a doodle from ART below
 const THOUGHTS = {
-    // the heap under the headline: questions and interests, not a list of projects. Phones show the first six
+    // under the question: interests, not a list of projects. Three of them; phones show the first two
     work: [
         { kick: "AI agents", front: "what if my user isn't a person?", back: "If an agent browses, books and buys for you, who am I designing the screen for?" },
-        { kick: "Memory", front: "can technology remember for us?", art: "eye", back: "If something remembers everything for me, do I still get to forget?" },
+        { parked: true, kick: "Memory", front: "can technology remember for us?", art: "eye", back: "If something remembers everything for me, do I still get to forget?" },
         { kick: "The internet", front: "make the internet feel human", art: "heart", back: "I like websites with fingerprints on them. Odd colours, strange ideas, someone's actual voice." },
-        { kick: "Feelings into art", front: "what colour is a quiet evening?", art: "sun", back: "Some things don't fit into words. I try a brush instead." },
-        { kick: "In between", front: "somewhere between physical & digital", back: "I'd like to pick up something digital and feel its edges. What would it weigh?" },
+        { parked: true, kick: "Feelings into art", front: "what colour is a quiet evening?", art: "sun", back: "Some things don't fit into words. I try a brush instead." },
+        { parked: true, kick: "In between", front: "somewhere between physical & digital", back: "I'd like to pick up something digital and feel its edges. What would it weigh?" },
         { kick: "Creative coding", front: "can code be a paintbrush?", art: "cup", back: "I make pictures by writing code. The lavender pixels behind these stickies are one of them." },
-        { kick: "for now", front: "this page is still blank", back: "Not everything needs to be an idea yet. I'm leaving some room." },
+        { parked: true, kick: "for now", front: "this page is still blank", back: "Not everything needs to be an idea yet. I'm leaving some room." },
     ],
     // the rest, around it
     hello: [
-        { id: "sign", flank: 1, group: "sign", sign: true, front: "what the inside of my brain looks like", art: "tangle", back: "Loud, colourful, and somehow all connected." },
+        { parked: true, id: "sign", flank: 1, group: "sign", sign: true, front: "what the inside of my brain looks like", art: "tangle", back: "Loud, colourful, and somehow all connected." },
         { id: "paint", flank: 3, group: "me", front: "I paint, too", photo: "assets/images/about/paintings/reading.webp", at: "50% 22%", alt: "My painting of a girl reading a yellow book", back: "Paintings, sketches, ink. All by me, no user testing.", link: ["@slyyarts", "https://www.instagram.com/slyyarts/"] },
         { id: "chai", flank: 2, group: "me", kick: "always", front: "runs on chai", art: "cup", back: "This whole site was made on chai. You can probably tell." },
-        { id: "name", flank: 5, group: "me", kick: "my name", front: "what does Turiya mean?", back: "It literally means “the fourth”: a calm, pure awareness beyond being awake, dreaming or in deep sleep." },
+        { parked: true, id: "name", flank: 5, group: "me", kick: "my name", front: "what does Turiya mean?", back: "It literally means “the fourth”: a calm, pure awareness beyond being awake, dreaming or in deep sleep." },
         { id: "kg", flank: 4, group: "made", kick: "KG Hub", front: "data, but make it kind", art: "eye", back: "How much information can someone understand in a single glance?", link: ["open it", "work/encora/"] },
-        { id: "flow", flank: 7, group: "made", kick: "3TFlow", front: "2000+ screens. breathe.", back: "Somewhere between tickets and SLAs, I started thinking in systems.", link: ["open it", "work/3tflow/"] },
-        { id: "copilot", flank: 9, group: "made", kick: "AI Co-Pilot", front: "what if the car knew you were tired?", art: "wheel", back: "And if it did, how should it tell you without startling you?", link: ["open it", "work/copilot/"] },
-        ...THINK.filter((t) => t.wall).map((t, i) => ({ ...t, id: `think${i + 1}`, flank: [6, 8, 10][i], group: "think", kick: "I think" })),
+        { parked: true, id: "flow", flank: 7, group: "made", kick: "3TFlow", front: "2000+ screens. breathe.", back: "Somewhere between tickets and SLAs, I started thinking in systems.", link: ["open it", "work/3tflow/"] },
+        { parked: true, id: "copilot", flank: 9, group: "made", kick: "AI Co-Pilot", front: "what if the car knew you were tired?", art: "wheel", back: "And if it did, how should it tell you without startling you?", link: ["open it", "work/copilot/"] },
+        ...THINK.filter((t) => t.wall).map((t, i) => ({ ...t, parked: i > 0, id: `think${i + 1}`, flank: [1, 8, 10][i], group: "think", kick: "I think" })),
     ],
 }
 // what's on the back of a visitor's own sticky
@@ -151,12 +152,9 @@ const aim = (n, x, y, r, s, wait = 0) => {
 
 // nothing hangs quite straight: for each note a tilt, and a nudge across and down in pixels
 const LOOSE = [[-5, -5, 5], [3.5, 3, -7], [-2.5, -3, 7], [6, 6, -3], [4.5, -7, 4], [-5.5, 4, 1], [3, 8, 6]]
-// big screens: the rows on the right, over the question. Three of them, or two on a low screen; a narrow one leaves out the last in each
-const BOARD = {
-    3: [["sign", "think1", "think2", "think3"], ["kg", "flow", "copilot"], ["paint", "chai", "name"]],
-    2: [["sign", "think1", "think2", "think3"], ["paint", "chai", "kg", "flow"]],
-    1: [["sign", "chai", "think1", "kg"]],
-}
+// big screens: the rows on the right, over the question. A low screen only has room for the first
+const BOARD = [["think1", "kg"], ["paint", "chai"]]
+const ASKED = 3 // and this many under it
 const ACROSS = [[-4, -2, 4], [4, 2, -3], [3, 3, 2], [-4, -3, 5], [-3, 0, -4], [4, 0, 4]] // beside the portrait
 const SLOTS = 3 // on phones a visitor's stickies take the place of these last notes
 const MOST = 8 // and this many fit on a big screen
@@ -258,7 +256,7 @@ function beside(roof, floor, heap, homes) {
     const figure = stand(high, floor + 8 - air)
     const sideOf = (reach) => W / 2 - reach - 12 - 14 // to the edge of the screen
     const lefts = sideOf(wide * SPINE), rights = sideOf(wide * (1 - SPINE))
-    const cols = clamp(Math.floor((rights + g) / (S + g)), 2, 4)
+    const cols = clamp(Math.floor((rights + g) / (S + g)), 2, ASKED)
     const full = cols * (S + g) - g
     const rx = W - 14 - full / 2 - (rights - full) * 0.56 // a little nearer to the middle than to the edge
     brain.style.setProperty("--side-w", `${Math.min(lefts - 20, 660).toFixed(1)}px`)
@@ -279,12 +277,13 @@ function beside(roof, floor, heap, homes) {
 
     // right: rows of stickies that overlap a little where the paper is empty, then the question and its own
     const room = floor + 6 - roof - head - S
-    const lines = clamp(Math.floor(room / (S * 0.86)) + 1, 2, 5)
-    const under = lines > 3 ? 2 : 1
-    const over = BOARD[lines - under]
+    const under = Math.ceil(ASKED / cols)
+    const lines = clamp(Math.floor(room / (S * 0.86)) + 1, under + 1, under + BOARD.length)
+    const over = BOARD.slice(0, lines - under)
     const pitch = Math.min(room / (lines - 1), S + 5)
     const loose = clamp((pitch / S - 0.72) * 3, 0.35, 1) // when it's tight there's no room for a mess
-    let t = roof + (room - pitch * (lines - 1)) / 2
+    const breath = clamp(room - pitch * (lines - 1), 0, 16) // over the question
+    let t = roof + (room - pitch * (lines - 1) - breath) / 2
     let nth = 0
     // the short rows lean to one side, then to the other
     const place = (n, k, row) => {
@@ -296,15 +295,14 @@ function beside(roof, floor, heap, homes) {
         those.forEach((id, k) => homes.set(notes.find((n) => n.t.id === id), place(those.length, k, row)))
         t += pitch
     })
-    t += S - pitch
-    if (pitch > S) t += pitch - S
+    t += Math.max(0, S - pitch) + breath
     ask.hidden = false
     put(ask, rx, t)
     brain.style.setProperty("--ask-w", `${full.toFixed(1)}px`)
     const question = t
     t += head
     for (let row = 0; row < under; row++, t += pitch) {
-        const n = row ? Math.min(cols, 7 - cols) : cols
+        const n = Math.min(cols, ASKED - row * cols)
         for (let k = 0; k < n; k++) heap.push(place(n, k, row))
     }
     keepOut(figure, [[rx, question + head / 2, full / 2, head / 2]])
@@ -321,15 +319,15 @@ function stacked(roof, floor, heap, homes) {
     brain.style.setProperty("--side-w", `${Math.min(W - 28, phone ? 440 : 560)}px`)
     match()
     const glass = slab.offsetHeight, work = stint.offsetHeight, head = ask.offsetHeight + 7
-    const cols = phone ? (W < 600 ? 2 : 3) : 4
+    const cols = phone && W < 600 ? 2 : ASKED
     const size = phone ? Math.min(190, (W - 28 + g) / cols - g) : Math.min(S * 1.08, (W - 28) / cols - g)
     const high = phone ? 66 : size
     const pitch = phone ? high + g : size * 0.94
     const room = floor - roof - glass - work - gap * 2
-    // as many rows of notes as leave the portrait a good size. On a very low screen, none
+    // one row of notes under the question, if it leaves the portrait a good size
     const most = Math.min(room, (W - 2 * (S + 8)) * TALL)
     const heapOf = (k) => (k ? gap + head + high + pitch * (k - 1) : 0)
-    const k = [3, 2, 1].slice(phone && cols === 2 ? 0 : 1).find((k) => room - heapOf(k) >= Math.min(H * (k > 1 ? (phone ? 0.3 : 0.26) : 0.26), most)) || 0
+    const k = room - heapOf(1) >= Math.min(H * 0.26, most) ? 1 : 0
     const h = Math.min(most, room - heapOf(k))
     const w = h / TALL
     let y = roof + (room - heapOf(k) - h) / 2
@@ -359,7 +357,7 @@ function stacked(roof, floor, heap, homes) {
     const wide = cols * (size + g) - g
     brain.style.setProperty("--ask-w", `${wide.toFixed(1)}px`)
     for (let i = 0; i < k; i++) {
-        const n = phone ? cols : [4, 3][i]
+        const n = cols
         for (let j = 0; j < n; j++) {
             const [tilt, dx, dy] = LOOSE[heap.length]
             const loose = phone ? 0.3 : 1
@@ -994,7 +992,7 @@ function measure() {
     W = w
     H = h
     compact = W <= 800
-    S = compact ? clamp(Math.min(W * 0.25, H * 0.13), 84, 128) : H > W ? clamp(W * 0.142, 112, 150) : clamp(Math.min(W * 0.0825, H * 0.136), 112, 172)
+    S = compact ? clamp(Math.min(W * 0.25, H * 0.13), 84, 128) : H > W ? clamp(W * 0.142, 112, 150) : clamp(Math.min(W * 0.104, H * 0.17), 112, 200)
     brain.style.setProperty("--s", `${S.toFixed(1)}px`)
     brain.style.setProperty("--board-s", `${S.toFixed(1)}px`)
     return true
@@ -1106,7 +1104,7 @@ function wake(now = false) {
 function start() {
     measure()
     skySize()
-    for (const [kind, list] of Object.entries(THOUGHTS)) for (const t of list) makeNote(t, kind)
+    for (const [kind, list] of Object.entries(THOUGHTS)) for (const t of list) if (!t.parked) makeNote(t, kind)
     saved().forEach(yourNote)
     wall()
     pointBead(current())

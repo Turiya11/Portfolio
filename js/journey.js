@@ -2,6 +2,7 @@
 // a line draws itself, glass cards rise as the pen passes, and a sunset wipes in for 2026.
 // Port of the Framer JourneyTimeline. Edit the content below.
 import { pixelButterfly } from "./pixel-butterfly.js?v=2"
+import { pixelCloud } from "./pixel-cloud.js?v=3"
 
 const CONTENT = {
     eyebrow: "2023 → 2026",
@@ -25,6 +26,8 @@ const CONTENT = {
 }
 
 const NODE_COLORS = ["#B9A8FF", "#FF9EB5", "#7CC2F6", "#F5C518", "#C4E727", "#FFB27A", "#8F7BEA"]
+// the clouds behind it all, left to right: which shape, how far down (%), how wide, mirrored or not
+const CLOUDS = [[0, 8, 420, false], [1, 24, 300, false], [2, 66, 480, false], [1, 42, 260, true], [0, 78, 380, true]]
 // three butterflies flutter along the line: blue scouts ahead of the pen, pink + yellow trail (Framer DesignerTimeline)
 const FLOCK = ["#1E90FF", "#FF9EB5", "#F5C518"]
 // the tools on the 2026 screen, as small brand-coloured marks (Miro, Framer and Claude paths from Simple Icons, CC0)
@@ -204,9 +207,7 @@ function render() {
     root.style.height = `${vh + geo.travel / TRACK_END}px`
     root.innerHTML = `
       <div class="jt-stage">
-        <div class="jt-clouds" aria-hidden="true">${[1, 3, 5, 2, 4]
-            .map((k, i) => `<span style="--img:url(../assets/images/cloud-${k}.webp);left:${8 + i * 26}%;top:${[6, 22, 64, 40, 78][i]}%;width:${[420, 300, 480, 260, 380][i]}px"></span>`)
-            .join("")}</div>
+        <div class="jt-clouds" aria-hidden="true">${CLOUDS.map(([shape, top, width, flip], i) => pixelCloud({ shape, flip, width, left: vw * (0.11 + i * 0.364), top: (vh * top) / 100, cell: mobile ? 5 : 6, delay: i * -3.4 })).join("")}</div>
         <div class="jt-track" style="width:${T}px">
           <svg class="jt-line" width="${T}" height="${vh}" aria-hidden="true"><path class="jt-guide" d="${d}"/></svg>
           <div class="jt-drawn"><svg width="${T}" height="${vh}" aria-hidden="true"><path class="jt-glow" d="${d}"/><path class="jt-ink" d="${d}"/></svg></div>
@@ -360,7 +361,7 @@ function apply(p) {
     const cam = clamp(p / TRACK_END, 0, 1) * travel
     const tipX = cam + tipFrac * vw
     els.track.style.transform = `translate3d(${-cam}px,0,0)`
-    els.clouds.style.transform = `translate3d(${-cam * 0.18}px,0,0)`
+    els.clouds.style.transform = `translate3d(${Math.round(-cam * 0.18 * devicePixelRatio) / devicePixelRatio}px,0,0)`
     els.drawn.style.clipPath = `inset(-40px ${Math.max(0, T - tipX)}px -40px 0)`
     els.tip.style.transform = `translate3d(${tipX}px,${yFn(tipX)}px,0)`
     els.tip.style.opacity = els.flock.style.opacity = 1 - clamp(wp * 3, 0, 1)
