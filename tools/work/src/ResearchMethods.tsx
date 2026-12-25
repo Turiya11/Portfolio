@@ -26,7 +26,6 @@ const INK = "#3b3f55"
 const TAPE = { Primary: "rgba(255,214,90,.72)", Secondary: "rgba(140,190,255,.62)" }
 const NOTE = { Primary: "#FFF1A6", Secondary: "#D3E8FF" }
 const STICKY = ["#FFF1A6", "#FFD6E0", "#D3E8FF", "#D9F3CF", "#E6DDFF", "#FFE2C6", "#FFF1A6"]
-const TILT = [-1.6, 1.2, -0.7, 1.7, -1.2, 0.8, -1.4, 1.1]
 
 // ---------- doodles: drawn with a felt-tip feel, round ends, a little uneven ----------
 const D: Record<string, React.ReactNode> = {
@@ -306,7 +305,7 @@ const CSS = `
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -32px rgba(40,40,90,.35)}
 .rm-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 18px;padding:0;list-style:none;font-size:var(--t-small);font-weight:500;color:var(--soft)}
 .rm-legend li{display:flex;align-items:center;gap:8px}
-.rm-legend i{display:inline-block;width:34px;height:12px;transform:rotate(-4deg)}
+.rm-legend i{display:inline-block;width:34px;height:12px}
 .rm-kit{display:grid;grid-template-columns:minmax(260px,.82fr) 1.6fr;gap:clamp(18px,2.4vw,30px);align-items:start}
 .rm-sketch{position:sticky;top:28px;margin:0}
 .rm-sketch svg{display:block;width:100%;height:auto;overflow:visible}
@@ -314,11 +313,14 @@ const CSS = `
 .rm-pin{cursor:default}
 .rm-pin rect{transition:transform .25s cubic-bezier(.2,.9,.25,1);transform-box:fill-box;transform-origin:center}
 .rm-pin.on rect{transform:scale(1.25)}
-.rm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 20px;margin:0;padding:10px 0 0;list-style:none}
+.rm-cards>li{grid-column:span 2}
+/* rows of three, and no card left alone on the last one: four become two and two, five three and two */
+@media (min-width:1301px),(min-width:761px) and (max-width:1100px){.rm-cards>:nth-child(3n+1):nth-last-child(4),.rm-cards>:nth-child(3n+1):nth-last-child(4)~li,.rm-cards>:nth-child(3n+1):nth-last-child(2),.rm-cards>:nth-child(3n+2):last-child{grid-column:span 3}}
+.rm-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 20px;margin:0;padding:10px 0 0;list-style:none}
 .rm-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px 16px 16px;border-radius:4px 4px 12px 4px;background:#fffefa;
   box-shadow:0 1px 1px rgba(0,0,0,.05),0 12px 20px -12px rgba(0,0,0,.32);transition:transform .35s cubic-bezier(.2,.9,.25,1),box-shadow .35s}
-.rm-card.on,.rm-card:hover{transform:rotate(0deg) translateY(-3px)!important;box-shadow:0 2px 2px rgba(0,0,0,.05),0 20px 28px -14px rgba(0,0,0,.34)}
-.rm-tape{position:absolute;top:-9px;left:50%;width:74px;height:18px;transform:translateX(-50%) rotate(-3deg);box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.rm-card.on,.rm-card:hover{transform:translateY(-3px);box-shadow:0 2px 2px rgba(0,0,0,.05),0 20px 28px -14px rgba(0,0,0,.34)}
+.rm-tape{position:absolute;top:-9px;left:50%;width:74px;height:18px;transform:translateX(-50%);box-shadow:0 1px 1px rgba(0,0,0,.05)}
 .rm-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .rm-ico{position:relative;display:grid;place-items:center;width:52px;height:52px;color:${INK}}
 .rm-ico:before{content:"";position:absolute;inset:6px 2px 4px 8px;border-radius:46% 54% 40% 60%/55% 45% 55% 45%;background:var(--blob);opacity:.9}
@@ -342,7 +344,7 @@ const CSS = `
 .rm-stop b{font-size:var(--t-small);font-weight:600;line-height:1.3}
 .rm-sticky{width:100%;max-width:220px;margin:0;padding:12px 13px 15px;border-radius:3px 3px 10px 3px;font-size:var(--t-small);font-weight:500;line-height:1.4;color:#262626;text-align:left;
   box-shadow:0 1px 1px rgba(0,0,0,.06),0 10px 16px -10px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
-.rm-sticky:hover{transform:rotate(0deg) scale(1.04)!important}
+.rm-sticky:hover{transform:scale(1.04)}
 .rm-stop p.rm-did{margin:0;max-width:220px;font-size:var(--t-small);line-height:1.45;color:var(--soft)}
 .rm-arrow{flex:none;width:48px;height:22px;margin-top:20px}
 .rm-down{display:block;width:70px;height:60px;margin:6px auto -6px}
@@ -355,6 +357,8 @@ const CSS = `
 .rm-chain .rm-arrow{align-self:center;margin:30px 2px 0}
 .rm-star{position:absolute;top:-14px;right:-10px;width:34px;height:34px;color:#f2b632}
 @media (max-width:1100px){.rm-kit{grid-template-columns:1fr}.rm-sketch{position:static;max-width:460px}}
+@media (min-width:1101px) and (max-width:1300px),(max-width:760px){.rm-cards>li{grid-column:span 3}.rm-cards>:nth-child(odd):last-child{grid-column:1/-1}}
+@media (max-width:540px){.rm-cards>li{grid-column:1/-1}}
 @media (max-width:860px){
   .rm-path,.rm-chain{flex-direction:column;align-items:stretch}
   .rm-stop{display:grid;grid-template-columns:62px 1fr;grid-template-areas:"ring name" "ring note" "ring did";align-items:start;gap:6px 14px;text-align:left}
@@ -419,10 +423,9 @@ function Sketch({ used, on, setOn }: { used: Method[]; on: number; setOn: (i: nu
                     </text>
                 </g>
                 {used.map((m, i) => {
-                    const p = pts[i],
-                        r = TILT[i % TILT.length] * 4
+                    const p = pts[i]
                     return (
-                        <g key={m.name} className={`rm-pin${on === i ? " on" : ""}`} onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(-1)} transform={`translate(${p.x} ${p.y}) rotate(${r})`}>
+                        <g key={m.name} className={`rm-pin${on === i ? " on" : ""}`} onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(-1)} transform={`translate(${p.x} ${p.y})`}>
                             <rect x="-13" y="-13" width="26" height="26" rx="2" fill={NOTE[m.src]} stroke="rgba(0,0,0,.06)" style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,.18))" }} />
                             <text y="4.5" textAnchor="middle" fontFamily="var(--sans)" fontWeight="600" fontSize="13" fill="#262626" style={{ pointerEvents: "none" }}>
                                 {i + 1}
@@ -468,12 +471,12 @@ const Mess = () => {
                 <path d="M404 44l9 8-11 5" />
             </g>
             {cols.map((col, ci) =>
-                col.map((c, k) => <rect key={`${ci}-${k}`} x={230 + ci * 34} y={16 + k * 26} width="24" height="22" rx="2" fill={c} transform={`rotate(${(ci + k) % 2 ? 2 : -2} ${242 + ci * 34} ${27 + k * 26})`} style={{ filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />),
+                col.map((c, k) => <rect key={`${ci}-${k}`} x={230 + ci * 34} y={16 + k * 26} width="24" height="22" rx="2" fill={c} style={{ filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />),
             )}
             <text x="281" y="122" textAnchor="middle">
                 grouped
             </text>
-            <rect x="440" y="18" width="78" height="74" rx="3" fill={STICKY[3]} transform="rotate(-3 479 55)" style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,.18))" }} />
+            <rect x="440" y="18" width="78" height="74" rx="3" fill={STICKY[3]} style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,.18))" }} />
             <g transform="translate(459 30) scale(.85)" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 {D.bulb}
             </g>
@@ -499,7 +502,7 @@ function Path({ steps, offset }: { steps: Step[]; offset: number }) {
                             <Doodle k={stepIcon(s.step)} size={36} />
                         </span>
                         <b>{s.step}</b>
-                        <p className="rm-sticky" style={{ background: STICKY[(i + offset) % STICKY.length], transform: `rotate(${TILT[(i + offset) % TILT.length]}deg)` }}>
+                        <p className="rm-sticky" style={{ background: STICKY[(i + offset) % STICKY.length] }}>
                             {s.out}
                         </p>
                         <p className="rm-did">{s.did}</p>
@@ -537,7 +540,7 @@ export default function ResearchMethods({ m }: { m: Methods }) {
                         <Sketch used={m.used} on={on} setOn={setOn} />
                         <ol className="rm-cards">
                             {m.used.map((u, i) => (
-                                <li key={u.name} className={`rm-card${on === i ? " on" : ""}`} style={{ transform: `rotate(${TILT[(i + 3) % TILT.length] * 0.7}deg)` }} onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(-1)}>
+                                <li key={u.name} className={`rm-card${on === i ? " on" : ""}`} onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(-1)}>
                                     <span className="rm-tape" style={{ background: TAPE[u.src] }} aria-hidden="true" />
                                     <div className="rm-ch">
                                         <span className="rm-ico" style={{ ["--blob" as string]: NOTE[u.src] } as React.CSSProperties}>
@@ -601,7 +604,7 @@ export default function ResearchMethods({ m }: { m: Methods }) {
                             <li className={i === 3 ? "rm-link last" : "rm-link"}>
                                 <p className="rm-lab">{label}</p>
                                 <div style={{ position: "relative", flex: 1, display: "flex" }}>
-                                    <p className="rm-sticky" style={{ background: STICKY[i], transform: `rotate(${TILT[i + 1]}deg)` }}>
+                                    <p className="rm-sticky" style={{ background: STICKY[i] }}>
                                         {text}
                                     </p>
                                     {i === 3 ? (

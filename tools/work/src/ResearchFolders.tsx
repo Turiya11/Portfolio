@@ -33,7 +33,10 @@ export type Block = {
 export type Folder = { title: string; hint: string; blocks: Block[] }
 
 const CSS = `
-.rf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,30px) clamp(14px,1.8vw,24px);padding-top:14px}
+.rf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(18px,2.4vw,30px) clamp(14px,1.8vw,24px);padding-top:14px}
+.rf-grid>*{grid-column:span 2}
+/* no folder left alone on the last row: seven become three, two and two */
+@media (min-width:761px){.rf-grid>:nth-child(3n+1):nth-last-child(4),.rf-grid>:nth-child(3n+1):nth-last-child(4)~*,.rf-grid>:nth-child(3n+1):nth-last-child(2),.rf-grid>:nth-child(3n+2):last-child{grid-column:span 3}}
 .rf-wrap{position:relative;isolation:isolate;height:100%;padding-top:20px;transition:transform .35s cubic-bezier(.2,.9,.25,1)}
 .rf-wrap:hover,.rf-wrap:has(.rf-folder:focus-visible){transform:translateY(-4px)}
 /* liquid glass: a frosted body and tab, with a coloured sheet inside that the glass blurs, and that peeks out on hover */
@@ -167,13 +170,14 @@ mark.rf-hl.on{background-size:100% 74%}
 @keyframes rf-item{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 .rf-person[data-one] .rf-tabs{display:none}
 @media (max-width:760px){
-  .rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rf-grid>*{grid-column:span 3}
+  .rf-grid>:nth-child(odd):last-child{grid-column:1/-1}
   .rf-modal{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
   .rf-person{grid-template-columns:1fr}
   .rf-quote{padding-left:56px}
   .rf-quote:before{left:14px;font-size:60px}
 }
-@media (max-width:440px){.rf-grid{grid-template-columns:1fr}.rf-folder{min-height:112px}}
+@media (max-width:440px){.rf-grid>*{grid-column:1/-1}.rf-folder{min-height:112px}}
 @media (prefers-reduced-motion:reduce){
   .rf-wrap,.rf-paper,.rf-folder,.rf-card,.rf-stat,.rf-tabs-pill,.rf-x,.rf-faces .av{transition:none}
   .rf-modal[open],.rf-panel li{animation:none}

@@ -124,31 +124,29 @@ const hello = () => {
       <span class="ab-hello__sky" aria-hidden="true"></span>
       <i class="ab-hello__line ab-hello__line--t"></i><i class="ab-hello__line ab-hello__line--b"></i><i class="ab-hello__line ab-hello__line--l"></i><i class="ab-hello__line ab-hello__line--r"></i>
       <span class="ab-hello__me"><img src="${esc(h.photo)}" alt="${esc(h.alt)}" decoding="async" /></span>
-      ${cutout("wireframe", -9, 0.15)}
-      ${cutout("pot", 5, 0.75)}
+      ${cutout("wireframe", 0, 0.15)}
+      ${cutout("pot", 0, 0.75)}
     </div>
     <div class="ab-hello__cell ab-hello__cell--lead"><span class="ab-hello__no" aria-hidden="true">(01)</span><p>${said(h.lead)}</p></div>
     <div class="ab-hello__cell ab-hello__cell--work"><span class="ab-hello__no" aria-hidden="true">(02)</span><p>${said(h.work)}</p></div>
     <div class="ab-hello__cell ab-hello__cell--beyond"><span class="ab-hello__no" aria-hidden="true">(03)</span><p>${said(h.beyond)}</p></div>
     <div class="ab-hello__loves">
-      ${cutout("sunset", -7, 0.3)}
-      ${cutout("stars", 9, 0.45)}
-      ${cutout("palette", -5, 0.6)}
+      ${cutout("sunset", 0, 0.3)}
+      ${cutout("stars", 0, 0.45)}
+      ${cutout("palette", 0, 0.6)}
     </div>
     <div class="ab-hello__cell ab-hello__cell--belief"><span class="ab-hello__no" aria-hidden="true">(04)</span><p>${said(h.belief)}</p></div>
   </div>`
 }
 
-// a page of ruled cells: the question in the first, a sticky in each of the others, pinned up on one thread like the hero's
-// how untidily each one hangs: a tilt, then a nudge across and down in pixels (the page itself is tilted by -3deg)
-const HANG = [[-1.5, -4, 3], [6, 3, -5], [1, -2, 4], [-2, 0, 0], [5.5, 4, 5], [7.5, -5, -3], [-1, 2, 4]]
+// a page of ruled cells: the question in the first, a sticky in each of the others, pinned up on a thread for each row
 const think = () => `
   <div class="ab-think">
     ${["l", "c", "r"].map((k) => `<i class="ab-think__line ab-think__line--${k}"></i>`).join("")}${["t", "m", "b"].map((k) => `<i class="ab-think__line ab-think__line--${k}"></i>`).join("")}
     <h3 class="ab-hello__title" id="ab-think-t">What do I&nbsp;think?</h3>
     ${THINK.map(
         (t, i) => `<div class="ab-think__cell"><span class="ab-hello__no" aria-hidden="true">(0${i + 1})</span>
-      <button class="ab-th${t.photo ? " ab-th--print" : ""}" type="button" aria-expanded="false" style="--lean:${HANG[i % 7][0]}deg;left:${HANG[i % 7][1]}px;top:${HANG[i % 7][2]}px">
+      <button class="ab-th${t.photo ? " ab-th--print" : ""}" type="button" aria-expanded="false">
         <span class="ab-th__card">
           <span class="ab-th__face">${t.photo ? `<img src="${esc(t.photo)}" alt="${esc(t.alt)}" loading="lazy" />` : ""}${t.kick ? `<span class="ab-th__kick">${esc(t.kick)}</span>` : ""}<span class="ab-th__words">${esc(t.front)}</span></span>
           <span class="ab-th__face ab-th__face--back" aria-hidden="true">${t.kick ? `<span class="ab-th__kick">${esc(t.kick)}</span>` : ""}<span class="ab-th__more">${t.back}</span></span>
@@ -478,35 +476,17 @@ thinkEl.addEventListener("click", (e) => {
     const el = e.target.closest(".ab-th")
     read(el && !el.classList.contains("is-open") ? el : null)
 })
-// the thread: along the first row, down, and back along the next, from pin to pin
+// the thread: one along each row, from pin to pin
 const yarn = () => {
-    const cells = [...thinkEl.querySelectorAll(".ab-th")].map((el) => ({ el, cell: el.parentNode, x: el.parentNode.offsetLeft + el.offsetLeft + el.offsetWidth / 2, y: el.parentNode.offsetTop + el.offsetTop + el.offsetHeight / 2 }))
-    if (!cells[0].el.offsetWidth) return
-    const rows = []
-    for (const c of cells) {
-        const row = rows.find((r) => Math.abs(r[0].cell.offsetTop - c.cell.offsetTop) < 20)
-        row ? row.push(c) : rows.push([c])
-    }
-    // to and fro. If one is left over at the end (phones), the row before it has to finish on the left
-    const back = rows.length > 1 && rows[rows.length - 1].length === 1 ? rows.length % 2 : 1
-    const order = rows.flatMap((r, i) => r.sort((a, b) => (i % 2 === back ? b.x - a.x : a.x - b.x)))
-    // it goes down from corner to corner, so it doesn't cross the words
-    rows.forEach((r, i) => r.forEach((c, k) => (c.pin = rows.length > 2 || (i ? k === 0 : k === r.length - 1) ? 0.44 : 0)))
-    const size = parseFloat(getComputedStyle(cells[0].el.querySelector(".ab-th__pin")).width)
-    const at = order.map(({ el, x, y, pin }) => {
-        el.style.setProperty("--pin", pin)
-        const a = (parseFloat(el.style.getPropertyValue("--lean")) * Math.PI) / 180
-        const dx = pin * el.offsetWidth
-        const dy = size * 0.62 - el.offsetHeight / 2
-        return [x + dx * Math.cos(a) - dy * Math.sin(a), y + dx * Math.sin(a) + dy * Math.cos(a)]
-    })
+    const pins = [...thinkEl.querySelectorAll(".ab-th")].map((el) => ({ x: el.parentNode.offsetLeft + el.offsetLeft + el.offsetWidth / 2, y: el.parentNode.offsetTop + el.offsetTop }))
+    const size = parseFloat(getComputedStyle(thinkEl.querySelector(".ab-th__pin")).width)
+    if (!(size > 0)) return
     const line = (down) =>
-        at.slice(1).map((b, i) => {
-            const a = at[i]
-            const len = Math.hypot(b[0] - a[0], b[1] - a[1])
-            const ux = ((b[0] - a[0]) / len) * size * 0.4, uy = ((b[1] - a[1]) / len) * size * 0.4 // to the edge of the pin
-            const sag = Math.min(9, len * 0.018)
-            return `M${(a[0] + ux).toFixed(1)} ${(a[1] + uy + down).toFixed(1)}Q${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2 + sag + down).toFixed(1)} ${(b[0] - ux).toFixed(1)} ${(b[1] - uy + down).toFixed(1)}`
+        pins.slice(1).map((b, i) => {
+            const a = pins[i]
+            if (Math.abs(a.y - b.y) > 20) return "" // the next row
+            const y = (a.y + size * 0.62 + down).toFixed(1)
+            return `M${(a.x + size * 0.4).toFixed(1)} ${y}H${(b.x - size * 0.4).toFixed(1)}`
         }).join("")
     ;[2.5, 0].forEach((d, i) => thinkEl.querySelectorAll(".ab-yarn path")[i].setAttribute("d", line(d)))
 }

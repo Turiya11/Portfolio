@@ -40,15 +40,15 @@ const TOOLS = [
     ["Framer", `<svg viewBox="0 0 24 24"><path fill="#1a1a1a" d="M4 0h16v8h-8zM4 8h8l8 8H4zM4 16h8v8z"/></svg>`],
 ]
 
-// where each tool sits on the 2026 screen: a loose ring around the text (x %, y %, tilt in degrees),
+// where each tool sits on the 2026 screen: a ring around the text (x %, y %), the same on both sides,
 // clear of the title's row, the button below it, the nav on top and the progress bar on the right
 const ORBIT = [
-    [16, 27, -8],
-    [29, 12, 6],
-    [71, 12, -5],
-    [84, 27, 8],
-    [82, 78, -6],
-    [18, 78, 5],
+    [16, 27],
+    [29, 12],
+    [71, 12],
+    [84, 27],
+    [84, 78],
+    [16, 78],
 ]
 // screens that slide out from behind a card on hover (1–2 per project, small copies in assets/images/timeline).
 // kind: "web" = a browser screen, "phone" = a mobile screen, "device" = a mockup that already has its frame
@@ -126,7 +126,7 @@ function layout() {
     const step = mobile ? vw * 0.92 : cardW * 0.78
     const tipFrac = mobile ? 0.5 : 0.58
     const lead = mobile ? vw * 0.42 : 6 // phones reveal a card as its node approaches
-    const x0 = mobile ? 22 : vw * 0.06
+    const x0 = Math.max(0, (vw - 1280) / 2) + clamp(vw * 0.04, 16, 40) // the page's left margin
     const introW = Math.min(vw - x0 * 2, 640 * kk)
     const firstX = mobile ? vw * 1.12 : Math.max(vw * 0.64, x0 + introW + cardW * 0.6)
     const xs = CONTENT.milestones.map((_, i) => firstX + i * step)
@@ -231,7 +231,7 @@ function render() {
             <path d="M100 0 L100 1000 L60 1000 C20 930 90 860 50 790 S20 650 60 580 S90 440 40 370 S25 230 65 160 S85 70 55 0 Z" fill="url(#jt-sg)"/>
           </svg>
           <div class="jt-sunset">
-            <ul class="jt-orbit" aria-label="Tools I use">${TOOLS.map(([name, svg], i) => `<li title="${name}" style="--x:${ORBIT[i][0]}%;--y:${ORBIT[i][1]}%;--tilt:${ORBIT[i][2]}deg;--bob:${(i % 3) * 0.7}s"><span class="jt-tool" aria-hidden="true">${svg}</span><span class="sr-only">${name}</span></li>`).join("")}</ul>
+            <ul class="jt-orbit" aria-label="Tools I use">${TOOLS.map(([name, svg], i) => `<li title="${name}" style="--x:${ORBIT[i][0]}%;--y:${ORBIT[i][1]}%;--bob:${(i % 3) * 0.7}s"><span class="jt-tool" aria-hidden="true">${svg}</span><span class="sr-only">${name}</span></li>`).join("")}</ul>
             <div class="jt-glass">
               <p class="jt-label">${esc(f.label)}</p>
               <p class="jt-year">${esc(f.year)}</p>

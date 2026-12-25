@@ -1761,8 +1761,7 @@ button {
 
 .jt-card__top {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start; /* the dates keep the corner, however long the line beside them */
     justify-content: space-between;
     gap: 4px 10px;
 }
@@ -1852,8 +1851,7 @@ button {
 /* tags and the case-study link share one row */
 .jt-card__foot {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 8px 14px;
     margin-top: 12px;
@@ -2033,7 +2031,6 @@ button {
     border: 1px solid rgba(255, 255, 255, 0.9);
     background: rgba(255, 255, 255, 0.6);
     box-shadow: inset 0 1px 0 #fff, 0 12px 26px -14px rgba(26, 26, 26, 0.45);
-    rotate: var(--tilt);
 }
 .jt-tool svg {
     width: 30px;
@@ -2784,7 +2781,7 @@ button {
     align-items: center;
     justify-content: space-between;
     gap: 6px 16px;
-    padding: 0 clamp(16px, 3vw, 43px);
+    padding: 0 max(clamp(16px, 4vw, 40px), calc(50% - 600px)); /* the page's margins */
 }
 .gf-credit {
     font-size: var(--t-small);
@@ -2986,8 +2983,8 @@ button {
 .pj-card.is-wide {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 47% 1fr;
-    gap: 26px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* its picture and its words sit over the two cards below: their gap, padding and borders */
+    gap: 62px;
     min-height: 449px;
 }
 .pj-media {
@@ -3019,7 +3016,6 @@ button {
     flex: 1; /* tags sit on the bottom edge, so side-by-side cards line up */
     display: flex;
     flex-direction: column;
-    padding: 4px 4px 0;
 }
 .pj-meta {
     margin: 0;
@@ -3723,7 +3719,6 @@ button {
     position: relative;
     margin: 0;
     padding: 22px 22px 14px;
-    rotate: 2.2deg;
     border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 14px;
     background:
@@ -3983,8 +3978,7 @@ button {
         "lead frame loves"
         "work . belief";
     height: 100%;
-    padding: 10px clamp(6px, 1.4vw, 20px) 26px;
-    rotate: -3deg;
+    padding: 10px 0 26px;
 }
 .ab-hello__title {
     grid-area: title;
@@ -3999,7 +3993,7 @@ button {
 }
 .ab-hello__cell {
     position: relative;
-    padding: 16px 44px 16px 2px;
+    padding: 16px 28px 16px 0;
 }
 .ab-hello__cell--lead {
     grid-area: lead;
@@ -4018,10 +4012,9 @@ button {
     padding-left: 26px;
 }
 .ab-hello__no {
-    position: absolute;
-    top: 12px;
-    right: 6px;
-    font-size: var(--t-body);
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--t-small);
     font-weight: 400;
     line-height: 1.5;
     color: var(--soft);
@@ -4192,41 +4185,43 @@ button {
     width: clamp(92px, 9.4vw, 126px);
 }
 .ab-cut--pot {
-    right: -7%;
+    right: 0;
     bottom: -19%;
     width: clamp(88px, 8.6vw, 116px);
 }
 .ab-hello__loves {
-    position: relative;
     grid-area: loves;
-    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 190px;
+    padding-left: 26px;
+}
+/* the three of them in a row, on one line, under the words that name them */
+.ab-hello__loves .ab-cut {
+    position: relative;
+    flex: 0 1 var(--wide);
 }
 .ab-cut--sunset {
-    left: 9%;
-    top: 7%;
-    width: 31%;
+    --wide: 27%;
 }
 .ab-cut--stars {
-    right: 9%;
-    top: 3%;
-    width: 33%;
+    --wide: 29%;
 }
 .ab-cut--palette {
-    left: 34%;
-    bottom: 4%;
-    width: 44%;
+    --wide: 36%;
 }
-/* ---- what do I think?: the same tilted page, four cells by two, a note in each ---- */
+/* ---- what do I think?: the same ruled page, four cells by two, a note in each ---- */
 .ab-think {
     --note: clamp(138px, min(15.5vw, 25.5vh), 216px);
-    --page: 3deg; /* undoes the tilt below */
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(calc(var(--note) + clamp(34px, 34px + (100vh - 680px) * 0.19, 78px)), 1fr));
     height: 100%;
+    margin-left: -26px; /* so the first cell's writing starts on the folder's margin, like the others do beside their lines */
     padding-block: 26px 34px;
-    rotate: -3deg;
 }
 .ab-think__line {
     position: absolute;
@@ -4266,20 +4261,21 @@ button {
     grid-area: auto;
     align-self: end;
     width: auto;
-    padding: 0 8px 18px 2px;
-    font-size: min(var(--t-display), 8.4vh, 4.6vw, 66px); /* two lines in its cell */
+    padding: 0 8px 18px 26px;
+    font-size: min(var(--t-display), 8.4vh, 4.2vw, 60px); /* two lines in its cell */
 }
 .ab-think__cell {
     position: relative;
     display: grid;
-    place-items: center;
+    place-items: center start;
     min-width: 0;
-    padding: 8px 14px 0 0; /* room for the number in the corner */
+    padding: 8px 0 0 26px;
 }
 .ab-think__cell .ab-hello__no {
+    position: absolute;
     top: 5px;
     right: 5px;
-    font-size: var(--t-small);
+    margin: 0;
 }
 /* the same stickies as the hero (.bn in brain.css), in its colour for thoughts: they flip where they are, then open to reading size */
 .ab-th {
@@ -4295,13 +4291,10 @@ button {
     font: inherit;
     color: var(--ink);
     cursor: pointer;
-    rotate: var(--lean);
-    transition: rotate 0.45s ease, translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s ease;
+    transition: translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s ease;
 }
 .ab-th--print {
     --paper-c: #fffefb;
-    --closed: calc(var(--note) * 0.94);
-    height: calc(var(--closed) * 1.12);
 }
 .ab-th__card {
     --cw: var(--closed);
@@ -4312,9 +4305,6 @@ button {
     width: var(--cw);
     height: calc(var(--cw) * var(--ratio));
     transition: transform 0.45s cubic-bezier(0.4, 0.1, 0.3, 1), --cw 0.35s cubic-bezier(0.3, 1.2, 0.4, 1), --ratio 0.35s ease, translate 0.35s ease;
-}
-.ab-th--print .ab-th__card {
-    --ratio: 1.12;
 }
 /* 3D only while a card is turned: at rest they're flat, which costs the scroll nothing */
 .ab-th.is-3d {
@@ -4339,9 +4329,6 @@ button {
 }
 .ab-th:not(.is-3d) .ab-th__face--back {
     display: none;
-}
-.ab-th.is-open {
-    rotate: var(--page); /* straight, on a page that isn't */
 }
 .ab-th.is-open .ab-th__card {
     transform: rotateY(180deg);
@@ -4441,7 +4428,7 @@ button {
 .ab-th__pin {
     --pin-size: clamp(11px, var(--closed) * 0.1, 17px);
     position: absolute;
-    left: calc(50% + var(--pin, 0) * 100% - var(--pin-size) / 2);
+    left: calc(50% - var(--pin-size) / 2);
     top: calc(var(--pin-size) * 0.12);
     width: var(--pin-size);
     height: var(--pin-size);
@@ -4451,10 +4438,7 @@ button {
     transition: translate 0.35s ease;
 }
 .ab-th.is-read .ab-th__pin {
-    translate: calc(var(--dx, 0px) + var(--pin, 0) * (var(--open) - var(--closed))) calc(var(--dy, 0px) - (var(--open) * 0.8 - var(--tall, var(--closed))) / 2);
-}
-.ab-th--print {
-    --tall: calc(var(--closed) * 1.12);
+    translate: var(--dx, 0px) calc(var(--dy, 0px) - (var(--open) * 0.8 - var(--closed)) / 2);
 }
 /* the thread between them (js/about.js strings it): its shadow, and the strand */
 .ab-yarn {
@@ -4533,28 +4517,10 @@ button {
     .ab-hello__loves {
         min-height: 92px;
     }
-    .ab-cut--sunset,
-    .ab-cut--stars,
-    .ab-cut--palette {
-        top: 8px;
-        bottom: auto;
-        right: auto;
-    }
-    .ab-cut--sunset {
-        left: 8%;
-        width: 21%;
-    }
-    .ab-cut--stars {
-        left: 36%;
-        width: 23%;
-    }
-    .ab-cut--palette {
-        left: 64%;
-        width: 29%;
-    }
     .ab-cut--wireframe {
         left: 1%;
-        top: -44%;
+        top: auto;
+        bottom: calc(100% - 44px); /* on the corner of the picture, however tall that is */
     }
     .ab-cut--pot {
         bottom: 2%;
@@ -5688,12 +5654,6 @@ button.ab-day {
     min-width: 0;
     transition: opacity 0.4s ease;
 }
-.ab-piece:nth-child(even) {
-    translate: 0 -10px;
-}
-.ab-piece:nth-child(3) {
-    translate: 0 -28px;
-}
 .ab-wall:has(.ab-piece__frame:hover) .ab-piece:not(:has(.ab-piece__frame:hover)) {
     opacity: 0.5;
 }
@@ -5764,7 +5724,6 @@ button.ab-day {
     position: absolute;
     right: 0;
     bottom: 34px;
-    rotate: -2deg;
     font-family: var(--hand);
     font-size: var(--t-hand);
     font-weight: 500;
@@ -5893,7 +5852,6 @@ button.ab-day {
             "loves"
             "belief";
         padding: 0 0 8px;
-        rotate: none;
     }
     .ab-hello__title {
         width: auto;
@@ -5906,7 +5864,6 @@ button.ab-day {
         width: min(82%, 420px);
         aspect-ratio: 1 / 0.66;
         margin: 0 auto 34px;
-        rotate: -3deg;
     }
     .ab-hello__line--l,
     .ab-hello__line--r {
@@ -5916,15 +5873,11 @@ button.ab-day {
     .ab-hello__cell,
     .ab-hello__cell--beyond,
     .ab-hello__cell--belief {
-        padding: 14px 40px 14px 0;
+        padding: 14px 0;
         border-top: 1px solid rgba(29, 25, 50, 0.2);
     }
     .ab-hello__cell--lead {
         border-top: 0;
-    }
-    .ab-hello__no {
-        top: 15px;
-        right: 0;
     }
     .ab-hello__cell p {
 }
@@ -5934,7 +5887,8 @@ button.ab-day {
 }
     .ab-hello__loves {
         min-height: 0;
-        height: 148px;
+        max-width: 400px;
+        padding: 14px 0 20px;
     }
     .ab-cut--wireframe {
         left: -13%;
@@ -5946,32 +5900,14 @@ button.ab-day {
         bottom: -22%;
         width: 84px;
     }
-    .ab-cut--sunset {
-        left: 6%;
-        top: 8%;
-        width: min(25%, 110px);
-    }
-    .ab-cut--stars {
-        left: 35%;
-        right: auto;
-        top: 12%;
-        width: min(26%, 112px);
-    }
-    .ab-cut--palette {
-        left: auto;
-        right: 5%;
-        bottom: 12%;
-        width: min(32%, 130px);
-    }
     /* two cells across. The lines come with the cells */
     .ab-think {
         --note: min(35vw, 180px);
-        --page: 0deg;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: none;
         grid-auto-rows: auto;
+        margin-left: 0;
         padding: 0 0 8px;
-        rotate: none;
     }
     .ab-think .ab-hello__title {
         grid-column: 1 / -1;
@@ -5982,10 +5918,10 @@ button.ab-day {
         display: none;
     }
     .ab-think__cell {
+        place-items: center;
         padding: 34px 0 20px;
         border-top: 1px solid rgba(29, 25, 50, 0.2);
     }
-    /* on the left, out of the thread's way */
     .ab-think__cell .ab-hello__no {
         right: auto;
         left: 5px;

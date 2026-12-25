@@ -399,11 +399,11 @@
     box-shadow: 0 1px 2px rgba(52, 44, 96, 0.18);
 }
 .pad__stack i:nth-child(1) {
-    rotate: 7deg;
+    translate: 6px 6px;
     box-shadow: 0 9px 16px -3px rgba(52, 44, 96, 0.4);
 }
 .pad__stack i:nth-child(2) {
-    rotate: -4deg;
+    translate: 3px 3px;
 }
 .pad__top {
     display: flex;
@@ -445,7 +445,6 @@
     line-height: 1;
     white-space: nowrap;
     color: var(--accent);
-    rotate: -5deg;
     transition: opacity 0.2s ease;
 }
 .pad__hint svg {
@@ -476,7 +475,6 @@
     border-radius: 2px;
     background: linear-gradient(177deg, var(--paper-c) 12%, color-mix(in srgb, var(--paper-c) 76%, #fff) 100%);
     box-shadow: 0 26px 44px -14px rgba(52, 44, 96, 0.55), 0 3px 8px rgba(52, 44, 96, 0.16);
-    rotate: -2deg;
     transform-origin: 20% 90%;
     animation: pad-up 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
@@ -603,8 +601,10 @@
     left: 50%;
     top: 32%; /* brain.js places it beside the portrait, or under it */
     z-index: 2000;
-    width: max-content;
-    max-width: min(100% - 28px, var(--side-w, 100%));
+    display: flex;
+    align-items: center; /* js/brain.js makes it as tall as the stickies beside it */
+    width: var(--card-w, max-content);
+    max-width: calc(100% - 28px);
     translate: -50% -50%;
     transition:
         opacity 0.45s ease,
@@ -733,6 +733,10 @@
         translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) 0.2s,
         scale 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s,
         visibility 0.45s 0.2s;
+}
+.stint__logos,
+.stint p {
+    position: relative; /* over the shine, which would fade them */
 }
 .stint__logos {
     display: flex;
@@ -905,7 +909,6 @@
     line-height: 1.05;
     white-space: nowrap;
     color: var(--accent);
-    rotate: -3deg;
     pointer-events: none;
     transition: opacity 0.5s ease;
 }
@@ -1066,7 +1069,6 @@
     .slab {
         --r: 28px;
         --rim: 12px;
-        width: 100%;
     }
     .slab__copy {
         padding: 16px 24px 18px;
@@ -1102,7 +1104,7 @@
     }
     .pad {
         --w: 50px;
-        left: calc(100% - 70px);
+        left: calc(100% - 70px); /* its sheets reach the column's edge */
         top: calc(100% - 73px);
     }
     .pad__top b {
@@ -1132,7 +1134,7 @@
         font-size: 15.5px;
     }
     .brain__ways {
-        left: 16px;
+        left: 14px;
         bottom: 24px;
         font-size: 17px;
     }

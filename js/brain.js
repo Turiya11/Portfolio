@@ -96,7 +96,6 @@ const pointer = { x: -999, y: -999, vx: 0, vy: 0, t: 0 }
 
 const notes = []
 const READ = 0.8 // how tall a note is for its width while it's being read. On the wall they're square
-const PRINT = 1.12
 
 function makeNote(t, kind) {
     const el = document.createElement("div")
@@ -106,7 +105,7 @@ function makeNote(t, kind) {
         x: 0, y: 0, r: 0, s: 1, vx: 0, vy: 0, vr: 0, vs: 0,
         tx: 0, ty: 0, tr: 0, ts: 1,
         lift: 0, vl: 0, flip: 0, vf: 0, flipped: false,
-        k: rnd(70, 125), mode: "gone", wait: 0, asleep: false, grow: 1, base: 1, ratio: t.photo ? PRINT : 1, z: 0, pin: 0, drift: 0, flat: false, o: 1, soft: false,
+        k: rnd(70, 125), mode: "gone", wait: 0, asleep: false, grow: 1, base: 1, ratio: 1, z: 0, pin: 0, drift: 0, flat: false, o: 1, soft: false,
     }
     el.innerHTML = `<span class="bn__shadow"></span><div class="bn__card">
         <button class="bn__face bn__face--front" type="button" aria-expanded="false"${t.alt ? ` aria-label="${esc(t.front)}. ${esc(t.alt)}"` : ""}>
@@ -150,16 +149,15 @@ const aim = (n, x, y, r, s, wait = 0) => {
     n.asleep = false
 }
 
-// nothing hangs quite straight: for each note a tilt, and a nudge across and down in pixels
-const LOOSE = [[-5, -5, 5], [3.5, 3, -7], [-2.5, -3, 7], [6, 6, -3], [4.5, -7, 4], [-5.5, 4, 1], [3, 8, 6]]
-// big screens: the rows on the right, over the question. A low screen only has room for the first
-const BOARD = [["think1", "kg"], ["paint", "chai"]]
+// everything hangs straight, on one grid.
+// big screens: the notes over the question, a full row of them. The rest only show beside the portrait on upright screens
+const BOARD = ["think1", "kg", "paint"]
 const ASKED = 3 // and this many under it
-const ACROSS = [[-4, -2, 4], [4, 2, -3], [3, 3, 2], [-4, -3, 5], [-3, 0, -4], [4, 0, 4]] // beside the portrait
 const SLOTS = 3 // on phones a visitor's stickies take the place of these last notes
 const MOST = 8 // and this many fit on a big screen
 const SPINE = 0.55 // ...and how far across it I'm standing: the laptop reaches further out than the mug
 
+let guests = [] // the first places for a visitor's notes, on big screens
 let blocks = [] // what has to stay clear, as [x, y, half width, half height]
 
 const cards = () => [slab, stint, ask].map((el) => `${el.offsetWidth}x${el.offsetHeight}`).join()
@@ -173,6 +171,7 @@ function wall() {
     const floor = H - (compact ? 84 : upright ? 122 : 92)
     const heap = [] // where the notes under the question go
     const homes = new Map() // and the others
+    guests = []
     const spots = upright ? stacked(roof, floor, heap, homes) : beside(roof, floor, heap, homes)
 
     const yours = notes.filter((n) => n.kind === "yours")
@@ -190,13 +189,12 @@ function wall() {
             next++
         } else {
             n.z = upright ? 10 + n.t.flank : 10 + [...homes.keys()].indexOf(n) // a lower row lies over the one above
-            if (n.t.photo) n.ratio = upright ? PRINT : 1
             n.home = (!(compact && taken.some(([, , k]) => k === n)) && homes.get(n)) || null
         }
     }
+    for (const n of yours) n.home = null
     yours.forEach((n, i) => {
         n.z = 500 + i
-        n.home = null
         n.ratio = 1
         n.low = false
         if (compact) {
@@ -240,112 +238,92 @@ const keepOut = (figure, others) => {
     ]
 }
 
-// where I've worked sits on a card as wide as the headline's. Returns that width
-function match() {
-    const w = parseFloat(getComputedStyle(slab).width)
-    brain.style.setProperty("--card-w", `${w}px`)
-    return w
+// the page's left and right margin: the same line the timeline, the work, the archive and the footer start on.
+// Very wide screens get a little more room than the rest of the page
+const edge = () => Math.min(Math.max(0, (W - 1280) / 2) + clamp(W * 0.04, 16, 40), W * 0.0834)
+// the headline and where I've worked sit on cards of one width
+function column(w) {
+    brain.style.setProperty("--side-w", `${w.toFixed(1)}px`)
+    brain.style.setProperty("--card-w", `${w.toFixed(1)}px`)
+    slab.style.minHeight = ""
+}
+const sizeUp = (s) => {
+    S = s
+    brain.style.setProperty("--s", `${S.toFixed(1)}px`)
+    brain.style.setProperty("--board-s", `${S.toFixed(1)}px`)
 }
 
-// big screens. Left: the headline, where I've worked, the pad. Right: every sticky there's room for
+// big screens: three columns between the page's margins. The cards on the left and the stickies on the right are one block,
+// level at the top and at the bottom, with the pad under it; the portrait is as tall as all of that. One gap everywhere
 function beside(roof, floor, heap, homes) {
-    const g = 4 // between two notes
-    const air = clamp(H * 0.03, 18, 30) // between my feet and the dock
-    const high = Math.min((floor + 8 - air - roof) * 0.95, W * (W > 1120 ? 0.25 : 0.2) * TALL, 820)
-    const wide = high / TALL
-    const figure = stand(high, floor + 8 - air)
-    const sideOf = (reach) => W / 2 - reach - 12 - 14 // to the edge of the screen
-    const lefts = sideOf(wide * SPINE), rights = sideOf(wide * (1 - SPINE))
-    const cols = clamp(Math.floor((rights + g) / (S + g)), 2, ASKED)
-    const full = cols * (S + g) - g
-    const rx = W - 14 - full / 2 - (rights - full) * 0.56 // a little nearer to the middle than to the edge
-    brain.style.setProperty("--side-w", `${Math.min(lefts - 20, 660).toFixed(1)}px`)
-    const card = match()
-    const glass = slab.offsetHeight, work = stint.offsetHeight, own = pad.offsetHeight, head = ask.offsetHeight + 8
+    const E = edge()
+    const G = clamp(W * 0.0167, 14, 28)
+    const room = floor - roof
+    const wide = Math.min(room / TALL, (W - E * 2) * (W > 1120 ? 0.25 : 0.2))
+    const aside = G * 1.25 // between the portrait and what's beside it
+    const lefts = W / 2 - wide * SPINE - aside - E, rights = W / 2 - wide * (1 - SPINE) - aside - E
+    const cols = rights >= 3 * 96 + G * 2 ? ASKED : 2
+    column(Math.min(lefts, 660))
+    const work = stint.offsetHeight, head = ask.offsetHeight + 10
 
-    // left: one under the other, along one edge
-    const spare = floor + 20 - roof - glass - work - own
-    const gap = clamp(spare / 3.4, 14, 36)
-    const x = 14 + (lefts - card) * 0.56
-    let y = roof + (spare - gap * 2) / 2
-    put(slab, x + card / 2, y + glass / 2)
-    y += glass + gap
-    put(stint, x + card / 2, y + work / 2)
-    y += work + gap
-    put(pad, x + 12, y)
-    pad.classList.toggle("opens-down", y + 250 < H) // over nothing, if there's room
+    // as big as the column allows, and small enough for the block and the pad to fit the height
+    sizeUp(clamp(Math.min((rights - G * (cols - 1)) / cols, (room - G * 2 - head) / 3), 92, 200))
+    const block = Math.max(S * 2 + G + head, slab.offsetHeight + G + work)
+    slab.style.minHeight = `${(block - G - work).toFixed(1)}px`
+    const all = block + G + pad.offsetHeight
+    const top = roof + Math.max(0, (room - all) / 2)
+    const figure = stand(Math.min(all, wide * TALL), top + all)
 
-    // right: rows of stickies that overlap a little where the paper is empty, then the question and its own
-    const room = floor + 6 - roof - head - S
-    const under = Math.ceil(ASKED / cols)
-    const lines = clamp(Math.floor(room / (S * 0.86)) + 1, under + 1, under + BOARD.length)
-    const over = BOARD.slice(0, lines - under)
-    const pitch = Math.min(room / (lines - 1), S + 5)
-    const loose = clamp((pitch / S - 0.72) * 3, 0.35, 1) // when it's tight there's no room for a mess
-    const breath = clamp(room - pitch * (lines - 1), 0, 16) // over the question
-    let t = roof + (room - pitch * (lines - 1) - breath) / 2
-    let nth = 0
-    // the short rows lean to one side, then to the other
-    const place = (n, k, row) => {
-        const [tilt, dx, dy] = LOOSE[nth++ % LOOSE.length]
-        return [rx + (k - (n - 1) / 2 + (cols - n) * (row % 2 ? 0.34 : -0.34)) * (S + g) + dx * 0.6, t + S / 2 + dy * loose, tilt, 1]
-    }
-    over.forEach((ids, row) => {
-        const those = ids.slice(0, cols)
-        those.forEach((id, k) => homes.set(notes.find((n) => n.t.id === id), place(those.length, k, row)))
-        t += pitch
-    })
-    t += Math.max(0, S - pitch) + breath
+    put(slab, E + slab.offsetWidth / 2, top + (block - G - work) / 2)
+    put(stint, E + stint.offsetWidth / 2, top + block - work / 2)
+    put(pad, E, top + block + G)
+    pad.classList.toggle("opens-down", top + block + G + 250 < H) // over nothing, if there's room
+
+    const full = cols * S + (cols - 1) * G
+    const x = (k) => W - E - full + S / 2 + k * (S + G)
+    BOARD.slice(0, cols).forEach((id, k) => homes.set(notes.find((n) => n.t.id === id), [x(k), top + S / 2, 0, 1]))
+    for (let k = 0; k < cols; k++) heap.push([x(k), top + block - S / 2, 0, 1])
     ask.hidden = false
-    put(ask, rx, t)
+    const question = top + block - S - head
+    put(ask, W - E - full / 2, question)
     brain.style.setProperty("--ask-w", `${full.toFixed(1)}px`)
-    const question = t
-    t += head
-    for (let row = 0; row < under; row++, t += pitch) {
-        const n = Math.min(cols, ASKED - row * cols)
-        for (let k = 0; k < n; k++) heap.push(place(n, k, row))
-    }
-    keepOut(figure, [[rx, question + head / 2, full / 2, head / 2]])
+    keepOut(figure, [[W - E - full / 2, question + head / 2, full / 2, head / 2]])
+    // a visitor's notes make a third row, level with the pad
+    const third = top + block + G + S / 2
+    if (third + S / 2 < floor + 8) for (let k = 0; k < cols; k++) guests.push([x(k), third, 0, 1])
     return { ratio: 1 }
 }
 
-// phones and upright tablets: notes on both sides of the portrait, which stands just above the headline. The rest goes under it
+// phones and upright tablets: one column. Two notes on each side of the portrait, level with the edges of the headline
+// under it, and a row of them under the question
 function stacked(roof, floor, heap, homes) {
     const phone = compact
     pad.style.left = pad.style.top = "" // beside the dock
     pad.classList.remove("opens-down")
-    const g = phone ? 9 : 5
+    const g = phone ? 9 : 18
     const gap = phone ? 11 : 18
-    brain.style.setProperty("--side-w", `${Math.min(W - 28, phone ? 440 : 560)}px`)
-    match()
-    const glass = slab.offsetHeight, work = stint.offsetHeight, head = ask.offsetHeight + 7
     const cols = phone && W < 600 ? 2 : ASKED
-    const size = phone ? Math.min(190, (W - 28 + g) / cols - g) : Math.min(S * 1.08, (W - 28) / cols - g)
+    const size = phone ? Math.min(190, (Math.min(W - 28, 580) + g) / cols - g) : Math.min(S * 1.3, (W - edge() * 2 + g) / cols - g)
+    const wide = cols * (size + g) - g // the column
+    column(wide)
+    const glass = slab.offsetHeight, work = stint.offsetHeight, head = ask.offsetHeight + (phone ? 7 : 10)
     const high = phone ? 66 : size
-    const pitch = phone ? high + g : size * 0.94
     const room = floor - roof - glass - work - gap * 2
     // one row of notes under the question, if it leaves the portrait a good size
-    const most = Math.min(room, (W - 2 * (S + 8)) * TALL)
-    const heapOf = (k) => (k ? gap + head + high + pitch * (k - 1) : 0)
-    const k = room - heapOf(1) >= Math.min(H * 0.26, most) ? 1 : 0
-    const h = Math.min(most, room - heapOf(k))
-    const w = h / TALL
-    let y = roof + (room - heapOf(k) - h) / 2
+    const most = Math.min(room, (wide - 2 * (S + 8)) * TALL)
+    const under = gap + head + high
+    const k = room - under >= Math.min(H * 0.26, most) ? 1 : 0
+    const h = Math.min(most, room - k * under)
+    let y = roof + (room - k * under - h) / 2
     const air = phone ? 10 : 16 // between my feet and the headline
     const figure = stand(h - air, y + h - air)
 
-    const aside = W / 2 - w / 2
-    const lanes = Math.max(1, Math.floor((aside - 4) / (S + 6)))
-    const lines = clamp(Math.floor((h + S * 0.2) / (S * 1.06)), 1, 3)
+    const lines = clamp(Math.floor((h - air + g) / (S + g)), 1, 2)
+    const pitch = Math.min(S + (phone ? 24 : 40), h - air - S) // the pair is centred on the portrait
     const order = notes.filter((n) => n.t.flank).sort((a, b) => a.t.flank - b.t.flank)
-    order.slice(0, lanes * lines * 2).forEach((n, i) => {
-        const dir = i % 2 ? 1 : -1
-        const nth = i >> 1
-        const lane = nth % lanes, line = (nth / lanes) | 0
-        const [tilt, dx, dy] = ACROSS[i % ACROSS.length]
-        const x = aside / 2 + ((lanes - 1) / 2 - lane) * (S + 6) // the inner lane first
-        const home = [dir < 0 ? x + dx : W - x + dx, y + (h * (line + 0.5)) / lines + dy, tilt, 1]
-        homes.set(n, home)
+    order.slice(0, lines * 2).forEach((n, i) => {
+        const side = i % 2 ? 1 : -1
+        homes.set(n, [W / 2 + (side * (wide - S)) / 2, y + (h - air) / 2 + ((i >> 1) - (lines - 1) / 2) * pitch, 0, 1])
     })
     y += h
     put(slab, W / 2, y + glass / 2)
@@ -354,25 +332,19 @@ function stacked(roof, floor, heap, homes) {
     y += work + gap
     ask.hidden = !k
     put(ask, W / 2, y)
-    const wide = cols * (size + g) - g
     brain.style.setProperty("--ask-w", `${wide.toFixed(1)}px`)
-    for (let i = 0; i < k; i++) {
-        const n = cols
-        for (let j = 0; j < n; j++) {
-            const [tilt, dx, dy] = LOOSE[heap.length]
-            const loose = phone ? 0.3 : 1
-            heap.push([W / 2 + (j - (n - 1) / 2) * (size + g) + dx * loose, y + head + i * pitch + high / 2 + dy * loose, tilt * loose, size / S])
-        }
-    }
-    keepOut(figure, k ? [[W / 2, y + heapOf(k) / 2, wide / 2, heapOf(k) / 2]] : [])
+    if (k) for (let j = 0; j < cols; j++) heap.push([W / 2 + (j - (cols - 1) / 2) * (size + g), y + head + high / 2, 0, size / S])
+    keepOut(figure, k ? [[W / 2, y + under / 2, wide / 2, under / 2]] : [])
     return { ratio: high / size }
 }
 
-// a visitor's sticky goes wherever it hides the least
+// a visitor's sticky takes the next free place in the row, or goes wherever it hides the least
 function space(n) {
     const s = 0.88
     const half = (S * s) / 2
     const others = notes.filter((o) => o !== n && o.home)
+    const seat = guests.find(([x, y]) => !others.some((o) => Math.hypot(o.home[0] - x, o.home[1] - y) < S / 2))
+    if (seat) return seat
     let best = null, least = Infinity
     for (let y = half + 12; y < H - half - 8; y += 14)
         for (let x = half + 10; x < W - half - 10; x += 14) {
@@ -390,8 +362,7 @@ function space(n) {
             }
             if (bad < least) (least = bad), (best = [x, y])
         }
-    const i = notes.indexOf(n)
-    return [...(best || [W * 0.8, H * 0.5]), [-4, 5, -6, 3][i % 4], s]
+    return [...(best || [W * 0.8, H * 0.5]), 0, s]
 }
 
 /* ------------------------------ springs, gravity and a bit of wind ------------------------------ */
@@ -703,7 +674,7 @@ function release(e) {
     // it keeps some of the throw, then sticks
     n.tx = clamp(n.x + n.vx * 0.13, S * 0.3, W - S * 0.3)
     n.ty = clamp(n.y + n.vy * 0.13, S * 0.4, H - S * 0.3)
-    n.tr = clamp(n.r * 0.5 + rnd(-4, 4), -16, 16)
+    n.tr = 0 // straight again, wherever it's let go
     if (state === "noise") n.home = [n.tx, n.ty, n.tr, n.ts]
     const [fx, fy, fw, fh] = blocks[2]
     const onMe = Math.abs(n.tx - fx) < fw + S / 2 && Math.abs(n.ty - fy) < fh + S / 2
@@ -993,8 +964,7 @@ function measure() {
     H = h
     compact = W <= 800
     S = compact ? clamp(Math.min(W * 0.25, H * 0.13), 84, 128) : H > W ? clamp(W * 0.142, 112, 150) : clamp(Math.min(W * 0.104, H * 0.17), 112, 200)
-    brain.style.setProperty("--s", `${S.toFixed(1)}px`)
-    brain.style.setProperty("--board-s", `${S.toFixed(1)}px`)
+    sizeUp(S)
     return true
 }
 

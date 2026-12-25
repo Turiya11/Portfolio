@@ -29,7 +29,7 @@ const CSS = `
 .jm-facts dt{margin:0 0 4px;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--quiet)}
 .jm-facts dd{margin:0;font-size:var(--t-small);font-weight:400;line-height:1.5}
 .jm-board{border-radius:24px;border:1px solid rgba(255,255,255,.75);background-color:rgba(255,255,255,.55);background-image:radial-gradient(rgba(60,60,90,.14) 1px,transparent 1.2px);background-size:18px 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -32px rgba(40,40,90,.35);overflow-x:auto}
-.jm-map{--cols:92px repeat(var(--n),minmax(142px,1fr));min-width:calc(92px + var(--n) * 152px);padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:14px;animation:jm-in .4s ease both}
+.jm-map{--cols:108px repeat(var(--n),minmax(128px,1fr));min-width:calc(108px + var(--n) * 140px);padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:14px;animation:jm-in .4s ease both}
 @keyframes jm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .jm-row{display:grid;grid-template-columns:var(--cols);gap:10px;align-items:start}
 .jm-lane{margin:0;padding-top:2px;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--quiet)}
@@ -44,8 +44,6 @@ const CSS = `
 .jm-phase{margin:0;font-size:var(--t-body);font-weight:600;line-height:1.2}
 .jm-does{margin:0;font-size:var(--t-small);font-weight:400;line-height:1.5;color:var(--soft)}
 .jm-pain{margin:0;padding:10px 11px 12px;border-radius:3px 3px 10px 3px;background:#FFD6E0;color:#262626;font-family:var(--hand);font-size:var(--t-hand-sm);font-weight:500;line-height:1.1;box-shadow:0 1px 1px rgba(0,0,0,.06),0 10px 16px -10px rgba(0,0,0,.35)}
-.jm-row > .jm-pain:nth-child(odd){transform:rotate(-1deg)}
-.jm-row > .jm-pain:nth-child(even){transform:rotate(.9deg)}
 .jm-hub{justify-self:start;margin:0;padding:6px 12px;border-radius:999px;background:var(--a);color:#fff;font-size:var(--t-small);font-weight:600;line-height:1.2}
 @media (max-width:760px){
   .jm-people{grid-template-columns:1fr}
