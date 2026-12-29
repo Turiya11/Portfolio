@@ -1859,6 +1859,24 @@ button {
 .jt-card.is-compact .jt-card__foot {
     margin-top: 8px;
 }
+@media (max-width: 1100px) {
+    /* narrow cards: the tags keep their row, and the link goes under them if it has to, in the same corner */
+    .jt-card__foot {
+        flex-wrap: wrap;
+    }
+    .jt-card__foot .jt-link {
+        margin-left: auto;
+    }
+}
+@media (max-width: 699px) {
+    /* no room for both: the dates go under the line, still on the right */
+    .jt-card__top {
+        flex-wrap: wrap;
+    }
+    .jt-period {
+        margin-left: auto;
+    }
+}
 .jt-tags {
     display: flex;
     flex-wrap: wrap;
