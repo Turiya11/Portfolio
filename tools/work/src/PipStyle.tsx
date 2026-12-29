@@ -270,7 +270,7 @@ export default function PipStyle({ model }: { model: string }) {
                             <span className="ps-stars" aria-hidden="true" />
                             <p className="ps-h">Pip · AR companion · low-poly 3D</p>
                             <Pip3D src={model} />
-                            <p>Drag to turn him. The same model floats in your room on Meta Quest.</p>
+                            <p>Drag to turn him. The same model floats in front of you on Meta Quest.</p>
                         </div>
                         <div className="ps-right">
                             <p className="ps-h" style={{ color: "#7C3AED", margin: 0 }}>

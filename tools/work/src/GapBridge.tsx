@@ -7,6 +7,7 @@ export type Gaps = {
     statement: string
     rows: { gap: string; seen: string; fix: string; how: string }[]
     note?: string
+    howLabel?: string // for a design that hasn't been tested, where "closes the gap" would claim too much
 }
 
 const INK = "#3b3f55"
@@ -65,7 +66,7 @@ export default function GapBridge({ g }: { g: Gaps }) {
                         </div>
                         <Arrow />
                         <div className="gp-card gp-how">
-                            <span>How it closes the gap</span>
+                            <span>{g.howLabel || "How it closes the gap"}</span>
                             <p>{r.how}</p>
                         </div>
                     </li>

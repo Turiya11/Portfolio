@@ -389,10 +389,10 @@ encora.stickies = [
 
 pip.stickiesTitle = "From the research wall"
 pip.stickies = [
-    { label: "Survey · n = 46", notes: ["93%: intentions slip anyway", "83% are reminded by seeing something related", "“i don't like 35,000 reminders also popping on my phone”", "“A long list gives me anxiety. Reduce it.”"] },
-    { label: "Interviews", notes: ["Without her notebook it feels like she “lost one of my organs”", "“someone who is actually checking in, have you done it”", "“too many things going on, no time to write or jot down”", "Mid-importance tasks get “I'll do it later”"] },
-    { label: "Experiment", notes: ["“very cluttered, didn't understand what to focus on”", "“visuals were the things which made me recall”", "Gist survives; times and details fade", "Colour became a task cue for 3 of 4"] },
-    { label: "Reddit scan", notes: ["“List blindness”: forgetting the list exists", "Snoozing is “the killer”", "New tools stop working after a few weeks", "Sticky notes where you always look"] },
+    { label: "Survey · n = 46", notes: ["93% say things slip their mind at least sometimes", "83% say seeing something related brings it back", "“i don't like 35,000 reminders also popping on my phone or around me”", "“A long list gives me anxiety. Reduce it.”"] },
+    { label: "Interviews", notes: ["Without notes, it might feel like “lost one of my organs”", "“someone who is actually checking in, have you done it”", "“Too many things going on, no time to write or jot down sometimes, so how is one going to remember.”", "Mid-importance tasks get “I'll do it later”"] },
+    { label: "Experiment", notes: ["On the busiest screen: “didn't know what to focus on”", "“visuals were the things which made me recall”", "Gist survives; times and details fade", "Colour became a task cue for 3 of 4"] },
+    { label: "Background reading · Reddit", notes: ["Forgetting that the list exists", "Snoozing again and again", "New tools stop working after a few weeks", "Sticky notes where you always look"] },
 ]
 
 export const lumiStickies = {

@@ -84,6 +84,7 @@ export const gaps = {
 
     pip: {
         statement: "Pip set out to close the gap between saving a thought and getting it back when you can act on it.",
+        howLabel: "How it's meant to help",
         rows: [
             {
                 gap: "Saving isn't recalling.",
@@ -93,15 +94,15 @@ export const gaps = {
             },
             {
                 gap: "Reminders turn into noise.",
-                seen: "“A long list gives me anxiety”, and snoozing called “the killer”.",
+                seen: "“A long list gives me anxiety. Reduce it.” Only 8 of 46 named an alarm as what brings a thought back.",
                 fix: "Park a thought in seconds, then drop one orb into the ring while everything else dims.",
                 how: "Only one thought asks for attention at a time, as a check-in rather than an alarm.",
             },
             {
                 gap: "Thoughts lose their details.",
-                seen: "The gist survives while times and details fade. A related object cues 38 of 46.",
-                fix: "Orbs with a letter, a title and a colour, orbiting in your own room, and a glass board for the first step.",
-                how: "The gist stays visible and anchored to where you are, and the board turns it into something to start on.",
+                seen: "The gist survives while times and details fade. 38 of 46 say something related brings a thought back.",
+                fix: "Orbs with a letter, a title and a colour, orbiting Pip, and a glass board for the first step.",
+                how: "The gist stays in view, and the board turns it into something to start on.",
             },
         ],
     },

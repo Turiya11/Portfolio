@@ -19,13 +19,14 @@ export type Methods = {
     used: Method[]
     forage: Step[] // gather and filter
     sense: Step[] // structure and decide
-    chain: { saw: string; means: string; could: string; did: string }
+    chain?: { saw: string; means: string; could: string; did: string } // one finding from evidence to design; left out where the page shows it elsewhere
+    zones?: [string, string] // plain names for the two halves, instead of foraging and sensemaking and the credit line under them
 }
 
 const INK = "#3b3f55"
 const TAPE = { Primary: "rgba(255,214,90,.72)", Secondary: "rgba(140,190,255,.62)" }
 const NOTE = { Primary: "#FFF1A6", Secondary: "#D3E8FF" }
-const STICKY = ["#FFF1A6", "#FFD6E0", "#D3E8FF", "#D9F3CF", "#E6DDFF", "#FFE2C6", "#FFF1A6"]
+export const STICKY = ["#FFF1A6", "#FFD6E0", "#D3E8FF", "#D9F3CF", "#E6DDFF", "#FFE2C6", "#FFF1A6"]
 
 // ---------- doodles: drawn with a felt-tip feel, round ends, a little uneven ----------
 const D: Record<string, React.ReactNode> = {
@@ -289,7 +290,7 @@ const Doodle = ({ k, size = 40 }: { k: string; size?: number }) => (
 )
 
 // a hand-drawn arrow between two stops
-const Arrow = ({ cls = "" }: { cls?: string }) => (
+export const Arrow = ({ cls = "" }: { cls?: string }) => (
     <svg className={`rm-arrow ${cls}`} viewBox="0 0 64 28" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4 17c12-10 30-12 50-4" />
         <path d="M46 6.5l9 6.8-10 4.2" />
@@ -513,9 +514,10 @@ function Path({ steps, offset }: { steps: Step[]; offset: number }) {
     )
 }
 
-export default function ResearchMethods({ m }: { m: Methods }) {
+// part: "methods" shows only the methods board, "analysis" only the sensemaking path and the chain (for a page with its own Analysis section)
+export default function ResearchMethods({ m, part }: { m: Methods; part?: "methods" | "analysis" }) {
     const [on, setOn] = React.useState(-1)
-    const chain = [
+    const chain = m.chain && [
         ["What I saw", m.chain.saw],
         ["What it means", m.chain.means],
         ["What could help", m.chain.could],
@@ -525,6 +527,7 @@ export default function ResearchMethods({ m }: { m: Methods }) {
         <div className="rm">
             <style>{CSS}</style>
 
+            {part !== "analysis" ? (
             <div>
                 <h3 className="rm-h">The methods, and the question each one answered</h3>
                 <div className="rm-board">
@@ -563,13 +566,16 @@ export default function ResearchMethods({ m }: { m: Methods }) {
                 </div>
             </div>
 
+            ) : null}
+
+            {part !== "methods" ? (
             <div>
-                <h3 className="rm-h">How I made sense of it</h3>
+                {part ? null : <h3 className="rm-h">How I made sense of it</h3>}
                 <div className="rm-board">
                     <Mess />
                     <div className="rm-zone">
                         <p className="rm-zh">
-                            <b>Foraging</b>
+                            <b>{m.zones ? m.zones[0] : "Foraging"}</b>
                             <span>gather it, then filter it</span>
                         </p>
                         <Path steps={m.forage} offset={0} />
@@ -580,17 +586,22 @@ export default function ResearchMethods({ m }: { m: Methods }) {
                     </svg>
                     <div className="rm-zone">
                         <p className="rm-zh">
-                            <b>Sensemaking</b>
+                            <b>{m.zones ? m.zones[1] : "Sensemaking"}</b>
                             <span>give it a shape, then decide</span>
                         </p>
                         <Path steps={m.sense} offset={3} />
                     </div>
                 </div>
-                <p className="cs-small" style={{ marginTop: 12 }}>
-                    The two halves follow Pirolli and Card's model of sensemaking.
-                </p>
+                {m.zones ? null : (
+                    <p className="cs-small" style={{ marginTop: 12 }}>
+                        The two halves follow Pirolli and Card's model of sensemaking.
+                    </p>
+                )}
             </div>
 
+            ) : null}
+
+            {chain && part !== "methods" ? (
             <div>
                 <h3 className="rm-h">One finding, followed all the way through</h3>
                 <ol className="rm-chain">
@@ -618,6 +629,7 @@ export default function ResearchMethods({ m }: { m: Methods }) {
                     ))}
                 </ol>
             </div>
+            ) : null}
 
         </div>
     )

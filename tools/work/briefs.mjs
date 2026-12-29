@@ -21,7 +21,7 @@ export const lumi = {
         label: "Open the prototype in Figma ↗",
         href: "https://www.figma.com/proto/ej8YddthuaGL8rEengyDms/UX-Studio-Sem6?node-id=56-4650&viewport=-53%2C-1621%2C0.29&t=1dSYAobHJgRg7rOF-1&scaling=contain&content-scaling=fixed&starting-point-node-id=56%3A4650&page-id=45%3A16",
     },
-    hero: { ...clip("lm-role", "Choosing a role in Lumi, then the mother's home screen"), phone: true },
+    hero: { ...clip("lm-role", "Choosing a role in Lumi, then the mother's home screen"), title: "A mobile app", ratio: 16 / 9, phones: [clip("lm-partner", "The partner's view: What can I do?"), clip("lm-family", "The family's view: sending an affirmation")] },
     brief: {
         team: "Individual project",
         duration: "4 weeks",
@@ -44,7 +44,6 @@ export const lumi = {
     story: {
         did: "So I designed one app for all three of them.",
         process: "The work behind those screens.",
-        reflection: "It's still a concept, so here's where it stands.",
     },
     didNote: WALKTHROUGH,
     did: [
@@ -71,11 +70,7 @@ export const lumi = {
         { label: "MVP features", image: site("lumi/research/mvp.png") },
         { label: "Information architecture", image: site("lumi/research/ia.png") },
     ],
-    reflection: [
-        { label: "What shaped it", text: "A private journal beside opt-in check-ins, and a pattern notice that points to people, not a condition." },
-        { label: "The limits", text: "A 4-week concept with no clinical validation. The guidance copy is illustrative." },
-        { label: "What I'd do next", text: "Test check-ins and the pattern notice with mothers, under ethical oversight and clinical input." },
-    ],
+    reflection: [], // the limits and what comes next are in the research layer (research-layers.mjs)
 }
 
 export const dentigo = {
@@ -129,7 +124,6 @@ export const dentigo = {
     story: {
         did: "So I designed one place for the whole case. Here it is, in the order a dentist would use it.",
         process: "The work behind those screens.",
-        reflection: "It's still a concept, so here's where it stands.",
     },
     didNote: WALKTHROUGH,
     did: [
@@ -146,10 +140,7 @@ export const dentigo = {
         { label: "Sitemap", image: fr("ImQHPo0mCnfM7uKxW0FLOqViNU") },
         { label: "User flow: place an order", image: fr("a6jnaF4nBxwKrkxtFkJlS9sMVg") },
     ],
-    reflection: [
-        { label: "What it taught me", text: "The problem is coordination across people, not one screen." },
-        { label: "What I'd do next", text: "Put the flows in front of real clinics and labs, and check the fit with how they work today." },
-    ],
+    reflection: [], // the limits and what comes next are in the research layer (research-layers.mjs)
 }
 
 export const kg = {
@@ -257,19 +248,19 @@ export const pip = {
     hero: { ...clip("pip-mr", "Pip Focus Mode on Meta Quest: grabbing an orb, dropping it into the ring and opening the thinking board"), title: "An MR experience" },
     brief: {
         team: "Individual project",
-        duration: "8 weeks",
-        context: "Academic research on prospective memory: remembering to act at the right moment, with design students aged 18 to 25.",
-        background: "Students hold several intentions at once, and they slip anyway. More reminders only add to the overload.",
+        duration: "14 weeks, August to November 2026",
+        context: "Academic research on prospective memory: remembering to act at the right moment, with college students in India aged 18 to 25.",
+        background: "Students hold several intentions at once, and things still slip. More reminders can add to the overload.",
         impact: [
             { n: "46", l: "students surveyed" },
             { n: "18", l: "interviews" },
-            { n: "2", l: "working MR prototypes" },
+            { n: "2", l: "working prototypes" },
         ],
     },
     research: { statement: "First, I had to find out where intentions get lost.", folders: pipResearch },
     understanding: {
-        quote: "Students don't lack places to store intentions. They lack a way to bring the right one back when they can act on it.",
-        method: "A survey of 46 students, 18 interviews, a clutter experiment with 4 participants and a scan of eight Reddit threads.",
+        quote: "My reading: students don't lack places to store intentions. They lack a way to bring the right one back when they can act on it.",
+        method: "A survey of 46 students, 18 interviews (two transcribed and coded) and a recall experiment with 4 participants. Eight Reddit threads were background reading.",
         stickiesTitle: pipSource.stickiesTitle,
         stickies: pipSource.stickies,
     },
@@ -281,7 +272,7 @@ export const pip = {
             {
                 role: "Meher",
                 face: meherFace,
-                tagline: "A multi-project juggler, with ideas arriving in lectures, on the commute and mid-task.",
+                tagline: "An invented composite: a multi-project juggler, with ideas arriving in lectures, on the commute and mid-task.",
                 wants: "To park a thought fast and trust that it comes back.",
                 stuck: "Capturing in a busy moment, and being interrupted when it resurfaces.",
                 phases: [
@@ -299,36 +290,29 @@ export const pip = {
     story: {
         did: "So I designed Pip, a companion that brings back one thought at a time.",
         process: "The work behind Pip.",
-        reflection: "Next, I'd find out whether it works.",
     },
     why: {
         title: "Why mixed reality",
-        statement: "The research kept pointing to cues you can see around you, so Pip lives in your room, not on a screen.",
+        statement: "Something related in view was the cue most students named, so I put thoughts in the space around Pip, not in a list.",
         points: [
-            { label: "Anchored to the room", text: "A related object brought an intention back for 83% of students. In passthrough, Pip and your thoughts float about 85 cm in front of you, in the room you're working in." },
-            { label: "A friend, not an alert", text: "A person mentioning it cued 72%, and students asked for a check-in rather than an alarm. Pip greets you as a character in the space, not as one more phone notification." },
-            { label: "One thought at a time", text: "In the clutter experiment, a busy screen made it harder to take in what mattered. Focus Mode moves into a fully virtual space, so only the chosen thought is left." },
+            { label: "Something in view", text: "83% said seeing something related brings an intention back. In the headset, thoughts orbit Pip in a calm deep-space scene. On the phone, Pip stands on your table or floor in AR. A passthrough version for the headset is still open." },
+            { label: "A friend, not an alert", text: "72% said someone mentioning it brings it back, and one interviewee asked for “someone who is actually checking in”. Pip greets you as a character in the space, not as one more phone notification." },
+            { label: "One thought at a time", text: "In the experiment, people wrote down background items along with their tasks. In Focus Mode, the scene dims when an orb goes into the ring, so one thought stays in front." },
         ],
     },
     didNote: "The first is a walkthrough of the hi-fi screens. The rest are recorded from the working prototypes: Three.js with WebXR, and Meta Quest with hand tracking.",
     did: [
         { lead: "First, the full flow:", text: "seven steps, from choosing your Pip to parking a new thought.", clips: [clip("pip-final", "Moving through the hi-fi flow")] },
         { lead: "You park a thought in seconds:", text: "type it and move on, without organising it.", clips: [clip("pip-capture", "Parking a thought in the web prototype")] },
-        { lead: "Pip appears in the room,", text: "with your thoughts orbiting as glowing orbs.", clips: [clip("pip-step-in", "Pip in mixed reality (passthrough) on Meta Quest")] },
+        { lead: "Pip floats in a calm starfield,", text: "with your thoughts orbiting as glowing orbs.", clips: [clip("pip-step-in", "Pip in a deep-space scene on Meta Quest, with thoughts orbiting")] },
         { lead: "You pick one to focus on:", text: "grab an orb and drop it into the ring, and everything else dims.", clips: [clip("pip-ring", "Dropping an orb into the ring with hand tracking")] },
         { lead: "Then you find the first step:", text: "stickies, sub-tasks and Break Down on a glass board.", clips: [clip("pip-sticky", "Adding a sticky to the glass board, changing its colour and moving it across the board")] },
     ],
     process: [
         { label: "Seven themes", image: site("pip/slide-09.jpg") },
-        { label: "Three ways of losing a thought", image: site("pip/slide-11.jpg") },
+        { label: "Three ways of losing a thought (hypotheses)", image: site("pip/slide-11.jpg") },
         { label: "Intention journey", image: site("pip/slide-13.jpg") },
-        { label: "Six directions compared", image: site("pip/slide-15.jpg") },
         { label: "Experience architecture", image: site("pip/slide-17.jpg") },
-        { label: "Insights and opportunity areas", image: site("pip/slide-14.jpg") },
     ],
-    reflection: [
-        { label: "A longer study", text: "Six to eight weeks comparing Pip in MR, Pip in 2D, a phone notification and a sticky note." },
-        { label: "Smaller tests", text: "A one-week Wizard-of-Oz Check-in Buddy with five or six students." },
-        { label: "The prototype", text: "Voice capture, search and more than three active thoughts." },
-    ],
+    reflection: [], // what comes next is in the planned study (pip-layer.mjs)
 }

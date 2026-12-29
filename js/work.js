@@ -34,24 +34,24 @@ const SELECTED = [
     },
     {
         group: "Academic projects & research",
+        meta: "2026 - Academic research",
+        title: "Pip",
+        domain: "xr",
+        text: "Saving a thought is easy. Remembering it at the right moment isn't. After a survey of 46 college students, 18 interviews and a recall experiment, Pip became a set of working mixed reality prototypes that bring back one thought at a time.",
+        tags: ["Mixed Reality", "Research", "Prototype"],
+        href: "work/pip/",
+        wide: true, // leads the row; Co-Pilot and Lumi pair up under it
+        scene: "pip",
+    },
+    {
         meta: "Independent concept · Automotive",
         title: "Adaptive Emotional AI Co-Pilot",
         domain: "auto",
         text: "Driver alerts tend to nag, and often get switched off. This concept notices fatigue early and speaks through light, touch and a single glance, so help isn't another distraction.",
         tags: ["Automotive", "HMI", "Ergonomics"],
         href: "work/copilot/",
-        wide: true,
         video: "assets/video/work/cp-cockpit-card.mp4", // the realistic cockpit mockup, without captions (the card crops the sides)
         poster: "assets/video/work/cp-cockpit-card.jpg",
-    },
-    {
-        meta: "2026 - Academic research",
-        title: "Pip",
-        domain: "xr",
-        text: "Saving a thought is easy. Remembering it at the right moment isn't. After a survey of 46 design students, 18 interviews and a recall experiment, Pip became a set of working mixed reality prototypes that bring back one thought at a time.",
-        tags: ["Mixed Reality", "Research", "Prototype"],
-        href: "work/pip/",
-        scene: "pip",
     },
     {
         meta: "2026 - Academic project",
@@ -69,7 +69,7 @@ const SELECTED = [
         text: "One crown can mean a trail of calls, slips and WhatsApps between clinic and lab. This concept keeps orders, supplies and tracking in one place, aiming for fewer remakes and delays.",
         tags: ["B2B", "Service design", "Web app"],
         href: "work/dentigo/",
-        wide: true, // the odd card out, after Pip and Lumi pair up
+        wide: true, // the odd card out, after Co-Pilot and Lumi pair up
         scene: "dentigo",
     },
     {

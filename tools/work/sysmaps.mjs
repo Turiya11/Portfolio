@@ -172,20 +172,20 @@ const maps = {
         loop: ["Capture", "Orbit", "Resurface", "Focus"],
         edges: ["type or say one line", "a cue at the\nchosen moment", "drop it into the ring", "a new thought\narrives"],
         loopName: "The thought loop",
-        strip: ["Orbs with a letter and title · a wrist menu in mixed reality", "nudges from the edge, never the centre · Focus Mode dims the rest"],
+        strip: ["Orbs with a letter and title · a focus ring in the headset", "Focus Mode dims the rest · a glass board for the first step"],
         left: [
             { letter: "S", color: "#d9c8f2", title: "Student", sub: "a multi-project juggler", bullets: ["Ideas in lectures, on the commute", "Parks a thought in seconds", "Picks one thought to focus on", "Completes, snoozes or archives"] },
             { letter: "F", color: "#f0b3c4", title: "Friends and family", sub: "the people who check in", bullets: ["Remind her in passing (72%)", "A check-in, not an alarm"] },
         ],
         right: [
-            { title: "Her devices", sub: "phone, laptop, headset", bullets: ["Phone: capture and library", "Meta Quest: hands, passthrough", "Three.js with WebXR", "A laptop companion"] },
+            { title: "Her devices", sub: "phone and headset", bullets: ["Phone: capture and library", "Meta Quest: hand tracking", "Three.js with WebXR"] },
             { title: "Her space", sub: "the room she works in", bullets: ["Pip hovers at eye level", "Orbs within arm's reach", "Objects that cue a memory (83%)"] },
         ],
-        a: { l1in: "type, speak,\npinch", l1out: "orbs, nudges", l2: "check in", l2up: true, r1in: "hand joints,\nvoice", r1out: "the orbit", r12: "passthrough", r2in: "anchors\nthe orbit" },
+        a: { l1in: "type, speak,\npinch", l1out: "orbs, a cue", l2: "check in", l2up: true, r1in: "hands,\nvoice", r1out: "the orbit", r12: "sits in", r2in: "anchors\nthe orbit" },
         bottom: [
             { title: "Today's tools", verb: "competes with", lines: ["Notes app, WhatsApp to self", "Alarms, lists and notebooks", "Memory alone"] },
             { title: "The rules", verb: "limits it", lines: ["Capture first, context optional", "Nudge from the edge, never block work", "Done or Not now, no judgement"] },
-            { title: "The research", verb: "shapes it", lines: ["A survey of 46 students", "18 interviews", "A clutter experiment with 4 people"] },
+            { title: "The research", verb: "shapes it", lines: ["A survey of 46 students", "18 interviews", "A recall experiment with 4 people"] },
         ],
     },
     "lumi/system-map.svg": {

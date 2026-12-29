@@ -87,18 +87,18 @@ export const methods = {
     },
 
     pip: {
-        statement: "First I measured forgetting. Then I looked for the moment to step in.",
+        statement: "First I asked how things slip. Then I looked for the moment to step in.",
         used: [
             { name: "Survey", src: "Primary", kind: "Quantitative", n: "46 college students in India, aged 18–25", asked: "How often do intentions slip, and what brings them back?", x: 0.84, y: 0.2 },
-            { name: "Semi-structured interviews", src: "Primary", kind: "Qualitative", n: "18 interviews", asked: "How do students remember today, and where does it break?", x: 0.14, y: 0.26 },
-            { name: "Recall experiment", src: "Primary", kind: "Mixed", n: "4 participants, four task flows", asked: "Does visual clutter while encoding change what is recalled later?", x: 0.6, y: 0.86 },
-            { name: "Literature review", src: "Secondary", kind: "Quantitative", n: "Prospective memory and offloading studies", asked: "What does the science say about reminders, cues and interruptions?", x: 0.72, y: 0.52 },
-            { name: "Online community scan", src: "Secondary", kind: "Qualitative", n: "8 Reddit threads", asked: "What do people say about their own tools when nobody asks?", x: 0.2, y: 0.5 },
+            { name: "Semi-structured interviews", src: "Primary", kind: "Qualitative", n: "18 design students, two transcribed and coded", asked: "How do students remember today, and where does it break?", x: 0.14, y: 0.26 },
+            { name: "Recall experiment", src: "Primary", kind: "Mixed", n: "4 participants, four phone screens", asked: "How do the amount and arrangement of competing information affect later recall?", x: 0.6, y: 0.86 },
+            { name: "Literature review", src: "Secondary", kind: "Mixed", n: "16 secondary sources", asked: "What does the science say about reminders, cues and interruptions?", x: 0.72, y: 0.52 },
+            { name: "Background reading on Reddit", src: "Secondary", kind: "Qualitative", n: "8 threads, not counted as evidence", asked: "What do people say about their own tools when nobody asks?", x: 0.2, y: 0.5 },
         ],
         forage: [
-            { step: "Collect", did: "Survey answers, interview notes, experiment recall and quotes from the threads.", out: "Numbers and words for the same problem" },
-            { step: "Count", did: "Survey answers tallied, so every claim has an n of 46.", out: "43 of 46 say things slip their mind" },
-            { step: "Affinity map", did: "Quotes and observations grouped across all four sources.", out: "Seven themes, A to G" },
+            { step: "Collect", did: "Survey answers, interview notes and experiment recall.", out: "Numbers and words for the same problem" },
+            { step: "Count", did: "Survey answers tallied, so every survey claim has an n of 46.", out: "43 of 46 say things slip their mind" },
+            { step: "Affinity map", did: "Survey answers, quotes and research notes, grouped.", out: "Seven themes, A to G" },
         ],
         sense: [
             { step: "Insights", did: "Each theme written as observed, what it means and the opportunity.", out: "Saving is not recalling" },
@@ -106,12 +106,7 @@ export const methods = {
             { step: "Concept comparison", did: "Six directions scored on the right moment, reminder load and how easy they are to test.", out: "Pip went forward, with its cheapest non-AR twin as the baseline" },
             { step: "System map and loops", did: "Where a thought goes, with three causal loops.", out: "Badly timed reminders get swiped away" },
         ],
-        chain: {
-            saw: "43 of 46 students say things slip their mind even with systems, and a related object brings an intention back for 38 of 46.",
-            means: "Retrieval, not storage, is the gap. The gist survives; the details fade.",
-            could: "Act at the moment of retrieval, and point to one thing anchored to something in view.",
-            did: "Orbs with a letter and a short title that resurface one thought at a time, in mixed reality.",
-        },
+        zones: ["Gather", "Make sense"], // one finding, followed through, is in the research layer (pip-layer.mjs)
     },
 
     copilot: {

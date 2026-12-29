@@ -367,8 +367,8 @@ export const pipResearch = [
                 h: "Primary research",
                 stats: [
                     { n: "46", l: "survey responses: college students in India, aged 18–25" },
-                    { n: "18", l: "interviews on how they remember and where it breaks" },
-                    { n: "4", l: "experiment participants: four task flows, then recall from colour cards" },
+                    { n: "18", l: "interviews with design students; two recorded, transcribed and coded" },
+                    { n: "4", l: "experiment participants: four phone screens, then recall from colour cards" },
                 ],
             },
             {
@@ -377,10 +377,14 @@ export const pipResearch = [
                     head: ["Cue", "Responses", "Share"],
                     rows: [
                         ["Seeing something related", "38 / 46", "83%"],
+                        ["Suddenly remembering", "35 / 46", "76%"],
                         ["Someone mentioning it", "33 / 46", "72%"],
                         ["Looking at notes or a to-do list", "16 / 46", "35%"],
+                        ["Seeing a notification", "14 / 46", "30%"],
                         ["Checking their phone", "11 / 46", "24%"],
                         ["Going to a particular place", "8 / 46", "17%"],
+                        ["An alarm or reminder", "8 / 46", "17%"],
+                        ["Audio or sound", "6 / 46", "13%"],
                     ],
                 },
             },
@@ -388,15 +392,15 @@ export const pipResearch = [
                 h: "In their words",
                 cards: [
                     { t: "From the survey", items: ["“A long list gives me anxiety. Reduce it.”", "“i don't like 35,000 reminders also popping on my phone or around me”", "“I hate it when I tend to do everything at once because if I don't then I'll forget about it”"] },
-                    { t: "From the interviews", items: ["“...someone who is actually checking in, have you done it.”", "“Too many things going on, no time to jot down.”"] },
+                    { t: "From the interviews", items: ["“Reminder is like again it's alarm… someone who is actually checking in, have you done it.”", "“Too many things going on, no time to write or jot down sometimes, so how is one going to remember.”"] },
                     { t: "From the experiment", items: ["==Colour became a task-level anchor== for 3 of 4 participants", "The task survived; time and details did not"] },
                 ],
             },
             {
                 h: "Secondary research",
                 cards: [
-                    { t: "Published studies", items: ["Diary studies suggest ==50 to 70% of everyday memory failures== are prospective memory failures", "Gilbert (2015): four online experiments (N = 1,196). ==Setting external reminders improved performance== on delayed intentions", "Altmann & Trafton (2004): resumption lag was about 3.8 s against 1.9 s uninterrupted, and cues just before an interruption reduced it", "Risko & Gilbert (2016) and Gilbert et al. (2023): reviews of cognitive and intention offloading"] },
-                    { t: "Online community scan", items: ["Eight Reddit threads", "“List blindness”: forgetting the list exists", "Snoozing called “the killer”", "New tools stop working after a few weeks"] },
+                    { t: "Published studies", items: ["Terry (1988): 50 people recorded 750 lapses, and ==most were failures to carry out a future action==", "Gilbert (2015): four online experiments (N = 1,196). ==Setting external reminders improved performance== on delayed intentions", "Altmann & Trafton (2004): resumption lag was about 3.8 s against 1.9 s uninterrupted, and cues just before an interruption reduced it", "Risko & Gilbert (2016) and Gilbert et al. (2023): reviews of cognitive and intention offloading"] },
+                    { t: "Background reading", items: ["Eight Reddit threads, read for context and not counted as evidence", "People described forgetting that the list exists, and snoozing again and again"] },
                 ],
             },
         ],
@@ -412,9 +416,9 @@ export const pipResearch = [
                     { t: "B · Fragmented storage", items: ["8 overlapping approaches: memory 33, WhatsApp to self 23, notes apps 19", "A participant still forgets despite multiple systems"] },
                     { t: "C · Capture doesn't guarantee retrieval", items: ["==43 / 46 (93%)== say something they wanted to remember slips their mind"] },
                     { t: "D · Context can prompt recall", items: ["==Related object 83%==, someone mentioning it 72%, a place 17%", "Someone close seemed to speed up one participant's recall"] },
-                    { t: "E · Reminder fatigue and effort", items: ["“i don't like 35,000 reminders”", "“A long list gives me anxiety.”"] },
+                    { t: "E · Reminder fatigue and effort", items: ["“i don't like 35,000 reminders also popping on my phone or around me”", "“A long list gives me anxiety. Reduce it.”"] },
                     { t: "F · Fear of forgetting changes behaviour", items: ["“I wish I did the task then and there so that I won't need to remember (forget) later.”"] },
-                    { t: "G · Dependable retrieval contexts", items: ["“I would write them down in a place where I know I would remember to check”"] },
+                    { t: "G · Dependable retrieval contexts", items: ["“I would write them down in a place where I know I would remember to check if I forgot anything”"] },
                 ],
             },
             {
@@ -438,23 +442,23 @@ export const pipResearch = [
         title: "Key insights",
         hint: "Gist survives, details fade",
         blocks: [
-            { quote: "Gist survives, details fade. ==A related object or a person is the strongest cue.==" },
+            { quote: "Gist survives, details fade. ==A related object and a person were among the cues students named most.==" },
             {
                 table: {
                     head: ["Insight", "What we observed", "What it means", "Design opportunity"],
                     rows: [
                         ["Saving is not recalling", "43 / 46 say things slip, even with systems", "==Retrieval, not storage, is the gap==", "Act at retrieval. Point to one thing"],
-                        ["Gist first, detail on tap", "Related object cues 38 / 46. Colour anchored 3 of 4", "Gist survives; detail fades", "A visual anchor with a short title"],
-                        ["A person is the cue, not an alarm", "A person cues 33 / 46. Interviewees rely on one", "==A check-in is not an alarm==", "A friend with Done / Not now"],
-                        ["Overload blocks both ends", "“35,000 reminders”. “A long list gives me anxiety.”", "Too many cues harm recall", "One quiet cue. Capture in seconds"],
+                        ["Gist first, detail on tap", "38 / 46 say something related cues them. 3 of 4 linked a colour to its task", "Gist survives; detail fades", "A visual anchor with a short title"],
+                        ["A person is the cue, not an alarm", "33 / 46 say a person cues them. Both coded interviewees rely on one", "==A check-in is not an alarm==", "A friend with Done / Not now"],
+                        ["Overload blocks both ends", "“i don't like 35,000 reminders also popping on my phone or around me”. “A long list gives me anxiety. Reduce it.”", "Every new reminder has a cost", "One quiet cue. Capture in seconds"],
                     ],
                 },
             },
             {
                 h: "Eight design requirements",
                 cards: [
-                    { t: "What to bring back", items: ["==One cue, not a list==", "Protect the middle", "Visual identity, gist first", "Anchor to something in view"] },
-                    { t: "How to behave", items: ["A check-in, not an alarm", "Capture in seconds", "Done or not now, without judgement", "Surface what students already trust"] },
+                    { t: "What to bring back", items: ["==One cue, not a list==", "Give the chosen thing the stage", "Visual identity, gist first", "Anchor to something in view"] },
+                    { t: "How to behave", items: ["A check-in, not an alarm", "Capture in seconds", "Done or Not now, no judgement", "Surface what students already trust"] },
                 ],
             },
         ],
@@ -469,10 +473,10 @@ export const pipResearch = [
                     head: ["Alternative", "What it offers", "Where it falls short", "What Pip does instead"],
                     rows: [
                         ["Memory alone", "Used by 33 of 46, with no effort", "43 of 46 say things slip anyway", "Gives a thought somewhere to go, in seconds"],
-                        ["WhatsApp to self", "Used by 23 of 46, and very fast", "Saved isn't remembered · buried in chat", "Park is just as quick, and the thought stays visible"],
+                        ["WhatsApp to self", "Used by 23 of 46, and very fast", "Saved isn't remembered · buried in chat", "Parking takes one line, and the thought stays visible"],
                         ["Notes apps", "Used by 19 of 46, and always to hand", "Looking at notes or a list ==cues only 35%==", "A visual orb with a short title, not a list"],
-                        ["Lists and notebooks", "Everything in one known place", "“List blindness” · long lists cause anxiety", "One thought at a time"],
-                        ["Alarms and reminders", "Fires at a set time", "Swiped away mid-task · snoozing “the killer”", "A check-in, with “Not now” always allowed"],
+                        ["Lists and notebooks", "Everything in one known place", "Someone has to look · “A long list gives me anxiety. Reduce it.”", "One thought at a time"],
+                        ["Alarms and reminders", "Fires at a set time", "Swiped away mid-task · only 8 of 46 named one as a cue", "A check-in, with “Not now” always allowed"],
                         ["Family and friends", "A person mentioning it cues 72%", "Depends on someone being there", "A companion that asks “Done or Not now?”"],
                     ],
                 },
@@ -484,7 +488,7 @@ export const pipResearch = [
                     hl: 0,
                     tag: "Chosen",
                     rows: [
-                        ["Pip (MR)", "A friend that checks in", "●●●", "●●●", "●●●"],
+                        ["Pip (MR)", "A friend that checks in", "●●●", "●●●", "●●○"],
                         ["Check-in Buddy", "A chat check-in", "●●●", "●●○", "●●●"],
                         ["Colour Anchor", "A colour that follows you", "●●○", "●●●", "●●●"],
                         ["Park-it Pebble", "A token for a thought", "●●○", "●●●", "●●○"],
@@ -528,7 +532,7 @@ export const pipResearch = [
                     { t: "Onboarding", items: ["Welcome brief", "Choose your Pip"] },
                     { t: "Capture and park", items: ["Home and orbit", "Text or voice capture", "Optional details", "Choose a revisit time"] },
                     { t: "Find and revisit", items: ["All thoughts library", "Search and filters", "Thought detail"] },
-                    { t: "Pip in MR", items: ["Camera permission", "Detect and place Pip", "Placed MR orbit", "Pip's reminder in MR"] },
+                    { t: "Pip in AR", items: ["Camera permission", "Detect and place Pip", "Placed AR orbit", "Pip's reminder in AR"] },
                 ],
             },
             {
@@ -550,7 +554,7 @@ export const pipResearch = [
                     name: "Anaya",
                     role: "Systems Builder",
                     face: { skin: "#d9a07a", hair: "long", hairColor: "#2a1a14", bg: "#f0b3c4", top: "#8fa3cf" },
-                    quote: "“... ==needs someone who is actually checking in==.”",
+                    quote: "“Reminder is like again it's alarm… ==someone who is actually checking in==, have you done it.”",
                     traits: ["Notes app", "WhatsApp to self", "Her mother"],
                     columns: [
                         { t: "Goal", items: ["Never lose something that matters, and keep a sense of control"] },
@@ -564,7 +568,7 @@ export const pipResearch = [
                     name: "Riya",
                     role: "Deadline Juggler",
                     face: { skin: "#c08058", hair: "bun", hairColor: "#3a2418", bg: "#a9d8ea", top: "#f6c36b", earrings: true },
-                    quote: "“Too many things going on, no time to jot down.”",
+                    quote: "“Too many things going on, no time to write or jot down sometimes, so how is one going to remember.”",
                     traits: ["Notes app", "WhatsApp to self", "Someone calling"],
                     columns: [
                         { t: "Goal", items: ["Keep every project moving without dropping the recurring commitments"] },

@@ -25,7 +25,7 @@
   <text x="676" y="490" text-anchor="start" font-size="16" fill="#7c4dde">a new thought</text><text x="676" y="510" text-anchor="start" font-size="16" fill="#7c4dde">arrives</text>
   <text x="800" y="452" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2233">The thought loop</text>
   <rect x="540" y="670" width="520" height="66" rx="16" fill="#f3f1fb"/>
-  <text x="800" y="698" text-anchor="middle" font-size="16" fill="#5b5f73">Orbs with a letter and title · a wrist menu in mixed reality</text><text x="800" y="721" text-anchor="middle" font-size="16" fill="#5b5f73">nudges from the edge, never the centre · Focus Mode dims the rest</text>
+  <text x="800" y="698" text-anchor="middle" font-size="16" fill="#5b5f73">Orbs with a letter and title · a focus ring in the headset</text><text x="800" y="721" text-anchor="middle" font-size="16" fill="#5b5f73">Focus Mode dims the rest · a glass board for the first step</text>
 
   <rect x="60" y="150" width="340" height="250" rx="26" fill="#fff" stroke="#e3e1ec" stroke-width="2" filter="url(#s)"/>
   <circle cx="112" cy="206" r="26" fill="#d9c8f2"/>
@@ -45,11 +45,10 @@
   <text x="88" y="682" font-size="17" fill="#3d4052">• A check-in, not an alarm</text>
   <rect x="1200" y="150" width="340" height="250" rx="26" fill="#fff" stroke="#e3e1ec" stroke-width="2" filter="url(#s)"/>
   <text x="1228" y="200" font-size="24.0" font-weight="700" fill="#1f2233">Her devices</text>
-  <text x="1228" y="226" font-size="16.0" fill="#5b5f73">phone, laptop, headset</text>
+  <text x="1228" y="226" font-size="16.0" fill="#5b5f73">phone and headset</text>
   <text x="1228" y="282" font-size="17" fill="#3d4052">• Phone: capture and library</text>
-  <text x="1228" y="312" font-size="17" fill="#3d4052">• Meta Quest: hands, passthrough</text>
+  <text x="1228" y="312" font-size="17" fill="#3d4052">• Meta Quest: hand tracking</text>
   <text x="1228" y="342" font-size="17" fill="#3d4052">• Three.js with WebXR</text>
-  <text x="1228" y="372" font-size="17" fill="#3d4052">• A laptop companion</text>
   <rect x="1200" y="520" width="340" height="250" rx="26" fill="#fff" stroke="#e3e1ec" stroke-width="2" filter="url(#s)"/>
   <text x="1228" y="570" font-size="24.0" font-weight="700" fill="#1f2233">Her space</text>
   <text x="1228" y="596" font-size="16.0" fill="#5b5f73">the room she works in</text>
@@ -58,19 +57,19 @@
   <text x="1228" y="712" font-size="17" fill="#3d4052">• Objects that cue a memory (83%)</text>
 
   <path d="M402 245H496" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="449" y="217" text-anchor="middle" font-size="15" fill="#5b5f73">type, speak,</text><text x="449" y="235" text-anchor="middle" font-size="15" fill="#5b5f73">pinch</text>
-  <path d="M496 305H404" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="449" y="330" text-anchor="middle" font-size="15" fill="#5b5f73">orbs, nudges</text>
+  <path d="M496 305H404" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="449" y="330" text-anchor="middle" font-size="15" fill="#5b5f73">orbs, a cue</text>
   <path d="M230 518V404" stroke="#5b5f73" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#a)"/><text x="244" y="466" text-anchor="start" font-size="15" fill="#5b5f73">check in</text>
   
-  <path d="M1198 245H1104" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="1151" y="217" text-anchor="middle" font-size="15" fill="#5b5f73">hand joints,</text><text x="1151" y="235" text-anchor="middle" font-size="15" fill="#5b5f73">voice</text>
+  <path d="M1198 245H1104" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="1151" y="217" text-anchor="middle" font-size="15" fill="#5b5f73">hands,</text><text x="1151" y="235" text-anchor="middle" font-size="15" fill="#5b5f73">voice</text>
   <path d="M1104 305H1196" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="1151" y="330" text-anchor="middle" font-size="15" fill="#5b5f73">the orbit</text>
-  <path d="M1370 402V516" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="1384" y="466" text-anchor="start" font-size="15" fill="#5b5f73">passthrough</text>
+  <path d="M1370 402V516" stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)"/><text x="1384" y="466" text-anchor="start" font-size="15" fill="#5b5f73">sits in</text>
   <path d="M1198 645H1104" stroke="#5b5f73" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#a)"/><text x="1151" y="632" text-anchor="middle" font-size="14" fill="#5b5f73">anchors</text><text x="1151" y="668" text-anchor="middle" font-size="14" fill="#5b5f73">the orbit</text>
   
 
   <g font-size="17" fill="#3d4052">
     <rect x="60" y="850" width="460" height="150" rx="22" fill="#f3f1fb"/><text x="88" y="890" font-size="20" font-weight="700" fill="#1f2233">Today's tools</text><text x="88" y="924">Notes app, WhatsApp to self</text><text x="88" y="952">Alarms, lists and notebooks</text><text x="88" y="980">Memory alone</text>
     <rect x="570" y="850" width="460" height="150" rx="22" fill="#f3f1fb"/><text x="598" y="890" font-size="20" font-weight="700" fill="#1f2233">The rules</text><text x="598" y="924">Capture first, context optional</text><text x="598" y="952">Nudge from the edge, never block work</text><text x="598" y="980">Done or Not now, no judgement</text>
-    <rect x="1080" y="850" width="460" height="150" rx="22" fill="#f3f1fb"/><text x="1108" y="890" font-size="20" font-weight="700" fill="#1f2233">The research</text><text x="1108" y="924">A survey of 46 students</text><text x="1108" y="952">18 interviews</text><text x="1108" y="980">A clutter experiment with 4 people</text>
+    <rect x="1080" y="850" width="460" height="150" rx="22" fill="#f3f1fb"/><text x="1108" y="890" font-size="20" font-weight="700" fill="#1f2233">The research</text><text x="1108" y="924">A survey of 46 students</text><text x="1108" y="952">18 interviews</text><text x="1108" y="980">A recall experiment with 4 people</text>
   </g>
   <g stroke="#5b5f73" stroke-width="2.5" fill="none" marker-end="url(#a)">
     <path d="M290 848C290 812 560 812 600 774"/><path d="M800 848V774"/><path d="M1310 848C1310 812 1040 812 1000 774"/>

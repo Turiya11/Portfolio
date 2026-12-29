@@ -8,6 +8,7 @@ import ResearchFolders, { type Folder } from "./ResearchFolders"
 import Build, { type Step, type Shot } from "./Build"
 import ResearchMethods, { type Methods } from "./ResearchMethods"
 import GapBridge, { type Gaps } from "./GapBridge"
+import { LayerStyle, Glance, Analysis, Evidence, Limits, Planned, Built, References, type Layer } from "./ResearchLayer"
 
 type ClipData = { src: string; poster?: string; label?: string; sound?: boolean; ratio?: number }
 type Did = { lead: string; text: string; clips: ClipData[]; phones?: boolean }
@@ -22,7 +23,7 @@ type Props = {
     nda?: boolean // shows the note as a highlighted box with a lock
     link?: { href: string; label: string }
     ratio?: number // width ÷ height of the wide videos
-    hero: ClipData & { phone?: boolean; ratio?: number; title?: string; link?: string }
+    hero: ClipData & { phones?: [ClipData, ClipData]; ratio?: number; title?: string; link?: string }
     brief: { team: string; duration: string; context: string; background: string; impact: { n: string; l: string }[]; impactNote?: string }
     understanding: { quote: string; method: string; stickiesTitle?: string; stickies: StickyGroup[] }
     methods?: Methods // research methods and sensemaking, shown before the research folders
@@ -36,19 +37,25 @@ type Props = {
     process: { label: string; image: string }[]
     reflection: { label: string; text: string }[]
     gaps?: Gaps // the detailed reflection: each gap, what was designed, how it closes it
+    layer?: Layer // the research layer: question, analysis, evidence, limits, planned study and references (Pip, Co-Pilot, Lumi and Dentigo)
     next: { title: string; link: string }
 }
 
 const SECTIONS = [
     ["brief", "Brief"],
     ["methods", "Methods"], // methods, research and ecosystem: only on pages that have them
+    ["analysis", "Analysis"], // analysis, evidence, limits and planned: only with a research layer
     ["research", "Research"],
+    ["evidence", "Evidence"],
     ["understanding", "Understanding"],
     ["ecosystem", "Ecosystem"],
     ["did", "What I did"],
     ["process", "Process"],
+    ["limits", "Limits"],
     ["reflection", "Reflection"],
+    ["planned", "Planned study"],
 ]
+const LAYER = ["analysis", "evidence", "limits", "planned"]
 
 const CSS = `
 .cs{--edge:rgba(255,255,255,.72);--rail:188px;--gut:clamp(16px,2.6vw,40px);
@@ -73,7 +80,10 @@ const CSS = `
 .cs-top h1.long{line-height:1}
 .cs-top .cs-head{margin:16px 0 0;max-width:46ch;font-size:var(--t-lead);font-weight:500;line-height:1.45}
 .cs-meta{margin:0 0 14px;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--ai)}
-.cs-top.phone{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:center}
+/* phone screens as a hero: the same wide frame as a video hero, with the main screen in the middle and one either side */
+.cs-stage{position:relative;box-sizing:border-box;width:100%;max-width:calc(100vh * var(--ar));aspect-ratio:var(--ar);display:flex;align-items:center;justify-content:center;gap:5%;border-radius:clamp(12px,1.4vw,20px);overflow:hidden;background:radial-gradient(60% 90% at 50% 55%,color-mix(in srgb,var(--ai) 30%,#fff),transparent),linear-gradient(160deg,#fff6f2,color-mix(in srgb,var(--ai) 22%,#fff));box-shadow:0 0 0 1px rgba(40,50,90,.08),0 32px 64px -32px rgba(40,50,110,.5)}
+.cs-stage .cs-clip{flex:none;width:23%}
+.cs-stage .cs-clip.side{width:19%}
 .cs-sec{display:flex;flex-direction:column;gap:clamp(22px,2.6vw,34px);scroll-margin-top:32px}
 .cs-eye{margin:0;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--quiet)}
 /* the shared scale (css/brand.css): a section opens with an h3 statement; the steps inside it read at lead size */
@@ -114,7 +124,6 @@ const CSS = `
 .cs-phones figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 .cs-phones .cs-clip{max-width:calc(92vh * 0.449);margin:0 auto}
 .cs-phones figcaption{text-align:center;font-size:var(--t-small);font-weight:500;color:var(--soft)}
-.cs-top.phone .cs-clip{width:min(29vw,calc(84vh * 0.449));min-width:250px}
 .cs-proc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 .cs-proc>*{grid-column:span 2}
 @media (min-width:1041px){.cs-proc>:nth-child(3n+1):nth-last-child(4),.cs-proc>:nth-child(3n+1):nth-last-child(4)~*,.cs-proc>:nth-child(3n+1):nth-last-child(2),.cs-proc>:nth-child(3n+2):last-child{grid-column:span 3}}
@@ -160,8 +169,9 @@ const CSS = `
   .cs-proc>*{grid-column:span 3}
 }
 @media (max-width:680px){
-  .cs-top.phone{grid-template-columns:1fr}
-  .cs-top.phone .cs-clip{width:min(100%,340px);margin:0 auto}
+  .cs-stage{aspect-ratio:auto;padding:24px}
+  .cs-stage .cs-clip{width:min(100%,260px)}
+  .cs-stage .cs-clip.side{display:none}
   .cs-back{padding:0 14px}
   .cs-phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut) * -1);padding:0 var(--gut) 8px;gap:12px}
   .cs-phones figure{flex:0 0 74vw;scroll-snap-align:center}
@@ -345,6 +355,7 @@ export default function CaseStudy(p: Props) {
     return (
         <div className="cs" style={theme}>
             <style>{CSS}</style>
+            {p.layer ? <LayerStyle deep={p.layer.deep} /> : null}
             <aside className={p.company ? "cs-rail has-co" : "cs-rail"}>
                 <a className="cs-back" href={p.backLink}>
                     ← Back to work
@@ -356,7 +367,7 @@ export default function CaseStudy(p: Props) {
                     </p>
                 ) : null}
                 <nav aria-label="Contents">
-                    {SECTIONS.filter(([id]) => (id !== "ecosystem" || p.ecosystem) && (id !== "methods" || p.methods) && (id !== "research" || p.research) && (id !== "process" || p.process.length)).map(([id, label]) => (
+                    {SECTIONS.filter(([id]) => (id !== "ecosystem" || p.ecosystem) && (id !== "methods" || p.methods) && (id !== "research" || p.research) && (id !== "process" || p.process.length) && (!LAYER.includes(id) || p.layer)).map(([id, label]) => (
                         <a key={id} href={`#${id}`} className={on === id ? "on" : ""} aria-current={on === id ? "true" : undefined}>
                             {label}
                         </a>
@@ -365,29 +376,30 @@ export default function CaseStudy(p: Props) {
             </aside>
 
             <main className="cs-main">
-                {p.hero.phone ? (
-                    <header className="cs-top phone">
-                        {heading}
-                        <Clip clip={p.hero} cls="phone" />
-                    </header>
-                ) : (
-                    <header className="cs-top">
-                        {heading}
-                        {p.hero.link ? (
-                            <a className="cs-live" href={p.hero.link} target="_blank" rel="noopener noreferrer">
-                                <i aria-hidden="true" />
-                                {p.hero.title}
-                                <span aria-hidden="true">↗</span>
-                                <em className="sr">(opens in a new tab)</em>
-                            </a>
-                        ) : p.hero.title ? (
-                            <p className="cs-state">
-                                <b>{p.hero.title}</b>
-                            </p>
-                        ) : null}
+                <header className="cs-top">
+                    {heading}
+                    {p.hero.link ? (
+                        <a className="cs-live" href={p.hero.link} target="_blank" rel="noopener noreferrer">
+                            <i aria-hidden="true" />
+                            {p.hero.title}
+                            <span aria-hidden="true">↗</span>
+                            <em className="sr">(opens in a new tab)</em>
+                        </a>
+                    ) : p.hero.title ? (
+                        <p className="cs-state">
+                            <b>{p.hero.title}</b>
+                        </p>
+                    ) : null}
+                    {p.hero.phones ? (
+                        <div className="cs-stage" style={{ "--ar": p.hero.ratio } as React.CSSProperties}>
+                            <Clip clip={p.hero.phones[0]} cls="phone side" />
+                            <Clip clip={p.hero} cls="phone" />
+                            <Clip clip={p.hero.phones[1]} cls="phone side" />
+                        </div>
+                    ) : (
                         <Clip clip={p.hero} cls="wide" ratio={p.hero.ratio || p.ratio} />
-                    </header>
-                )}
+                    )}
+                </header>
 
                 <section className="cs-sec" id="brief">
                     <div className="cs-brief">
@@ -441,13 +453,17 @@ export default function CaseStudy(p: Props) {
                     ) : null}
                 </section>
 
+                {p.layer ? <Glance g={p.layer.glance} /> : null}
+
                 {p.methods ? (
                     <section className="cs-sec" id="methods">
                         <p className="cs-eye">Research methods</p>
                         <p className="cs-state">{p.methods.statement}</p>
-                        <ResearchMethods m={p.methods} />
+                        <ResearchMethods m={p.methods} part={p.layer?.analysis.path ? "methods" : undefined} />
                     </section>
                 ) : null}
+
+                {p.layer ? <Analysis a={p.layer.analysis} m={p.methods} /> : null}
 
                 {p.research ? (
                     <section className="cs-sec" id="research">
@@ -456,6 +472,8 @@ export default function CaseStudy(p: Props) {
                         <ResearchFolders folders={p.research.folders} />
                     </section>
                 ) : null}
+
+                {p.layer ? <Evidence e={p.layer.evidence} /> : null}
 
                 <section className="cs-sec" id="understanding">
                     <p className="cs-eye">Understanding the pain point</p>
@@ -492,6 +510,7 @@ export default function CaseStudy(p: Props) {
                     ) : null}
                     {p.build?.length ? <Build steps={p.build} onOpen={open} /> : null}
                     {p.didNote ? <p className="cs-small">{p.didNote}</p> : null}
+                    {p.layer?.built ? <Built b={p.layer.built} /> : null}
                     <div className="cs-did">
                         {p.did.map((d) => (
                             <article className="cs-item" key={d.lead}>
@@ -575,19 +594,26 @@ export default function CaseStudy(p: Props) {
                     ) : null}
                 </dialog>
 
+                {p.layer ? <Limits l={p.layer.limits} /> : null}
+
                 <section className="cs-sec" id="reflection">
                     <p className="cs-eye">Reflection</p>
                     {p.gaps ? <GapBridge g={p.gaps} /> : null}
                     {p.story?.reflection ? (p.gaps ? <h3 className="cs-refl-h">{p.story.reflection}</h3> : <p className="cs-state">{p.story.reflection}</p>) : null}
-                    <div className="cs-refl">
-                        {p.reflection.map((r) => (
-                            <div className="cs-card" key={r.label}>
-                                <p className="cs-eye">{r.label}</p>
-                                <p>{r.text}</p>
-                            </div>
-                        ))}
-                    </div>
+                    {p.reflection.length ? (
+                        <div className="cs-refl">
+                            {p.reflection.map((r) => (
+                                <div className="cs-card" key={r.label}>
+                                    <p className="cs-eye">{r.label}</p>
+                                    <p>{r.text}</p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : null}
                 </section>
+
+                {p.layer ? <Planned p={p.layer.planned} /> : null}
+                {p.layer?.references ? <References r={p.layer.references} /> : null}
 
                 <a className="cs-next" href={p.next.link}>
                     <div>

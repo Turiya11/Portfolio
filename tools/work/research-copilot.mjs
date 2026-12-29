@@ -299,7 +299,6 @@ export const copilot = {
     story: {
         did: "So I designed a co-pilot that stays calm, steps up only as tiredness or stress persists, and fits the driver's eyes and hands.",
         process: "The work behind those screens.",
-        reflection: "What I expect, and how I'd find out.",
     },
     why: {
         title: "Designed around the driver's body",
@@ -329,9 +328,5 @@ export const copilot = {
         { label: "Where nobody plays yet", image: img("gap.png") },
         { label: "Causal loops of driver fatigue", image: img("loop.png") },
     ],
-    reflection: [
-        { label: "What I expect", text: "Graded cues get dismissed less often than one loud alert, and a rest-stop offer is accepted more than a plain warning. These are hypotheses, not results." },
-        { label: "How I'd find out", text: "A night-drive simulator with 8–12 drivers, eye tracking on every glance, and shadow mode logging when it would have alerted." },
-        { label: "Risks to watch", text: "False alarms add stress, a blocked camera must say so, and drivers must feel in control of their own data." },
-    ],
+    reflection: [], // what I expect and how I'd find out are in the planned study (research-layers.mjs)
 }
