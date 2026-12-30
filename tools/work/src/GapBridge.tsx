@@ -21,11 +21,11 @@ const CSS = `
 .gp-card span{font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:rgba(38,38,38,.55)}
 .gp-card b{font-size:var(--t-body);font-weight:600;line-height:1.35;color:#262626}
 .gp-card p{margin:0;font-size:var(--t-small);line-height:1.5;color:#3a3d4a}
-.gp-card q{display:block;margin-top:auto;padding-top:6px;border-top:1px dashed rgba(38,38,38,.18);font-size:var(--t-small);line-height:1.45;color:rgba(38,38,38,.7);quotes:none}
+.gp-card q{display:block;margin-top:auto;padding-top:6px;border-top:1px dashed rgba(38,38,38,.18);font-size:var(--t-small);line-height:1.5;color:rgba(38,38,38,.7);quotes:none}
 .gp-gap{background:#FFD6E0}
 .gp-fix{background:#fffefa}
 .gp-how{background:var(--ai);box-shadow:0 18px 30px -18px rgba(60,40,150,.6)}
-.gp-how span{color:rgba(255,255,255,.75)}.gp-how p{color:#fff;font-size:var(--t-body);line-height:1.45}
+.gp-how span{color:rgba(255,255,255,.75)}.gp-how p{color:#fff;font-size:var(--t-body);line-height:1.5}
 .gp-arrow{align-self:center;justify-self:center;width:40px;height:20px}
 .gp-note{margin:4px 0 0;font-size:var(--t-small);color:var(--soft)}
 @media (max-width:900px){

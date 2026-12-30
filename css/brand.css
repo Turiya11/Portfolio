@@ -10,6 +10,9 @@
      Mona Sans: 400 text · 500 tags and small UI · 600 headings, buttons, labels
      Caveat: always --hand-w
 
+   Anything read as a sentence is Mona Sans. Paragraphs side by side share one size (--t-body, line-height 1.5).
+   Caveat is only for short labels: eyebrows, kickers, hints, captions and what visitors write.
+
    A section header is always: Caveat eyebrow, then a display title.
    Sizes come from the scale below. Only words that grow with a sticky or a card work out their own.
    Mock screens inside the project cards are product UI, so they keep their own sizes, and a case study's

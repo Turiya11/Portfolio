@@ -78,7 +78,7 @@ const CSS = `
 .cs-top{display:flex;flex-direction:column;gap:clamp(24px,3vw,36px)}
 .cs-top h1{margin:0;font-size:var(--t-display);font-weight:600;letter-spacing:var(--ls-display);line-height:1}
 .cs-top h1.long{line-height:1}
-.cs-top .cs-head{margin:16px 0 0;max-width:46ch;font-size:var(--t-lead);font-weight:500;line-height:1.45}
+.cs-top .cs-head{margin:16px 0 0;max-width:46ch;font-size:var(--t-lead);font-weight:400;line-height:1.5}
 .cs-meta{margin:0 0 14px;font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--ai)}
 /* phone screens as a hero: the same wide frame as a video hero, with the main screen in the middle and one either side */
 .cs-stage{position:relative;box-sizing:border-box;width:100%;max-width:calc(100vh * var(--ar));aspect-ratio:var(--ar);display:flex;align-items:center;justify-content:center;gap:5%;border-radius:clamp(12px,1.4vw,20px);overflow:hidden;background:radial-gradient(60% 90% at 50% 55%,color-mix(in srgb,var(--ai) 30%,#fff),transparent),linear-gradient(160deg,#fff6f2,color-mix(in srgb,var(--ai) 22%,#fff));box-shadow:0 0 0 1px rgba(40,50,90,.08),0 32px 64px -32px rgba(40,50,110,.5)}

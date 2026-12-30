@@ -343,7 +343,7 @@ const CSS = `
 .rm-stop{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .rm-stop .rm-ring{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#fff;color:${INK};box-shadow:0 0 0 1px rgba(30,35,60,.08),0 8px 16px -10px rgba(30,35,60,.4)}
 .rm-stop b{font-size:var(--t-small);font-weight:600;line-height:1.3}
-.rm-sticky{width:100%;max-width:220px;margin:0;padding:12px 13px 15px;border-radius:3px 3px 10px 3px;font-size:var(--t-small);font-weight:500;line-height:1.4;color:#262626;text-align:left;
+.rm-sticky{width:100%;max-width:220px;margin:0;padding:12px 13px 15px;border-radius:3px 3px 10px 3px;font-size:var(--t-body);font-weight:500;line-height:1.5;color:#262626;text-align:left;
   box-shadow:0 1px 1px rgba(0,0,0,.06),0 10px 16px -10px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
 .rm-sticky:hover{transform:scale(1.04)}
 .rm-stop p.rm-did{margin:0;max-width:220px;font-size:var(--t-small);line-height:1.45;color:var(--soft)}
@@ -353,7 +353,7 @@ const CSS = `
 .rm-chain{display:flex;align-items:stretch;margin:0;padding:8px 0 0;list-style:none}
 .rm-link{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
 .rm-link .rm-lab{align-self:flex-start;margin:0;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.85);font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:#4b5563}
-.rm-link .rm-sticky{flex:1;max-width:none;font-size:var(--t-body);line-height:1.45;padding:16px 16px 20px}
+.rm-link .rm-sticky{flex:1;max-width:none;padding:16px 16px 20px}
 .rm-link.last .rm-sticky{background:var(--ai)!important;color:#fff;box-shadow:0 18px 30px -18px rgba(60,40,150,.7)}
 .rm-chain .rm-arrow{align-self:center;margin:30px 2px 0}
 .rm-star{position:absolute;top:-14px;right:-10px;width:34px;height:34px;color:#f2b632}

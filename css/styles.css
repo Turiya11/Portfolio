@@ -3772,10 +3772,9 @@ button {
 }
 .ab-card dd {
     margin: 0;
-    font-family: var(--hand);
-    font-size: var(--t-hand);
-    font-weight: var(--hand-w);
-    line-height: 1;
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: 1.5;
     text-align: right;
     color: var(--ink);
 }
@@ -4042,18 +4041,6 @@ button {
     font-weight: 400;
     line-height: 1.5;
     color: var(--ink);
-}
-.ab-hello__cell--lead p {
-    font-size: var(--t-lead);
-    font-weight: 400;
-    line-height: 1.5;
-}
-.ab-hello__cell--belief p {
-    font-family: var(--hand);
-    font-size: var(--t-hand-lg);
-    font-weight: var(--hand-w);
-    line-height: 1.04;
-    color: var(--accent);
 }
 /* highlighter strokes */
 .ab-said {
@@ -4503,16 +4490,6 @@ button {
     .ab-hello__cell {
         padding-block: 6px;
     }
-    .ab-hello__cell p {
-        font-size: var(--t-small);
-        line-height: 1.36;
-    }
-    .ab-hello__cell--lead p {
-        font-size: var(--t-body);
-    }
-    .ab-hello__cell--belief p {
-        font-size: var(--t-hand);
-    }
 }
 /* short laptop screens: the photo cell takes two rows, so the folder still fits the screen */
 @media (min-width: 900px) and (max-height: 840px), (min-width: 900px) and (max-width: 1100px) and (max-height: 900px) {
@@ -4529,8 +4506,6 @@ button {
     .ab-hello__cell {
         padding-block: 10px;
     }
-    .ab-hello__cell--lead p {
-}
     .ab-hello__loves {
         min-height: 92px;
     }
@@ -5896,12 +5871,6 @@ button.ab-day {
     .ab-hello__cell--lead {
         border-top: 0;
     }
-    .ab-hello__cell p {
-}
-    .ab-hello__cell--lead p {
-}
-    .ab-hello__cell--belief p {
-}
     .ab-hello__loves {
         min-height: 0;
         max-width: 400px;

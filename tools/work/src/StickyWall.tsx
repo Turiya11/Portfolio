@@ -16,8 +16,8 @@ const CSS = `
 .sw-col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sw-lab{align-self:flex-start;margin:0 0 2px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.85);
   box-shadow:0 1px 0 rgba(0,0,0,.04);font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:#4b5563}
-.sw-note{margin:0;padding:13px 14px 16px;border-radius:3px 3px 10px 3px;font-family:var(--hand);font-size:var(--t-hand);font-weight:var(--hand-w);
-  line-height:1.12;color:#262626;box-shadow:0 1px 1px rgba(0,0,0,.06),0 10px 16px -10px rgba(0,0,0,.35);
+.sw-note{margin:0;padding:13px 14px 16px;border-radius:3px 3px 10px 3px;font-size:var(--t-body);font-weight:500;
+  line-height:1.5;color:#262626;box-shadow:0 1px 1px rgba(0,0,0,.06),0 10px 16px -10px rgba(0,0,0,.35);
   transition:transform .35s cubic-bezier(.2,.9,.25,1),box-shadow .35s ease;overflow-wrap:anywhere}
 .sw-note:hover{transform:scale(1.04);box-shadow:0 2px 2px rgba(0,0,0,.06),0 18px 26px -12px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.sw-note{transition:none}}
