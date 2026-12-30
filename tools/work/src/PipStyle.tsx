@@ -49,19 +49,21 @@ const CSS = `
 .ps-why p{margin:0;font-size:var(--t-small);line-height:1.5;color:var(--soft)}
 .ps-why i{display:block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,transparent 9%),linear-gradient(135deg,var(--np),var(--lp));box-shadow:0 0 14px rgba(255,126,219,.55)}
 .ps-scroll{position:relative;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;border-radius:28px}
-.ps-board{min-width:1080px;display:flex;flex-direction:column;gap:18px;padding:clamp(18px,2vw,26px);border-radius:28px;background:#F5F2EA;box-shadow:0 0 0 1px rgba(30,35,60,.06),0 30px 60px -40px rgba(30,35,60,.45);font-family:"Montserrat",var(--sans)}
+.ps-board{min-width:1080px;display:flex;flex-direction:column;gap:18px;padding:clamp(18px,2vw,26px);border-radius:28px;background:#F5F2EA;box-shadow:0 0 0 1px rgba(30,35,60,.06),0 30px 60px -40px rgba(30,35,60,.45)}
+/* the board's own words are in the site's font; the samples are in Pip's */
+.ps-type strong,.ps-b,.ps-row,.ps-chips,.ps-field div,.ps-tabs,.ps-orbcard div > i{font-family:"Montserrat",var(--sans)}
 .ps-top{display:grid;grid-template-columns:330px 1fr 290px;gap:18px;align-items:stretch}
 .ps-dark{border-radius:20px;background:var(--ink2);color:#F8F8FF;padding:20px 20px 18px}
 .ps-h{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lp)}
 .ps-tok{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:4px 12px;padding:6px 0}
 .ps-tok i{width:34px;height:34px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .ps-tok b{display:block;font-size:14px;font-weight:600;line-height:1.15}
-.ps-tok span{display:block;font-size:11.5px;color:var(--sf);opacity:.85}
-.ps-tok code{font:500 12px/1 "Montserrat",var(--sans);color:var(--sf)}
+.ps-tok span{display:block;font-size:var(--t-label);color:var(--sf);opacity:.85}
+.ps-tok code{font:500 var(--t-label)/1 var(--sans);color:var(--sf)}
 .ps-stk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--sf)}
 .ps-stk i{width:30px;height:30px;border-radius:6px}
 .ps-grad{display:flex;gap:10px;margin-top:12px}
-.ps-grad div{flex:1;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--sf)}
+.ps-grad div{flex:1;display:flex;flex-direction:column;gap:5px;font-size:var(--t-label);color:var(--sf)}
 .ps-grad i{height:26px;border-radius:999px}
 .ps-pip{position:relative;display:flex;flex-direction:column;border-radius:20px;background:radial-gradient(120% 90% at 50% 20%,#241a45 0,#120f26 55%,#0B0A1A 100%);overflow:hidden;min-height:470px}
 .ps-pip .ps-h{position:absolute;left:20px;top:18px;z-index:2}
@@ -89,7 +91,7 @@ const CSS = `
 .ps-mid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
 .ps-type{display:flex;flex-direction:column;gap:6px}
 .ps-type div{display:grid;grid-template-columns:120px 1fr;align-items:baseline;gap:14px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.ps-type span{font-size:11.5px;color:var(--sf);line-height:1.3}
+.ps-type span{font-size:var(--t-label);color:var(--sf);line-height:1.3}
 .ps-type strong{color:#F8F8FF;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-rules{display:flex;flex-direction:column;gap:10px}
 .ps-rules div{padding:14px 16px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(183,148,246,.18)}
@@ -97,7 +99,7 @@ const CSS = `
 .ps-rules p{margin:0;font-size:12px;line-height:1.55;color:var(--sf)}
 .ps-comp{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;align-items:start}
 .ps-cell{display:flex;flex-direction:column;gap:10px}
-.ps-cell > span{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--lp)}
+.ps-cell > span{font-size:var(--t-label);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--lp)}
 .ps-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(183,148,246,.16)}
 .ps-row .o{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--np),var(--lp));box-shadow:0 0 14px rgba(255,126,219,.6);font-size:14px;font-weight:700;color:#2a0f2a}
 .ps-row b{display:block;font-size:13.5px;font-weight:600;color:#F8F8FF}
@@ -106,7 +108,7 @@ const CSS = `
 .ps-chips{display:flex;flex-wrap:wrap;gap:6px}
 .ps-chips i{padding:5px 11px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--sf);box-shadow:inset 0 0 0 1px rgba(183,148,246,.4)}
 .ps-chips i.on{background:var(--pp);color:#fff;box-shadow:none}
-.ps-field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--sf)}
+.ps-field{display:flex;flex-direction:column;gap:5px;font-size:var(--t-label);color:var(--sf)}
 .ps-field div{height:40px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px;background:#0F0E1F;box-shadow:inset 0 0 0 1px rgba(183,148,246,.3);font-size:13px;color:#F8F8FF}
 .ps-field.focus div{box-shadow:inset 0 0 0 1.5px var(--tg),0 0 12px rgba(0,209,193,.35)}
 .ps-tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 6px;border-radius:18px;background:var(--panel)}
@@ -115,7 +117,7 @@ const CSS = `
 .ps-tabs span i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.6px currentColor}
 .ps-tabs span.on i{background:radial-gradient(circle,currentColor 0 35%,transparent 38%)}
 .ps-orbcard{display:flex;gap:18px;align-items:flex-start}
-.ps-orbcard div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--sf)}
+.ps-orbcard div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--t-label);color:var(--sf)}
 .ps-orbcard div > i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-style:normal;font-size:18px;font-weight:700;color:#2a0f2a;background:linear-gradient(135deg,var(--np),var(--lp));box-shadow:0 0 18px rgba(255,126,219,.6)}
 .ps-orbcard div > i.act{box-shadow:0 0 0 3px var(--ink2),0 0 0 5px var(--tg),0 0 20px rgba(0,209,193,.5)}
 .ps-hint{display:none;margin:0;font-size:var(--t-small);color:var(--soft)}

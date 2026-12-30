@@ -77,7 +77,6 @@ const brain = document.getElementById("brain")
 const $ = (s) => brain.querySelector(s)
 const layer = $(".brain__notes")
 const slab = $(".slab")
-const stint = $(".stint") // where I've worked
 const me = $(".brain__me")
 const turiya = pixelMe(me, { calm, onScale: () => had[0] && wall() })
 const ask = $(".brain__ask")
@@ -85,7 +84,7 @@ const ways = $(".brain__ways")
 const dock = $(".dock")
 const pad = $(".pad")
 
-const OTHERS = ".bn, .dock, .slab, .stint, .pad" // what can lie over me
+const OTHERS = ".bn, .dock, .slab, .pad" // what can lie over me
 
 let W = 0, H = 0, S = 160, compact = false
 let state = "noise"
@@ -160,7 +159,7 @@ const SPINE = 0.55 // ...and how far across it I'm standing: the laptop reaches 
 let guests = [] // the first places for a visitor's notes, on big screens
 let blocks = [] // what has to stay clear, as [x, y, half width, half height]
 
-const cards = () => [slab, stint, ask].map((el) => `${el.offsetWidth}x${el.offsetHeight}`).join()
+const cards = () => [slab, ask].map((el) => `${el.offsetWidth}x${el.offsetHeight}`).join()
 let fitted = "" // how big those were when everything was last placed
 
 // The portrait stands in the middle, and everything else takes the room that's left on either side of it
@@ -229,7 +228,6 @@ const keepOut = (figure, others) => {
     const tip = compact ? 0 : Math.max(0, ways.offsetLeft + ways.offsetWidth - W / 2 - 160)
     blocks = [
         [slab.offsetLeft, slab.offsetTop, slab.offsetWidth / 2, slab.offsetHeight / 2],
-        [stint.offsetLeft, stint.offsetTop, stint.offsetWidth / 2, stint.offsetHeight / 2],
         figure,
         ...others,
         [W / 2, 0, 250, 70], // the nav
@@ -241,7 +239,7 @@ const keepOut = (figure, others) => {
 // the page's left and right margin: the same line the timeline, the work, the archive and the footer start on.
 // Very wide screens get a little more room than the rest of the page
 const edge = () => Math.min(Math.max(0, (W - 1280) / 2) + clamp(W * 0.04, 16, 40), W * 0.0834)
-// the headline and where I've worked sit on cards of one width
+// the card: who I am, and where I've worked
 function column(w) {
     brain.style.setProperty("--side-w", `${w.toFixed(1)}px`)
     brain.style.setProperty("--card-w", `${w.toFixed(1)}px`)
@@ -253,7 +251,7 @@ const sizeUp = (s) => {
     brain.style.setProperty("--board-s", `${S.toFixed(1)}px`)
 }
 
-// big screens: three columns between the page's margins. The cards on the left and the stickies on the right are one block,
+// big screens: three columns between the page's margins. The card on the left and the stickies on the right are one block,
 // level at the top and at the bottom, with the pad under it; the portrait is as tall as all of that. One gap everywhere
 function beside(roof, floor, heap, homes) {
     const E = edge()
@@ -264,18 +262,17 @@ function beside(roof, floor, heap, homes) {
     const lefts = W / 2 - wide * SPINE - aside - E, rights = W / 2 - wide * (1 - SPINE) - aside - E
     const cols = rights >= 3 * 96 + G * 2 ? ASKED : 2
     column(Math.min(lefts, 660))
-    const work = stint.offsetHeight, head = ask.offsetHeight + 10
+    const head = ask.offsetHeight + 10
 
     // as big as the column allows, and small enough for the block and the pad to fit the height
     sizeUp(clamp(Math.min((rights - G * (cols - 1)) / cols, (room - G * 2 - head) / 3), 92, 200))
-    const block = Math.max(S * 2 + G + head, slab.offsetHeight + G + work)
-    slab.style.minHeight = `${(block - G - work).toFixed(1)}px`
+    const block = Math.max(S * 2 + G + head, slab.offsetHeight)
+    slab.style.minHeight = `${block.toFixed(1)}px`
     const all = block + G + pad.offsetHeight
     const top = roof + Math.max(0, (room - all) / 2)
     const figure = stand(Math.min(all, wide * TALL), top + all)
 
-    put(slab, E + slab.offsetWidth / 2, top + (block - G - work) / 2)
-    put(stint, E + stint.offsetWidth / 2, top + block - work / 2)
+    put(slab, E + slab.offsetWidth / 2, top + block / 2)
     put(pad, E, top + block + G)
     pad.classList.toggle("opens-down", top + block + G + 250 < H) // over nothing, if there's room
 
@@ -306,9 +303,9 @@ function stacked(roof, floor, heap, homes) {
     const size = phone ? Math.min(190, (Math.min(W - 28, 580) + g) / cols - g) : Math.min(S * 1.3, (W - edge() * 2 + g) / cols - g)
     const wide = cols * (size + g) - g // the column
     column(wide)
-    const glass = slab.offsetHeight, work = stint.offsetHeight, head = ask.offsetHeight + (phone ? 7 : 10)
+    const glass = slab.offsetHeight, head = ask.offsetHeight + (phone ? 7 : 10)
     const high = phone ? 66 : size
-    const room = floor - roof - glass - work - gap * 2
+    const room = floor - roof - glass - gap
     // one row of notes under the question, if it leaves the portrait a good size
     const most = Math.min(room, (wide - 2 * (S + 8)) * TALL)
     const under = gap + head + high
@@ -327,9 +324,7 @@ function stacked(roof, floor, heap, homes) {
     })
     y += h
     put(slab, W / 2, y + glass / 2)
-    y += glass + gap * 0.8
-    put(stint, W / 2, y + work / 2)
-    y += work + gap
+    y += glass + gap
     ask.hidden = !k
     put(ask, W / 2, y)
     brain.style.setProperty("--ask-w", `${wide.toFixed(1)}px`)
@@ -1130,7 +1125,7 @@ function start() {
     }
     document.fonts?.ready.then(refit)
     const cardSize = new ResizeObserver(() => cards() !== fitted && refit())
-    for (const el of [slab, stint]) cardSize.observe(el)
+    for (const el of [slab]) cardSize.observe(el)
 
     new IntersectionObserver(([e]) => {
         const was = seen

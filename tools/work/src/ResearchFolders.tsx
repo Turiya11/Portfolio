@@ -89,9 +89,9 @@ const CSS = `
 mark.rf-hl{padding:0 .12em;margin:0 -.04em;border-radius:.25em;font-weight:600;color:var(--ink);background:linear-gradient(100deg,rgba(255,224,102,.0) 0,rgba(255,224,102,.85) .4em,rgba(255,214,79,.8) 100%) no-repeat 0 62%/0% 74%;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .9s cubic-bezier(.6,.05,.25,1);transition-delay:var(--hd,.6s)}
 mark.rf-hl.on{background-size:100% 74%}
 .rf-quote{position:relative;margin:0;padding:22px 26px 22px 70px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--ai) 11%,#fff),#fdecef);font-size:var(--t-h3);font-weight:600;letter-spacing:var(--ls-h3);line-height:1.3;color:var(--ink);overflow:hidden}
-.rf-quote:before{content:'\\201C';position:absolute;left:18px;top:2px;font:700 76px/1 Georgia,serif;color:var(--ai);opacity:.55}
+.rf-quote:before{content:'\\201C';position:absolute;left:18px;top:2px;font:600 76px/1 var(--sans);color:var(--ai);opacity:.55}
 .rf-note{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 16px;border-radius:12px;background:rgba(30,35,60,.05);font-size:var(--t-small);font-weight:400;line-height:1.5;color:var(--soft)}
-.rf-note:before{content:'i';flex:none;display:grid;place-items:center;width:18px;height:18px;margin-top:2px;border-radius:50%;background:color-mix(in srgb,var(--ai) 16%,#fff);color:var(--ai);font:700 11px/1 Georgia,serif}
+.rf-note:before{content:'i';flex:none;display:grid;place-items:center;width:18px;height:18px;margin-top:2px;border-radius:50%;background:color-mix(in srgb,var(--ai) 16%,#fff);color:var(--ai);font:600 11px/1 var(--sans)}
 .rf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .rf-stat{position:relative;padding:18px;border-radius:16px;background:linear-gradient(160deg,#fff 40%,color-mix(in srgb,var(--ai) 9%,#fff));box-shadow:0 0 0 1px rgba(30,35,60,.07);overflow:hidden;transition:transform .25s,box-shadow .25s}
 .rf-stat:hover{transform:translateY(-2px);box-shadow:0 0 0 1px color-mix(in srgb,var(--ai) 30%,transparent),0 14px 26px -18px color-mix(in srgb,var(--ai) 70%,transparent)}

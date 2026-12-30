@@ -153,8 +153,8 @@
 }
 .bn__kick {
     font-family: var(--hand);
-    font-size: calc(var(--u) * 0.11);
-    font-weight: 600;
+    font-size: calc(var(--u) * 0.125);
+    font-weight: var(--hand-w);
     line-height: 1;
     white-space: nowrap;
     color: var(--accent);
@@ -164,7 +164,7 @@
     font-size: calc(var(--u) * 0.103);
     font-weight: 600;
     line-height: 1.17;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ls-h3);
     text-wrap: balance;
 }
 /* phones: low, wide stickies. The writing follows the height, so two lines always fit */
@@ -338,7 +338,7 @@
     position: absolute;
     inset: auto 0 4.5%;
     font-family: var(--hand);
-    font-size: calc(var(--s) * 0.1);
+    font-size: calc(var(--s) * 0.108);
     letter-spacing: 0;
     line-height: 1.1;
     text-align: center;
@@ -421,8 +421,8 @@
 }
 .pad__top span {
     font-family: var(--hand);
-    font-size: max(17px, var(--w) * 0.17);
-    font-weight: 600;
+    font-size: var(--t-hand-sm);
+    font-weight: var(--hand-w);
     line-height: 1.1;
 }
 .pad__stack:is(:hover, :focus-visible) .pad__top {
@@ -440,8 +440,8 @@
     flex-direction: column;
     margin: 0;
     font-family: var(--hand);
-    font-size: 24px;
-    font-weight: 600;
+    font-size: var(--t-hand);
+    font-weight: var(--hand-w);
     line-height: 1;
     white-space: nowrap;
     color: var(--accent);
@@ -499,8 +499,8 @@
     resize: none;
     background: none;
     font-family: var(--hand);
-    font-size: 27px;
-    font-weight: 600;
+    font-size: var(--t-hand-lg);
+    font-weight: var(--hand-w);
     line-height: 1.08;
     color: var(--ink);
     -webkit-user-select: text;
@@ -516,7 +516,7 @@
     justify-content: space-between;
 }
 .pad__left {
-    font-size: 13px;
+    font-size: var(--t-label);
     line-height: 1.15;
 }
 .pad__pin {
@@ -525,7 +525,7 @@
     border-radius: 99px;
     background: var(--ink);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--t-small);
     font-weight: 600;
     line-height: 1.1;
     color: #fff;
@@ -602,7 +602,7 @@
     top: 32%; /* brain.js places it beside the portrait, or under it */
     z-index: 2000;
     display: flex;
-    align-items: center; /* js/brain.js makes it as tall as the stickies beside it */
+    align-items: stretch; /* js/brain.js makes it as tall as the stickies beside it */
     width: var(--card-w, max-content);
     max-width: calc(100% - 28px);
     translate: -50% -50%;
@@ -620,32 +620,35 @@
     border-radius: calc(var(--r) - var(--rim));
     box-shadow: 0 0 16px 8px rgba(250, 248, 255, 0.5);
 }
-.brain:not([data-state="noise"]) :is(.slab, .stint),
-.brain:is(.is-waking, .is-forming) :is(.slab, .stint) {
+.brain:not([data-state="noise"]) .slab,
+.brain:is(.is-waking, .is-forming) .slab {
     opacity: 0;
     visibility: hidden;
 }
-.brain.is-waking :is(.slab, .stint) {
+.brain.is-waking .slab {
     scale: 0.86;
 }
-.brain:not([data-state="noise"]) :is(.slab, .stint) {
+.brain:not([data-state="noise"]) .slab {
     translate: -50% calc(-50% + 16px);
     scale: 0.985;
     transition: opacity 0.16s ease, translate 0.35s ease, scale 0.35s ease, visibility 0.16s;
 }
 /* the first paint is already asleep: nothing fades out on arrival */
-.brain:not(.is-ready) :is(.slab, .stint, .dock, .pad, .brain__ask) {
+.brain:not(.is-ready) :is(.slab, .dock, .pad, .brain__ask) {
     transition: none;
 }
 .slab__copy {
     position: relative;
-    padding: 26px 36px 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 36px 30px;
 }
 .slab__hello {
     margin: 0;
     font-family: var(--hand);
-    font-size: clamp(24px, 2vw, 32px);
-    font-weight: 500;
+    font-size: var(--t-hand-lg);
+    font-weight: var(--hand-w);
     line-height: 1.1;
     color: var(--accent);
 }
@@ -672,6 +675,7 @@
     font-weight: 600;
     letter-spacing: var(--ls-display);
     line-height: 1.12;
+    padding-bottom: 24px;
 }
 .slab__line {
     display: block;
@@ -712,31 +716,14 @@
 .brain[data-state="noise"]:not(.is-waking) .slab__human path {
     stroke-dashoffset: 0;
 }
-/* where I've worked: three logos on small tiles, then the line that names them. The same glass, only thicker */
+/* where I've worked: the foot of the same card, under a hairline. Three logos, then the line that names them */
 .stint {
-    --r: 24px;
-    position: absolute;
-    left: 50%;
-    top: 60%;
-    z-index: 2000;
     display: flex;
     align-items: center;
     gap: 16px;
-    box-sizing: border-box;
-    width: var(--card-w, max-content); /* as wide as the headline */
-    max-width: calc(100% - 28px);
-    padding: 16px 36px; /* and its words start where the headline does */
-    translate: -50% -50%;
-    background: rgba(250, 248, 255, 0.86);
-    transition:
-        opacity 0.45s ease 0.2s,
-        translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) 0.2s,
-        scale 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s,
-        visibility 0.45s 0.2s;
-}
-.stint__logos,
-.stint p {
-    position: relative; /* over the shine, which would fade them */
+    margin-top: auto;
+    padding-top: 22px;
+    border-top: 1px solid rgba(90, 70, 198, 0.16);
 }
 .stint__logos {
     display: flex;
@@ -885,8 +872,8 @@
     margin: 0;
     translate: -50% 0;
     font-family: var(--hand);
-    font-size: 28px;
-    font-weight: 600;
+    font-size: var(--t-hand-lg);
+    font-weight: var(--hand-w);
     line-height: 1.1;
     white-space: nowrap;
     color: var(--accent);
@@ -904,8 +891,8 @@
     z-index: 1900;
     margin: 0;
     font-family: var(--hand);
-    font-size: 21px;
-    font-weight: 600;
+    font-size: var(--t-hand);
+    font-weight: var(--hand-w);
     line-height: 1.05;
     white-space: nowrap;
     color: var(--accent);
@@ -941,8 +928,8 @@
     max-width: calc(100% - 40px);
     translate: -50% calc(-100% + 14px);
     font-family: var(--hand);
-    font-size: clamp(23px, 2.3vw, 34px);
-    font-weight: 600;
+    font-size: var(--t-hand-xl);
+    font-weight: var(--hand-w);
     line-height: 1.1;
     text-align: center;
     text-wrap: balance;
@@ -973,15 +960,15 @@
     gap: 2px 12px;
 }
 .entry dfn {
-    font-size: clamp(28px, 2.5vw, 38px);
+    font-size: var(--t-h2);
     font-style: normal;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ls-h2);
 }
 .entry__say,
 .entry__root {
-    font-size: clamp(16px, 1.3vw, 19px);
+    font-size: var(--t-body);
     color: var(--soft);
 }
 .entry__root {
@@ -992,7 +979,7 @@
     align-items: center;
     gap: 14px;
     padding: 8px 0 10px;
-    font-size: clamp(16px, 1.3vw, 19px);
+    font-size: var(--t-body);
     font-style: italic;
     font-weight: 500;
     color: var(--accent);
@@ -1013,7 +1000,7 @@
 .entry li {
     position: relative;
     padding-left: 26px;
-    font-size: clamp(17px, 1.4vw, 21px);
+    font-size: var(--t-lead);
     line-height: 1.42;
     text-wrap: pretty;
     counter-increment: sense;
@@ -1022,12 +1009,11 @@
     content: counter(sense);
     position: absolute;
     left: 2px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--accent);
 }
 .entry__field {
     margin-right: 3px;
-    font-size: 0.9em;
     font-style: italic;
     color: var(--soft);
 }
@@ -1058,7 +1044,7 @@
     translate: -50% 0;
     border-radius: 14px;
     background: var(--ink);
-    font-size: 15px;
+    font-size: var(--t-small);
     line-height: 1.35;
     color: #fff;
 }
@@ -1071,17 +1057,20 @@
         --rim: 12px;
     }
     .slab__copy {
-        padding: 16px 24px 18px;
+        padding: 16px 24px 14px;
+    }
+    .slab__hello {
+        font-size: var(--t-hand);
     }
     .slab__title {
         margin-top: 3px;
         font-size: clamp(21px, 7.2vw, 36px);
         line-height: 1.06;
+        padding-bottom: 14px;
     }
     .stint {
-        --r: 18px;
         gap: 11px;
-        padding: 10px 24px;
+        padding-top: 11px;
     }
     .stint p {
         font-size: clamp(12.5px, 3.6vw, 14px);
@@ -1122,21 +1111,18 @@
     }
     .brain__ask {
         gap: 8px;
-        font-size: min(6vw, 24px);
+        font-size: var(--t-hand);
     }
     .brain__meaning .entry {
         padding: 18px 22px 20px;
     }
-    .entry dfn {
-        font-size: 26px;
-    }
     .entry :is(li, .entry__say, .entry__root, .entry__kind) {
-        font-size: 15.5px;
+        font-size: var(--t-body);
     }
     .brain__ways {
         left: 14px;
         bottom: 24px;
-        font-size: 17px;
+        font-size: min(4.4vw, var(--t-hand-sm)) /* beside the dock, even at 360px */;
     }
     .brain__ways .hint--hover {
         display: none;
@@ -1168,7 +1154,7 @@
     }
     .stint {
         gap: 12px;
-        padding: 14px 8px 14px 24px;
+        padding-top: 16px;
     }
     .stint__logos {
         gap: 5px;
@@ -1178,13 +1164,13 @@
         height: 28px;
     }
     .stint p {
-        font-size: clamp(12.5px, (var(--card-w) - 142px) / 12.9, 15px);
+        font-size: clamp(12.5px, (var(--card-w) - 142px) / 12.9, 14px);
     }
 }
 @media (min-width: 801px) and (max-width: 880px) and (orientation: landscape) {
     .stint {
         gap: 9px;
-        padding-inline: 20px 6px;
+        margin-right: -16px; /* the words need the room */
     }
     .stint__logos {
         gap: 4px;

@@ -131,8 +131,6 @@ const hello = () => {
     <div class="ab-hello__cell ab-hello__cell--work"><span class="ab-hello__no" aria-hidden="true">(02)</span><p>${said(h.work)}</p></div>
     <div class="ab-hello__cell ab-hello__cell--beyond"><span class="ab-hello__no" aria-hidden="true">(03)</span><p>${said(h.beyond)}</p></div>
     <div class="ab-hello__loves">
-      ${cutout("sunset", 0, 0.3)}
-      ${cutout("stars", 0, 0.45)}
       ${cutout("palette", 0, 0.6)}
     </div>
     <div class="ab-hello__cell ab-hello__cell--belief"><span class="ab-hello__no" aria-hidden="true">(04)</span><p>${said(h.belief)}</p></div>
@@ -433,7 +431,7 @@ root.addEventListener("click", (e) => {
 const helloEl = root.querySelector(".ab-hello")
 const jump = (e, on) => {
     const k = e.target.closest?.("[data-for]")?.dataset.for
-    if (k) helloEl.querySelector(`[data-cut="${k}"]`).classList.toggle("is-said", on)
+    if (k) helloEl.querySelector(`[data-cut="${k}"]`)?.classList.toggle("is-said", on)
 }
 helloEl.addEventListener("pointerover", (e) => jump(e, true))
 helloEl.addEventListener("pointerout", (e) => jump(e, false))

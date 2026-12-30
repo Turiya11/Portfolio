@@ -22,13 +22,13 @@ const CSS = `
 .sd-kind.R{color:#c0473f}.sd-kind.B{color:#2b7a5b}
 .sd-arc{fill:none;stroke:#3b3f55;stroke-width:1.8}
 .sd-sign circle{fill:#fff;stroke:#3b3f55;stroke-width:1.4}
-.sd-sign text{font:700 15px/1 var(--sans);fill:#3b3f55}
+.sd-sign text{font:600 15px/1 var(--sans);fill:#3b3f55}
 .sd-var rect{fill:#f6f5f2;stroke:rgba(30,35,60,.14)}
 .sd-var text{font:500 14px/1.15 var(--sans);fill:var(--ink)}
 .sd-var.lv rect{fill:var(--ai);stroke:none}
 .sd-var.lv text{fill:#fff;font-weight:600}
 .sd-lvtag,.sd-var.lv .sd-lvtag{font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;fill:var(--ai)}
-.sd-mid{font:700 30px/1 var(--sans)}
+.sd-mid{font:600 30px/1 var(--sans)}
 .sd-mid.R{fill:#c0473f}.sd-mid.B{fill:#2b7a5b}
 .sd-midsub{font:600 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;fill:#8a8a99}
 .sd-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:var(--t-small);color:var(--soft)}

@@ -15,7 +15,7 @@ const INK = "#3b3f55"
 const CSS = `
 .gp{display:flex;flex-direction:column;gap:clamp(18px,2vw,26px);margin:0;padding:0;list-style:none}
 .gp-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr);align-items:stretch}
-.gp-n{align-self:center;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(30,35,60,.08),0 6px 12px -8px rgba(30,35,60,.4);font-size:14px;font-weight:700;color:var(--ai)}
+.gp-n{align-self:center;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(30,35,60,.08),0 6px 12px -8px rgba(30,35,60,.4);font-size:var(--t-small);font-weight:600;color:var(--ai)}
 .gp-card{display:flex;flex-direction:column;gap:8px;padding:16px 16px 18px;border-radius:4px 4px 12px 4px;box-shadow:0 1px 1px rgba(0,0,0,.05),0 12px 20px -12px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
 .gp-card:hover{transform:translateY(-2px)}
 .gp-card span{font-size:var(--t-label);font-weight:600;letter-spacing:var(--ls-caps);text-transform:uppercase;color:rgba(38,38,38,.55)}

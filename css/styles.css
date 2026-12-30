@@ -308,7 +308,7 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand-xl);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--hero-accent);
     transition: color var(--ink-time) ease;
     position: relative;
@@ -518,7 +518,7 @@ button {
     white-space: nowrap;
     font-family: var(--hand);
     font-size: 1.24em;
-    font-weight: 600;
+    font-weight: var(--hand-w);
     line-height: 0.8;
     color: var(--hero-ink);
     transition: color var(--ink-time) ease;
@@ -615,7 +615,7 @@ button {
     padding-left: 6%;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--hero-soft);
     transition:
         opacity 0.6s ease,
@@ -661,7 +661,7 @@ button {
     margin: 18px 0 0;
     font-family: var(--hand);
     font-size: var(--t-hand-sm);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--hero-soft);
     transition:
         opacity 0.6s ease,
@@ -1016,7 +1016,7 @@ button {
     -webkit-backdrop-filter: blur(10px);
     font-family: var(--hand);
     font-size: var(--t-hand-sm);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1;
     color: var(--hero-soft);
     cursor: pointer;
@@ -1167,7 +1167,7 @@ button {
     display: block;
     font-family: var(--hand);
     font-size: var(--t-hand-sm);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--hero-accent);
 }
 
@@ -1351,14 +1351,14 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--accent);
 }
 .jt-hint {
     margin-top: 14px;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--soft);
 }
 .jt-intro h2 {
@@ -1407,7 +1407,7 @@ button {
     text-align: center;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--ink);
     opacity: 0.75;
 }
@@ -1768,7 +1768,7 @@ button {
 .jt-kicker {
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--accent);
 }
 .jt-period {
@@ -1966,7 +1966,7 @@ button {
     margin: 14px 0 6px;
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--accent);
 }
 .jt-glass h3 {
@@ -2124,7 +2124,6 @@ button {
 .jt-progress__year {
     font-size: var(--t-small);
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
 }
 .jt-progress i {
     width: 8px;
@@ -2316,7 +2315,7 @@ button {
     gap: 8px;
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--g-accent);
 }
 .gf-eyebrow svg {
@@ -2941,7 +2940,7 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--soft);
 }
 .pj-grid {
@@ -2958,7 +2957,7 @@ button {
     margin: 18px 0 -10px;
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--accent);
 }
 .pj-group:first-child {
@@ -3619,7 +3618,7 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1.05;
     color: var(--accent);
 }
@@ -3627,7 +3626,7 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1.1;
     color: var(--soft);
 }
@@ -3701,7 +3700,7 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--accent);
 }
 .ab-head h2 {
@@ -3775,7 +3774,7 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1;
     text-align: right;
     color: var(--ink);
@@ -3854,7 +3853,7 @@ button {
     height: var(--tab-h);
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1;
     white-space: nowrap;
     color: var(--ink);
@@ -4052,7 +4051,7 @@ button {
 .ab-hello__cell--belief p {
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1.04;
     color: var(--accent);
 }
@@ -4393,8 +4392,8 @@ button {
 }
 .ab-th__kick {
     font-family: var(--hand);
-    font-size: calc(var(--cw) * 0.11);
-    font-weight: 600;
+    font-size: min(var(--t-hand), var(--cw) * 0.11);
+    font-weight: var(--hand-w);
     line-height: 1;
     white-space: nowrap;
     color: var(--accent);
@@ -4406,7 +4405,7 @@ button {
     font-size: calc(var(--cw) * 0.103);
     font-weight: 600;
     line-height: 1.17;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ls-h3);
     text-wrap: balance;
 }
 .ab-th__more {
@@ -4505,14 +4504,14 @@ button {
         padding-block: 6px;
     }
     .ab-hello__cell p {
-        font-size: 14.5px;
+        font-size: var(--t-small);
         line-height: 1.36;
     }
     .ab-hello__cell--lead p {
-        font-size: 15px;
+        font-size: var(--t-body);
     }
     .ab-hello__cell--belief p {
-        font-size: 21px;
+        font-size: var(--t-hand);
     }
 }
 /* short laptop screens: the photo cell takes two rows, so the folder still fits the screen */
@@ -4632,7 +4631,7 @@ button {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1;
     color: var(--accent);
 }
@@ -4720,7 +4719,7 @@ button.ab-day {
     margin: 0;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: var(--soft);
 }
 .ab-thread {
@@ -4928,7 +4927,7 @@ button.ab-day {
     padding: 0 18%;
     font-family: var(--hand);
     font-size: clamp(12px, 1.4vw, 17px);
-    font-weight: 600;
+    font-weight: var(--hand-w);
     line-height: 1;
     text-align: center;
     white-space: nowrap;
@@ -5059,7 +5058,7 @@ button.ab-day {
     left: calc(var(--x, 0) * 1px);
     font-family: var(--hand);
     font-size: var(--t-hand-lg);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     font-style: normal;
     color: var(--accent);
     opacity: 0;
@@ -5202,7 +5201,7 @@ button.ab-day {
 .ab-thing__label {
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1.05;
     text-align: center;
     color: var(--ink);
@@ -5358,7 +5357,7 @@ button.ab-day {
     bottom: 6px;
     font-family: var(--hand);
     font-size: var(--t-hand-sm);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     color: rgba(70, 45, 18, 0.8);
     white-space: nowrap;
     rotate: -3deg;
@@ -5494,7 +5493,7 @@ button.ab-day {
     top: 8px;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     font-style: normal;
     text-align: center;
     color: #fff;
@@ -5744,7 +5743,7 @@ button.ab-day {
     bottom: 34px;
     font-family: var(--hand);
     font-size: var(--t-hand);
-    font-weight: 500;
+    font-weight: var(--hand-w);
     line-height: 1.05;
     color: var(--soft);
     text-decoration: none;
@@ -5845,7 +5844,7 @@ button.ab-day {
         gap: 4px;
         font-family: var(--hand);
         font-size: calc(var(--t-hand-sm) - (var(--n) - 4) * 3px);
-        font-weight: 500;
+        font-weight: var(--hand-w);
     }
     .ab-tab .ab-mono {
         display: none;
@@ -6199,8 +6198,8 @@ button.ab-day {
     padding: 6px 26px 8px;
     white-space: nowrap;
     font-family: var(--hand);
-    font-size: clamp(26px, 3vw, 38px);
-    font-weight: 600;
+    font-size: var(--t-hand-xl);
+    font-weight: var(--hand-w);
     line-height: 1;
     color: var(--ink);
     background: color-mix(in srgb, #ffb9c9 78%, transparent);
@@ -6457,10 +6456,10 @@ button.ab-day {
 }
 .tm-glass__title {
     display: block;
-    font-size: 19px;
+    font-size: var(--t-lead);
     font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--ls-h3);
 }
 .tm-glass--chip {
     display: flex;
@@ -6469,7 +6468,7 @@ button.ab-day {
     padding: 0.5em 0.95em 0.5em 0.8em;
     border-radius: 999px;
     white-space: nowrap;
-    font-size: 16px;
+    font-size: var(--t-body);
     font-weight: 600;
     line-height: 1.2;
     color: var(--ink);
@@ -6497,7 +6496,8 @@ button.ab-day {
     border: 0;
     background: none;
     font-family: var(--hand);
-    font-size: 22px;
+    font-size: var(--t-hand);
+    font-weight: var(--hand-w);
     color: var(--accent);
     text-decoration: underline wavy 1px;
     text-underline-offset: 5px;

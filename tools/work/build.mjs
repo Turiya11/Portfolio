@@ -67,7 +67,7 @@ for (const p of pages) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600&family=Caveat:wght@500;600&display=swap" />
-        <link rel="stylesheet" href="../../css/brand.css?v=1" />
+        <link rel="stylesheet" href="../../css/brand.css?v=3" />
         <style>html,body{margin:0;background:${p.bg}}*,*::before,*::after{box-sizing:border-box}.pc-stimg:empty,.pc-img:empty{display:none}${FILL}${NEXT}${p.css || ""}</style>
     </head>
     <body>

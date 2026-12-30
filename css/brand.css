@@ -7,15 +7,19 @@
      Caveat     handwritten asides only: eyebrows, kickers, sticky notes
 
    Weights
-     400 text · 500 tags and small UI · 600 headings, buttons, labels
+     Mona Sans: 400 text · 500 tags and small UI · 600 headings, buttons, labels
+     Caveat: always --hand-w
 
    A section header is always: Caveat eyebrow, then a display title.
-   Mock screens inside the project cards are product UI, so they keep their own sizes.
+   Sizes come from the scale below. Only words that grow with a sticky or a card work out their own.
+   Mock screens inside the project cards are product UI, so they keep their own sizes, and a case study's
+   type samples ("Aa", Heading 1...) are set in that product's own font.
 ------------------------------------------------------------------- */
 
 :root {
     --sans: "Mona Sans", system-ui, -apple-system, sans-serif;
     --hand: "Caveat", "Comic Sans MS", cursive;
+    --hand-w: 600; /* handwriting has one weight */
 
     /* type scale */
     --t-numeral: clamp(72px, 10.5vw, 160px); /* the timeline's big 2026, nothing else */
