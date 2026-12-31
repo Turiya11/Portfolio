@@ -1,5 +1,5 @@
 // "My design journey": one screen, pinned while you scroll; the track slides sideways,
-// a line draws itself, glass cards rise as the pen passes, and a sunset wipes in for 2026.
+// a line draws itself, glass cards rise as the pen passes, and a sunset wipes in for this year.
 // Port of the Framer JourneyTimeline. Edit the content below.
 import { pixelButterfly } from "./pixel-butterfly.js?v=2"
 import { pixelCloud } from "./pixel-cloud.js?v=3"
@@ -22,7 +22,7 @@ const CONTENT = {
         { year: "2026", period: "Design XPO · 2026", kicker: "exploring human factors & ergonomics", title: "AI Co-Pilot", org: "MIT-WPU Design XPO '26 · Automobile Pavilion", text: "An in-car co-pilot concept that senses fatigue through an IR camera, made for Design XPO '26. I kept going afterwards, wondering what happens when help arrives at the wrong moment.", tags: ["Human factors", "Ergonomics", "Automotive HMI"], link: ["Read the case study", "work/copilot/"] },
         { year: "2026", period: "March 2026 – now", kicker: "going end-to-end", title: "Product Design Intern", shots: "3TFlow", org: "SSK Technologies · 3TFlow", logos: [["ssk", "SSK Technologies"]], text: "2000+ ITSM screens, 5 roles, Reports, SLA tracking and a 4000+ component design system. Assigning a ticket went from 6 steps to 3. I learned to ask whose day changes when a screen does.", tags: ["ITSM", "Design systems", "Enterprise"], link: ["Under NDA · ask me about it", "work/3tflow/"] },
     ],
-    finale: { label: "Today", year: "2026", connector: "and now I'm an", title: "End-to-end product & interaction designer", text: "My Pip research looked at prospective memory and intention offloading in mixed reality. Now I'm curious how much we should let AI remember, and decide, for us.", cta: ["See my work", "#work"] },
+    finale: { label: "Today", get year() { return String(new Date().getFullYear()) }, connector: "and now I'm an", title: "End-to-end product & interaction designer", text: "My Pip research looked at prospective memory and intention offloading in mixed reality. Now I'm curious how much we should let AI remember, and decide, for us.", cta: ["See my work", "#work"] },
 }
 
 const NODE_COLORS = ["#B9A8FF", "#FF9EB5", "#7CC2F6", "#F5C518", "#C4E727", "#FFB27A", "#8F7BEA"]
@@ -387,6 +387,22 @@ function apply(p) {
     const year = wp > 0.5 ? CONTENT.finale.year : passed >= 0 ? CONTENT.milestones[passed].year : CONTENT.eyebrow.split(" ")[0]
     if (els.year.textContent !== year) els.year.textContent = year
 }
+
+// "Today" is always this year. It turns at midnight on New Year's Eve, on a page that is already open too
+let turn = 0
+function turnYear() {
+    const now = new Date()
+    const shown = root.querySelector(".jt-year")
+    const year = CONTENT.finale.year
+    if (shown && shown.textContent !== year) {
+        if (els.year.textContent === shown.textContent && els.glass.style.opacity > 0) els.year.textContent = year
+        shown.textContent = year
+    }
+    clearTimeout(turn)
+    turn = setTimeout(turnYear, Math.min(new Date(now.getFullYear() + 1, 0, 1) - now + 20, 3600000))
+}
+turnYear()
+document.addEventListener("visibilitychange", () => document.hidden || turnYear())
 
 const progress = () => {
     const r = root.getBoundingClientRect()

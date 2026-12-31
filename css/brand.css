@@ -25,7 +25,7 @@
     --hand-w: 600; /* handwriting has one weight */
 
     /* type scale */
-    --t-numeral: clamp(72px, 10.5vw, 160px); /* the timeline's big 2026, nothing else */
+    --t-numeral: clamp(72px, 10.5vw, 160px); /* the timeline's big year, nothing else */
     --t-display: clamp(40px, 4.6vw, 80px); /* page and section titles */
     --t-h2: clamp(26px, 2.6vw, 36px); /* project titles, sub-section heads, stats */
     --t-h3: 22px; /* card titles */
