@@ -1848,9 +1848,11 @@ button {
 .jt-card.is-compact .jt-text {
     margin-top: 8px;
 }
-/* tags and the case-study link share one row */
+/* tags and the case-study link share one row. The tags never break onto a second line:
+   when both don't fit, the link goes under them, in the same corner */
 .jt-card__foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 8px 14px;
@@ -1859,14 +1861,8 @@ button {
 .jt-card.is-compact .jt-card__foot {
     margin-top: 8px;
 }
-@media (max-width: 1100px) {
-    /* narrow cards: the tags keep their row, and the link goes under them if it has to, in the same corner */
-    .jt-card__foot {
-        flex-wrap: wrap;
-    }
-    .jt-card__foot .jt-link {
-        margin-left: auto;
-    }
+.jt-card__foot .jt-link {
+    margin-left: auto;
 }
 @media (max-width: 699px) {
     /* no room for both: the dates go under the line, still on the right */
@@ -1879,7 +1875,7 @@ button {
 }
 .jt-tags {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
     gap: 6px;
 }
 .jt-tags span {
@@ -1889,12 +1885,28 @@ button {
     background: rgba(255, 255, 255, 0.4);
     font-size: var(--t-small);
     font-weight: 500;
+    white-space: nowrap;
 }
 .jt-card.is-compact .jt-tags {
     gap: 5px;
 }
 .jt-card.is-compact .jt-tags span {
     padding: 4px 10px;
+}
+.jt-card.is-narrow .jt-tags {
+    gap: 4px;
+}
+.jt-card.is-narrow .jt-tags span {
+    padding: 4px 8px;
+    font-size: var(--t-label);
+}
+/* the smallest phones (320px) */
+.jt-card.is-tiny .jt-tags {
+    gap: 3px;
+}
+.jt-card.is-tiny .jt-tags span {
+    padding: 4px;
+    letter-spacing: -0.02em;
 }
 .jt-link,
 .jt-cta {
