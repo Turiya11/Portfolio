@@ -200,10 +200,13 @@ sync()
 // offset* ignore the intro's scroll drift, so this measures where the form finally rests.
 const intro = root.querySelector(".gf-intro")
 const mail = root.querySelector(".gf-mail")
+const soil = root.querySelector(".gf-soil")
 function fitFlowers() {
     const mid = intro.offsetLeft + form.offsetLeft + form.offsetWidth / 2
     const halfForm = form.offsetWidth / 2
     const top = intro.offsetTop + mail.offsetTop + mail.offsetHeight + 14
+    // small screens: the footer grows until the form clears the soil, with a little room for the flowers
+    root.style.setProperty("--fit-h", `${Math.ceil(top + soil.offsetHeight + 56)}px`)
     bed.querySelectorAll(".gf-flower, .gf-bloom").forEach((el) => {
         const clip = el.querySelector(".gf-clip")
         const want = +el.dataset.want
@@ -281,3 +284,6 @@ clearBtn.addEventListener("click", () => {
     bed.querySelectorAll(".gf-bloom").forEach((el) => el.remove())
     sync()
 })
+
+// the notice keeps up with the calendar
+root.querySelector(".gf-year").textContent = new Date().getFullYear()

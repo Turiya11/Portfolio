@@ -5,7 +5,7 @@ import { pixelButterfly } from "./pixel-butterfly.js?v=2"
 import { pixelCloud } from "./pixel-cloud.js?v=3"
 
 const CONTENT = {
-    eyebrow: "2023 → 2026",
+    get eyebrow() { return `2023 → ${new Date().getFullYear()}` },
     heading: "My design journey",
     hint: "scroll to follow the line →",
     doodles: ["graphic design?", "illustration?", "UI?", "research?"],
@@ -118,11 +118,12 @@ let els = {}
 function layout() {
     const vw = innerWidth
     const vh = innerHeight
-    const mobile = vw < 700
+    const flat = vh < 480 // a phone held sideways: laid out like a phone, with wide, short cards
+    const mobile = vw < 700 || flat
     const compact = vh < 820 || mobile
     const kk = clamp(Math.min(vw / 1440, vh / 860), 0.62, 1.1)
     const n = CONTENT.milestones.length
-    const cardW = mobile ? Math.min(vw * 0.86, 380) : clamp(vw * 0.34, 380, 520)
+    const cardW = mobile ? Math.min(vw * (flat ? 0.78 : 0.86), flat ? 620 : 380) : clamp(vw * 0.34, 380, 520)
     const step = mobile ? vw * 0.92 : cardW * 0.78
     const tipFrac = mobile ? 0.5 : 0.58
     const lead = mobile ? vw * 0.42 : 6 // phones reveal a card as its node approaches
@@ -134,22 +135,22 @@ function layout() {
     // shorter windows: flatter line, shorter stems, so the room goes to the cards
     const tight = vh < 880
     const short = vh < 720
-    const gap = mobile ? 20 : short ? 10 : tight ? 18 : 44 * kk
-    const baseY = lineY ?? vh * 0.55 // below centre: the nav takes space from the cards above the line
-    const topY = Math.max(100, vh * 0.16)
+    const gap = flat ? 8 : mobile ? 20 : short ? 10 : tight ? 18 : 44 * kk
+    const baseY = flat ? vh * 0.66 : lineY ?? vh * 0.55 // below centre: the nav takes space from the cards above the line
+    const topY = flat ? 94 : Math.max(100, vh * 0.16)
     // phones: the line starts level with the intro, then climbs to the top before the first card
     const rise = (x) => {
         const t = clamp((x - vw * 0.55) / (firstX - vw * 0.65), 0, 1)
         return t * t * (3 - 2 * t)
     }
     const midY = mobile ? (x) => baseY + (topY - baseY) * rise(x) : () => baseY
-    const amp = mobile ? 16 * kk : short ? 4 : tight ? 8 : 30 * kk
+    const amp = flat ? 3 : mobile ? 16 * kk : short ? 4 : tight ? 8 : 30 * kk
     const yFn = (x) => midY(x) + amp * Math.sin((x / (step * 0.9)) * Math.PI * 2 + 0.6) + amp * 0.35 * Math.sin(x / 173)
     let d = ""
     for (let x = x0; x <= T; x += 18) d += `${d ? " L" : "M"}${x.toFixed(1)} ${(yFn(x) + Math.sin(x * 1.7) * 0.8).toFixed(1)}`
     const m = CONTENT.doodles.length
     const exX = CONTENT.doodles.map((_, k) => (mobile ? vw * 0.18 + k * vw * 0.2 : vw * 0.14 + k * Math.min(140, (firstX - vw * 0.14 - cardW * 0.6) / m)))
-    return { vw, vh, mobile, compact, kk, gap, waveW: Math.round(vw * 0.08), cardW, tipFrac, lead, x0, introW, xs, T, travel: Math.max(T - vw, 1), yFn, d, exX }
+    return { vw, vh, flat, mobile, compact, kk, gap, waveW: Math.round(vw * 0.08), cardW, tipFrac, lead, x0, introW, xs, T, travel: Math.max(T - vw, 1), yFn, d, exX }
 }
 
 function render() {
@@ -218,7 +219,7 @@ function render() {
                 return `<span style="width:${w}px;height:${w * 0.75}px">${pixelButterfly(w * 1.15, { color: c, flap: 0.8 + j * 0.13 })}</span>`
             }).join("")}
           </div>
-          <header class="jt-intro" style="left:${x0}px;top:${vh * 0.11}px;width:${introW}px">
+          <header class="jt-intro" style="left:${x0}px;top:${geo.flat ? 70 : vh * 0.11}px;width:${introW}px">
             <p class="jt-eyebrow">${esc(CONTENT.eyebrow)}</p>
             <h2>${esc(CONTENT.heading)}</h2>
             <p class="jt-hint">${esc(CONTENT.hint)}</p>
@@ -288,8 +289,8 @@ function wirePeek() {
 // enough do they all scale down together, each anchored at its stem
 const NAV_CLEAR = 76
 function fitCards() {
-    const { vh, xs, yFn, gap, mobile } = geo
-    const bottomClear = mobile ? 56 : 12 // phones keep the progress bar clear
+    const { flat, vh, xs, yFn, gap, mobile } = geo
+    const bottomClear = flat ? 10 : mobile ? 56 : 12 // phones keep the progress bar clear
     const cards = els.marks.map((mark) => mark.querySelector(".jt-card"))
     const roomFor = (i) => {
         const y = yFn(xs[i])

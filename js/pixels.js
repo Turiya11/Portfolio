@@ -36,7 +36,7 @@ const cloud = (x, y) => noise[(((y | 0) % NH) + NH) % NH * NW + ((((x | 0) % NW)
 const style = document.createElement("style")
 style.textContent = `
 .px { position: absolute; pointer-events: none; image-rendering: pixelated; }
-.px-seam { position: relative; height: 0; z-index: 1; pointer-events: none; }
+.px-seam { position: relative; height: 0; z-index: 1; pointer-events: none; overflow-x: clip; } /* whole cells can run a few px past the edge: never let them widen the page */
 .px-seam .px { left: 0; width: 100%; }
 .px-veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; image-rendering: pixelated; border-radius: inherit; }
 `

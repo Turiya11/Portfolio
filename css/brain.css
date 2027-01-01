@@ -1181,3 +1181,12 @@
         border-radius: 6px;
     }
 }
+/* 320px phones: a slimmer dock, so it clears the hint on its left and the pad on its right */
+@media (max-width: 350px) {
+    .dock button {
+        padding-inline: 13px;
+    }
+    .dock .dock__blow {
+        padding-inline: 11px;
+    }
+}

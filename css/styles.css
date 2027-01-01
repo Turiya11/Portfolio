@@ -2161,6 +2161,78 @@ button {
     }
 }
 
+/* phones held sideways: everything on the closing screen steps down together so it fits under the nav, and the tools give up their ring */
+@media (max-height: 480px) {
+    .jt-sunset {
+        padding-top: 72px;
+        padding-bottom: 12px;
+    }
+    /* and the cards drop their extras, so the words stay as big as they can */
+    .jt-card.is-compact {
+        padding: 12px 16px;
+    }
+    .jt-card .jt-logos {
+        display: none;
+    }
+    .jt-card.is-compact .jt-card__foot {
+        flex-flow: row wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 12px;
+        margin-top: 8px;
+    }
+    .jt-card.is-compact .jt-text {
+        margin-top: 6px;
+        line-height: 1.35;
+    }
+    .jt-orbit,
+    .jt-label {
+        display: none;
+    }
+    .jt-year {
+        font-size: 40px;
+    }
+    .jt-connector {
+        margin: 2px 0;
+        font-size: var(--t-hand);
+    }
+    .jt-glass h3 {
+        font-size: var(--t-h2);
+    }
+    .jt-glass > p:last-of-type {
+        margin-top: 8px;
+        font-size: var(--t-body);
+        line-height: 1.4;
+    }
+    .jt-cta {
+        margin-top: 12px;
+        padding: 10px 22px;
+    }
+}
+/* small phones: the words come first, so the tools stay home */
+@media (max-width: 700px) and (max-height: 640px) {
+    .jt-orbit,
+    .jt-label {
+        display: none;
+    }
+    .jt-glass > p:last-of-type {
+        font-size: var(--t-body);
+        line-height: 1.4;
+    }
+}
+/* phones with the tools in a row: the words sit above them, never on them */
+@media (max-width: 700px) and (min-height: 641px) {
+    .jt-sunset {
+        padding-bottom: 128px;
+    }
+}
+/* the smallest phones, sideways: no room for the progress bar */
+@media (max-width: 700px) and (max-height: 480px) {
+    .jt-progress {
+        display: none;
+    }
+}
+
 /* ------------------------------ googly-eyes cursor (parked: js/eyes.js isn't loaded) ------------------------------ */
 
 .eyes {
@@ -2225,8 +2297,9 @@ button {
     --glass-edge: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
     position: relative;
     height: 100svh; /* exactly one screen; garden.js shortens flowers under the form to fit */
-    min-height: 620px;
+    min-height: max(620px, var(--fit-h, 0px)); /* --fit-h: room for the whole form on small screens (garden.js) */
     overflow: hidden;
+    overflow: clip; /* hidden can still be scrolled sideways when the form takes focus; clip can't */
     background: var(--paper);
     font-family: var(--sans);
 }
@@ -2784,7 +2857,10 @@ button {
     color: var(--g-muted);
 }
 .gf-butterflies {
-    z-index: 11;
+    z-index: 9; /* under the form, so a dot never catches a tap meant for a button */
+}
+.gf-butterflies:has(.bf.is-open) {
+    z-index: 11; /* an open card still comes to the front */
 }
 .gf-base {
     position: absolute;
@@ -2823,7 +2899,7 @@ button {
     .garden {
         --soil: 96px; /* room for the two-line credit and the links */
         height: 100svh;
-        min-height: 700px;
+        min-height: max(700px, var(--fit-h, 0px));
     }
     .gf-intro {
         top: 72px; /* clear of the fixed nav */
@@ -5815,8 +5891,9 @@ button.ab-day {
         max-width: 340px;
     }
     .ab-tab {
-        left: calc(var(--i) * 100% / var(--n));
-        width: calc(100% / var(--n) - 1%);
+        /* 44px stays free on the right, for the last tab's curve and the folder's corner */
+        left: calc(var(--i) * (100% - 44px) / var(--n));
+        width: calc((100% - 44px) / var(--n) - 4px);
         gap: 4px;
         font-family: var(--hand);
         font-size: calc(var(--t-hand-sm) - (var(--n) - 4) * 3px);
