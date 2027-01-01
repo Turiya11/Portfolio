@@ -3772,9 +3772,10 @@ button {
 }
 .ab-card dd {
     margin: 0;
-    font-size: var(--t-body);
-    font-weight: 500;
-    line-height: 1.5;
+    font-family: var(--hand);
+    font-size: var(--t-hand);
+    font-weight: var(--hand-w);
+    line-height: 1;
     text-align: right;
     color: var(--ink);
 }
