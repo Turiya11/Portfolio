@@ -14,12 +14,12 @@ const CONTENT = {
         { year: "2023", period: "June 2023", kicker: "my first real brief", title: "Visual Design Intern", org: "Texol Engineering, Pune", logos: [["texol", "Texol Engineering"]], text: "My playful canteen posters are still up in the factory, enjoyed by visitors from all over the world. It was my first taste of designing for people I'd never meet.", tags: ["Visual design", "Illustration"] },
         { year: "2024", period: "Studio project · 2024", kicker: "designing for someone else", title: "Pay Ez", org: "Digital payments for elderly people", text: "Clearer flows, trust cues and learning support for older adults paying online. It taught me that hesitation is often a fair question about trust.", tags: ["Accessibility", "Research", "Mobile"] },
         { year: "2024", period: "Certifications", kicker: "learning the why", title: "HCI, critical thinking & SEL", org: "IDC School of Design · RIT · UC Riverside", logos: [["indiahci", "IndiaHCI 2024"], ["hcipai", "HCIPAI"], ["rit", "Rochester Institute of Technology"], ["ucr", "UC Riverside"]], text: "HCI (IDC, HCIPAI), critical thinking (RIT) and social emotional learning (UC Riverside). Together, they moved my attention from the screen to the person in front of it.", tags: ["HCI", "Problem solving"] },
-        { year: "2025", period: "Feb – May 2025", kicker: "where data meets care", title: "UX Design Intern", org: "Encora Inc., Pune", logos: [["encora", "Encora"]], text: "Biomedical data was a new language to me. I learned enough to design 5 concepts across 4 data types. With 6 users, interpretation was ~30% faster, with ~20% fewer misreads.", tags: ["Data viz", "Healthcare", "Usability testing"], link: ["Read the case study", "work/encora/"] },
+        { year: "2025", period: "Feb – May 2025", kicker: "where data meets care", title: "UX Design Intern", org: "Encora Inc., Pune", logos: [["encora", "Encora"]], text: "Biomedical data was a new language to me. I learned enough to design 5 concepts across 4 data types. With 6 users, interpretation was ~30% faster, with ~20% fewer misreads.", tags: ["Data viz", "Healthcare", ["Usability testing", "Usability tests"]], link: ["Read the case study", "work/encora/"] },
         { year: "2025", period: "Jun – Oct 2025", kicker: "freelance, remotely", title: "Freelance Designer", org: "IACS Youth Leadership Program", logos: [["iacs", "Indian American Community Services"]], text: "Graphic design for the Youth Leadership Program, done remotely. When nobody can lean over your desk, you learn to explain your choices.", tags: ["Graphic design", "Freelance", "Remote"] },
         { year: "2025", period: "Studio project · 2025", kicker: "thinking in systems", title: "Dentigo", org: "B2B platform for dental clinics & labs", text: "An order form on the surface. Underneath, clinics, labs and deliveries all relying on each other. It got me curious about what sits behind a screen.", tags: ["B2B", "Service design", "Web app"], link: ["Read the case study", "work/dentigo/"] },
         { year: "2025", period: "Feb 2025", kicker: "learning across disciplines", title: "National Academic Immersion Program", org: "IIT Hyderabad · School of Design", text: "Intensive daily sessions with faculty, UX and industrial design side by side. It made me wonder what screens could learn from things you can hold.", tags: ["UX", "Industrial design", "Ideation"] },
-        { year: "2026", period: "Academic project · 2026", kicker: "a system of support", title: "Lumi", org: "Postpartum support for mothers & families", text: "Postpartum distress is hard to spot and harder to say out loud. I learned to slow down, choose words carefully, and design for the partner and family around her too.", tags: ["User research", "Interaction design", "Maternal health"], link: ["Read the case study", "work/lumi/"] },
-        { year: "2026", period: "Design XPO · 2026", kicker: "exploring human factors & ergonomics", title: "AI Co-Pilot", org: "MIT-WPU Design XPO '26 · Automobile Pavilion", text: "An in-car co-pilot concept that senses fatigue through an IR camera, made for Design XPO '26. I kept going afterwards, wondering what happens when help arrives at the wrong moment.", tags: ["Human factors", "Ergonomics", "Automotive HMI"], link: ["Read the case study", "work/copilot/"] },
+        { year: "2026", period: "Academic project · 2026", kicker: "a system of support", title: "Lumi", org: "Postpartum support for mothers & families", text: "Postpartum distress is hard to spot and harder to say out loud. I learned to slow down, choose words carefully, and design for the partner and family around her too.", tags: [["User research", "Research"], ["Interaction design", "Interaction"], "Maternal health"], link: ["Read the case study", "work/lumi/"] },
+        { year: "2026", period: "Design XPO · 2026", kicker: "exploring human factors & ergonomics", title: "AI Co-Pilot", org: "MIT-WPU Design XPO '26 · Automobile Pavilion", text: "An in-car co-pilot concept that senses fatigue through an IR camera, made for Design XPO '26. I kept going afterwards, wondering what happens when help arrives at the wrong moment.", tags: ["Human factors", "Ergonomics", ["Automotive HMI", "HMI"]], link: ["Read the case study", "work/copilot/"] },
         { year: "2026", period: "March 2026 – now", kicker: "going end-to-end", title: "Product Design Intern", shots: "3TFlow", org: "SSK Technologies · 3TFlow", logos: [["ssk", "SSK Technologies"]], text: "2000+ ITSM screens, 5 roles, Reports, SLA tracking and a 4000+ component design system. Assigning a ticket went from 6 steps to 3. I learned to ask whose day changes when a screen does.", tags: ["ITSM", "Design systems", "Enterprise"], link: ["Under NDA · ask me about it", "work/3tflow/"] },
     ],
     finale: { label: "Today", get year() { return String(new Date().getFullYear()) }, connector: "and now I'm an", title: "End-to-end product & interaction designer", text: "My Pip research looked at prospective memory and intention offloading in mixed reality. Now I'm curious how much we should let AI remember, and decide, for us.", cta: ["See my work", "#work"] },
@@ -177,6 +177,10 @@ function render() {
             .map((x, k) => `<img class="jt-shot jt-shot--${x.kind} jt-shot--${list.length > 1 ? "abcdef"[k] : "b"}" src="assets/images/timeline/${x.src}" alt="" loading="lazy" decoding="async" />`)
             .join("")}</div>`
     }
+    // the tags always stay on one line: narrow cards set them smaller, and on phones
+    // a tag written as [full, short] uses its short form
+    const narrow = cardW < 430
+    const short = cardW < 380
     const cards = CONTENT.milestones
         .map((m, i) => {
             const above = isAbove(i, mobile)
@@ -185,7 +189,7 @@ function render() {
               <div class="jt-node">’${esc(m.year.slice(-2))}</div>
               <span class="jt-stem" style="height:${gap - 8}px;${above ? `bottom:${NODE_R}px` : `top:${NODE_R}px`}"></span>
               ${shotsFor(m.shots || m.title, `width:${cardW}px;left:${-cardW / 2}px;${above ? `bottom:${NODE_R + gap}px` : `top:${NODE_R + gap}px`}`)}
-              <article class="jt-card${compact ? " is-compact" : ""}${SHOTS[m.shots || m.title] ? " has-shots" : ""}" style="width:${cardW}px;left:${-cardW / 2}px;${above ? `bottom:${NODE_R + gap}px` : `top:${NODE_R + gap}px`}">
+              <article class="jt-card${compact ? " is-compact" : ""}${narrow ? " is-narrow" : ""}${cardW < 300 ? " is-tiny" : ""}${SHOTS[m.shots || m.title] ? " has-shots" : ""}" style="width:${cardW}px;left:${-cardW / 2}px;${above ? `bottom:${NODE_R + gap}px` : `top:${NODE_R + gap}px`}">
                 ${SHOTS[m.shots || m.title] ? peekFor(SHOTS[m.shots || m.title]) : ""}
                 <div class="jt-card__top"><span class="jt-kicker">${esc(m.kicker)}</span><span class="jt-period">${esc(m.period)}</span></div>
                 <div class="jt-card__head">
@@ -195,7 +199,7 @@ function render() {
                 ${m.logos?.length > 1 ? `<div class="jt-logos">${m.logos.map(logo).join("")}</div>` : ""}
                 <p class="jt-text">${esc(m.text)}</p>
                 <div class="jt-card__foot">
-                  <div class="jt-tags">${m.tags.map((t) => `<span style="border-color:${color}">${esc(t)}</span>`).join("")}</div>
+                  <div class="jt-tags">${m.tags.map((t) => (Array.isArray(t) ? t[short ? 1 : 0] : t)).map((t) => `<span style="border-color:${color}">${esc(t)}</span>`).join("")}</div>
                   ${m.link ? `<a class="jt-link" href="${m.link[1]}">${esc(m.link[0])} <span aria-hidden="true">→</span></a>` : ""}
                 </div>
               </article></div>`
